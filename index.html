@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "7f4fb0db9c08";
+  const BUILD = "680ae691b4de";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -1919,11 +1919,14 @@ function position() {
 function beginMove(views) {
   // Draw the circles once at the widest view of the trip, so the picture only ever gets magnified (nothing is cut
   // off at the edges), and switch fades off so the picture stays still while it moves.
-  mapEl.classList.add("moving"); positionFast.lastW = 0;
+  mapEl.classList.add("moving"); positionFast.lastW = 0; moveTarget = views[views.length - 1] || null;
   const wide = views.filter(Boolean).reduce((a, b) => (b[2] > a[2] ? b : a));
   const keep = view; view = wide.slice(); position(); view = keep; positionFast();
 }
-function endMove() { mapEl.classList.remove("moving"); position(); }
+function endMove() { mapEl.classList.remove("moving"); moveTarget = null; position(); }
+// Names during a zoom (Isaac 2026-12-13: words rearranged until the zoom ended): each name is laid out once, as it will
+// look when the zoom ends, and only grows or shrinks with its circle; it shows once it's big enough to read in full.
+let moveTarget = null;
 function positionFast() {
   // During a zoom only the camera group moves (one transform), plus the few names and dots on screen.
   if (!view) return;
@@ -1941,7 +1944,7 @@ function positionFast() {
   drawLabels();
 }
 function placeOverlay(n, x, y, r) {
-    n.label.setAttribute("transform", `translate(${x},${y})`);
+    n.lx = x; n.ly = y; n.label.setAttribute("transform", `translate(${x},${y})`);
     [...n.pdots.querySelectorAll(".pring")].forEach(c => { c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", r + Math.max(2, r * 0.07)); });
     [...n.pdots.querySelectorAll(".mseg, .mhit")].forEach(c => {
       const C = 2 * Math.PI * Math.max(r, 0), w = c.classList.contains("mhit") ? 18 : Math.max(2.5, Math.min(5, r * 0.06));
@@ -2058,15 +2061,18 @@ function drawLabels() {
   const show = new Set(visibleLabelNodes());
   for (const n of nodes) {
     const g = n.label;
-    if (!show.has(n) || n.screenR < (isProblems() && n.data.kind === "area" ? 12 : 18)) { g.textContent = ""; g._key = ""; continue; }
+    const R0 = moveTarget ? n.r * Math.min(W, H) / moveTarget[2] : n.screenR, sc = moveTarget ? n.screenR / R0 : 1;   // R0: size when the zoom ends
+    if (!show.has(n) || R0 < (isProblems() && n.data.kind === "area" ? 12 : 18)) { g.textContent = ""; g._key = ""; continue; }
     const isArea = n.data.kind === "area";
     const areaOnRoot = false;
     const s = stats(n);
     const dl = SHOW_DIFFICULTY && n.data.kind === "sub" && n.data.data.difficulty ? n.data.data.difficulty.label : null;
-    const sub = s && n.screenR > 34 ? (n.data.kind === "sub" ? `${s.done} / ${s.total}` + (dl && n.screenR > 50 ? ` · ${dl}` : "") : "") : "";
+    const sub = s && R0 > 34 ? (n.data.kind === "sub" ? `${s.done} / ${s.total}` + (dl && R0 > 50 ? ` · ${dl}` : "") : "") : "";
     // Labels measured and fitted inside their circle (Isaac 2026-12-12: cleaner, no overflowing names)
-    const fit = fitLabel(isArea ? n.data.short : n.data.name, n.screenR, isArea ? (n.data.active ? 17 : 12) : 14, 8, isArea ? 700 : 600, sub ? 1 : 0);
+    const fit = fitLabel(isArea ? n.data.short : n.data.name, R0, isArea ? (n.data.active ? 17 : 12) : 14, 8, isArea ? 700 : 600, sub ? 1 : 0);
     const fs = fit.fs, lines = fit.lines;
+    g.setAttribute("transform", `translate(${n.lx},${n.ly})` + (sc !== 1 ? ` scale(${sc})` : ""));
+    g.style.visibility = fs * sc < 7 ? "hidden" : "";   // too small to read in full yet: hidden, never squeezed
     const key = [lines.join("|"), fs, sub, areaOnRoot ? Math.round(n.screenR) : "", s ? darkText(s.f) : "", settings.theme].join("#");
     if (g._key === key) continue;
     g._key = key; g.textContent = "";
