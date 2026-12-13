@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "ef8584c1b3a4";
+  const BUILD = "e5951043c0bd";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -48,9 +48,9 @@
     padding: 0 10px; padding-top: env(safe-area-inset-top); background: rgba(18,18,26,.92); z-index: 5;
     border-bottom: 1px solid var(--line); }
   #back { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 18px;
-    padding: 6px 12px; font-size: 14px; min-width: 64px; }
+    padding: 6px 10px; font-size: 14px; min-width: 0; flex: none; }
   #back[hidden] { display: none; }
-  #crumb { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #crumb { flex: 1; min-width: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 17px; max-height: 2.3em; }
   #count { white-space: nowrap; flex: none; }
   /* Lens switch, always in the top right (Isaac 2026-12-11; replaced the "x / y done" counter). */
   .lens2 { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
@@ -1902,7 +1902,7 @@ function position() {
   const k = Math.min(W, H) / view[2];
   baseView = view.slice(); pic.style.transform = "";
   for (const n of nodes) {
-    const x = (n.x - view[0]) * k + W / 2, y = (n.y - view[1]) * k + H / 2, r = n.r * k;
+    const x = (n.x - view[0]) * k + W / 2, y = (n.y - view[1]) * k + midY(), r = n.r * k;
     for (const c of [n.circle, n.halo, n.shine]) { c.setAttribute("cx", x); c.setAttribute("cy", y); }
     n.circle.setAttribute("r", Math.max(0, r)); n.shine.setAttribute("r", Math.max(0, r));
     n.halo.setAttribute("r", Math.max(0, r * 1.25));
@@ -1934,10 +1934,10 @@ function positionFast() {
   positionFast.lastW = view[2];
   if (narrowing && baseView[2] / view[2] > 2.5) return position();
   const k0 = Math.min(W, H) / baseView[2], k = Math.min(W, H) / view[2], m = k / k0;
-  const tx = W / 2 - (W / 2) * m + (baseView[0] - view[0]) * k, ty = H / 2 - (H / 2) * m + (baseView[1] - view[1]) * k;
+  const tx = W / 2 - (W / 2) * m + (baseView[0] - view[0]) * k, ty = midY() - midY() * m + (baseView[1] - view[1]) * k;
   pic.style.transform = `translate(${tx}px,${ty}px) scale(${m})`;
   const live = new Set([...(focus.children || []), ...focus.ancestors(), ...(focus === root ? root.children : [])]);
-  for (const n of live) placeOverlay(n, (n.x - view[0]) * k + W / 2, (n.y - view[1]) * k + H / 2, n.r * k);
+  for (const n of live) placeOverlay(n, (n.x - view[0]) * k + W / 2, (n.y - view[1]) * k + midY(), n.r * k);
   drawLabels();
 }
 function placeOverlay(n, x, y, r) {
@@ -2032,17 +2032,17 @@ function fitLabel(text, r, fsMax, fsMin, wt, extra) {
     let lines = forced;
     if (!lines) { lines = []; let cur = "";
       for (let w of words) {
-        // a word too long for any line is split with a hyphen rather than cut off
-        while (textW(w, fs, wt) > maxW && w.length > 6) { if (cur) { lines.push(cur); cur = ""; }
-          let k = w.length - 2; while (k > 3 && textW(w.slice(0, k) + "-", fs, wt) > maxW) k--; lines.push(w.slice(0, k) + "-"); w = w.slice(k); }
+        // words are never broken (Isaac 2026-12-13: "Cogniti-ve" read as cut off); the size shrinks instead
         const t = cur ? cur + " " + w : w; if (cur && textW(t, fs, wt) > maxW) { lines.push(cur); cur = w; } else cur = t; }
       if (cur) lines.push(cur); }
     const h = (lines.length + extra) * lh;
-    const ok = lines.every((l, i) => { const y = -h / 2 + (i + 0.5) * lh; return textW(l, fs, wt) <= chord(Math.abs(y) + fs * 0.45); }) && h <= 2 * R * 0.95;
-    return {lines, ok};
+    const fits = slack => lines.every((l, i) => { const y = -h / 2 + (i + 0.5) * lh; return textW(l, fs, wt) <= Math.max(chord(Math.abs(y) + fs * 0.45), slack * maxW); }) && h <= 2 * R * 0.95;
+    return {lines, ok: fits(0), near: fits(1.12)};
   };
   let out = null;
   for (let fs = fsMax; fs >= fsMin; fs -= 0.5) { const L = layout(fs); if (L.ok) { out = {fs, lines: L.lines}; break; } }
+  // nothing fits exactly: a whole word may reach a little past the circle's edge rather than be broken or cut
+  if (!out) for (let fs = fsMax; fs >= fsMin; fs -= 0.5) { const L = layout(fs); if (L.near) { out = {fs, lines: L.lines}; break; } }
   if (!out) {   // too long even at the smallest size: keep the lines that fit and end with "…"
     const fs = fsMin, lh = fs * 1.15, L = layout(fs).lines, maxLines = Math.max(1, Math.floor((2 * R * 0.9) / lh) - extra);
     let lines = L.slice(0, maxLines); const h = (lines.length + extra) * lh;
@@ -2171,9 +2171,19 @@ function goBack() {
   zoom(focus.parent);
 }
 backBtn.onclick = goBack;
+// where the map's middle sits: a little above centre in the Home Screen app (Isaac 2026-12-13), centre elsewhere
+function midY() { return H * (window.OUTSIDE_COPY ? 0.46 : 0.5); }
+// The title shrinks to fit, then wraps onto two lines, instead of cutting off ("Neuroscien...", Isaac 2026-12-13)
+function fitCrumb() {
+  crumb.style.whiteSpace = "nowrap"; crumb.style.lineHeight = "";
+  for (let fs = 17; fs >= 13; fs--) { crumb.style.fontSize = fs + "px"; if (crumb.scrollWidth <= crumb.clientWidth + 1) return; }
+  crumb.style.whiteSpace = "normal"; crumb.style.lineHeight = "1.12";
+  for (let fs = 14.5; fs >= 11; fs -= 0.5) { crumb.style.fontSize = fs + "px"; if (crumb.scrollHeight <= Math.ceil(fs * 1.12 * 2) + 1 && crumb.scrollWidth <= crumb.clientWidth + 1) return; }
+}
 function updateHeader() {
   if (!focus) return;
   crumb.textContent = focus === root ? "Research library" : focus.data.name;
+  requestAnimationFrame(fitCrumb);
   let s = stats(focus);
   if (focus === root) {
     const act = root.children.filter(f => f.data.active).map(stats);
@@ -2977,12 +2987,12 @@ start();
     display: flex; flex-direction: column; }
   #labMenu.open { transform: none; }
   body.labMenu #modeBar { display: none; }
-  #labMenu .lmh { display: flex; gap: 8px; align-items: center; padding: 12px 12px 8px; }
+  #labMenu .lmh { display: flex; gap: 8px; align-items: center; padding: 12px 12px 8px; padding-top: calc(12px + env(safe-area-inset-top)); }   /* clear of the clock in the Home Screen app (Isaac 2026-12-13) */
   #labMenu input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--bg); color: inherit; border-radius: 10px;
     padding: 8px 10px; font-size: 14px; }
   #labMenu .lmh button { border: 0; background: transparent; color: var(--muted); font-size: 20px; }
   #labList { overflow-y: auto; padding: 0 8px 10px; flex: 1; }
-  #labCredit { font-size: 10px; color: var(--muted); padding: 6px 14px 70px; margin: 0; opacity: .8; }
+  #labCredit { font-size: 10px; color: var(--muted); padding: 10px 6px calc(70px + env(safe-area-inset-bottom)); margin: 0; opacity: .8; }
   #labList h4.tap { cursor: pointer; color: var(--accent); }
   #labList h4 { margin: 12px 6px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
   .lrowi { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: transparent; color: inherit; text-align: left;
@@ -3125,8 +3135,15 @@ start();
     R("hip", "Hippocampus", [[-28, -20, -14], [-30, -34, -6], [28, -20, -14], [30, -34, -6]], 5.5, "N-HIPP"),
     R("ang", "Angular gyrus", both(44, -66, 34), 7, "N-DMN", {anchor: ["inferiorparietal"]}),
     R("vta", "VTA (dopamine)", [[0, -16, -14]], 4, "N-DA"),
-    R("cbl", "Cerebellum", [[0, -62, -36]], 20, "N-CBL", {anchor: ["cbl"], mesh: true}),
-    R("bst", "Brainstem", [[0, -28, -40]], 9, null, {anchor: ["bst"], mesh: true}),
+    R("cbl", "Cerebellum", [[0, -62, -36]], 20, "N-CBL", {anchor: ["verm", "cblh", "floc"], mesh: true}),
+    R("bst", "Brainstem", [[0, -28, -40]], 9, null, {anchor: ["mid", "pons", "med"], mesh: true}),
+    // their parts (Isaac 2026-12-13: more areas in the cerebellum and brainstem), cut on the mesh by learn/brain.py
+    R("verm", "Vermis", [[0, -66, -30]], 8, "N-CBL", {anchor: ["verm"], mesh: true}),
+    R("cblh", "Cerebellar hemisphere", both(34, -66, -38), 14, "N-CBL", {anchor: ["cblh"], mesh: true}),
+    R("floc", "Flocculonodular lobe", both(24, -48, -36), 5, "N-CBL", {anchor: ["floc"], mesh: true}),
+    R("mid", "Midbrain", [[0, -24, -12]], 6, null, {anchor: ["mid"], mesh: true}),
+    R("pons", "Pons", [[0, -26, -32]], 7, null, {anchor: ["pons"], mesh: true}),
+    R("med", "Medulla", [[0, -38, -58]], 6, null, {anchor: ["med"], mesh: true}),
     // network hubs (approximate MNI spots; lit through the gyri they sit on)
     R("dlpfc", "Dorsolateral prefrontal", both(42, 36, 28), 8, "T10241", {anchor: ["rostralmiddlefrontal"]}),
     R("ppc", "Posterior parietal", both(44, -50, 46), 8, "T10241", {anchor: ["inferiorparietal"]}),
@@ -4117,6 +4134,42 @@ start();
    "of": "the insula",
    "src": "menon",
    "quote": "The insula is a brain structure implicated in disparate cognitive, affective, and regulatory functions, including interoceptive awareness, emotional responses, and empathic processes."
+  },
+  "verm": {
+   "cat": "coordination",
+   "of": "the vermis",
+   "src": "ap16a",
+   "quote": "The midline regions of the cerebellum, the vermis and flocculonodular lobe, are involved in comparing visual information, equilibrium, and proprioceptive feedback to maintain balance and coordinate movements such as walking, or gait"
+  },
+  "floc": {
+   "cat": "coordination",
+   "of": "the flocculonodular lobe",
+   "src": "ap16a",
+   "quote": "The midline regions of the cerebellum, the vermis and flocculonodular lobe, are involved in comparing visual information, equilibrium, and proprioceptive feedback to maintain balance and coordinate movements such as walking, or gait"
+  },
+  "cblh": {
+   "cat": "coordination",
+   "of": "the cerebellar hemispheres",
+   "src": "ap16a",
+   "quote": "The lateral hemispheres are primarily concerned with planning motor functions through frontal lobe inputs that are returned through the thalamic projections back to the premotor and motor cortices."
+  },
+  "mid": {
+   "cat": "relay",
+   "of": "the midbrain",
+   "src": "psy",
+   "quote": "The midbrain contains the reticular formation, which is important for sleep and arousal, as well as the substantia nigra and ventral tegmental area."
+  },
+  "pons": {
+   "cat": "relay",
+   "of": "the pons",
+   "src": "psy",
+   "quote": "the pons serves to connect the hindbrain to the rest of the brain"
+  },
+  "med": {
+   "cat": "regulation",
+   "of": "the medulla",
+   "src": "psy",
+   "quote": "The medulla controls the automatic processes of the autonomic nervous system, such as breathing, blood pressure, and heart rate."
   }
  },
  "levels": {
@@ -4145,10 +4198,6 @@ start();
    "quote": "The limbic system is involved in processing both emotion and memory.",
    "of": "the limbic system, which the cingulate is part of"
   },
-  "hind": {
-   "src": "psy",
-   "quote": "The hindbrain is located at the back of the head and looks like an extension of the spinal cord. It contains the medulla, pons, and cerebellum."
-  },
   "deep": {
    "src": "ap",
    "quote": "Beneath the cerebral cortex are sets of nuclei known as subcortical nuclei that augment cortical processes."
@@ -4157,6 +4206,14 @@ start();
    "src": "ap",
    "quote": "The hypothalamus is the executive region in charge of the autonomic nervous system and the endocrine system …",
    "of": "the hypothalamus, which links the brain to the body"
+  },
+  "cereb": {
+   "src": "ap16a",
+   "quote": "The midline is composed of the vermis and the flocculonodular lobe, and the hemispheres are the lateral regions."
+  },
+  "stem": {
+   "src": "ap",
+   "quote": "The brain stem comprises three regions: the midbrain, the pons, and the medulla."
   }
  },
  "circuits": {
@@ -5657,7 +5714,7 @@ start();
   const sideOk = (x, side) => !side || (side === "R" ? x > 0 : x < 0);   // what each part does, quoted from OpenStax (learn/brain/functions.json)
   const fnOf = k => FUNC.parts[k] || null, catOf = k => FUNC.cats[(fnOf(k) || {}).cat || "none"];
   const GYRI = Object.fromEntries(Object.entries(ATLAS.gyri).map(([k, v]) => [k, [v.name, v.ba, v.link, v.medial ? [] : [1]]]));
-  const LABELS = Object.keys(ATLAS.gyri).concat(["cbl", "bst"]);
+  const LABELS = Object.keys(ATLAS.gyri).concat(["verm", "cblh", "floc", "mid", "pons", "med"]);   // order = learn/brain.py
   const BR = {ok: false}, DP = {ok: false}, VOL = {ok: false}, CENTRE_MM = [0, -16.57, 5.43], CENT = {}, GCENT = {}, GSIDE = {}, LANC = {};
   async function loadBrain() {
     if (BR.ok || BR.loading) return; BR.loading = true;
@@ -5693,6 +5750,7 @@ start();
       for (let t = 0; t < nf; t++) { const a = F[3 * t], b = F[3 * t + 1], c = F[3 * t + 2]; if (lab[a] !== lab[b] || lab[b] !== lab[c]) border[a] = border[b] = border[c] = 1; }
       BR.border = border;
       const byLab = {}; for (let i = 0; i < nv; i++) { const k = LABELS[lab[i]]; if (k) (byLab[k] = byLab[k] || []).push(i); }
+      byLab.cbl = ["verm", "cblh", "floc"].flatMap(k => byLab[k] || []); byLab.bst = ["mid", "pons", "med"].flatMap(k => byLab[k] || []);   // whole cerebellum / brainstem (circuits, condition maps)
       Object.assign(BR, {nv, nf, P, N, F, lab, byLab, tint: new Float32Array(nv * 4)});
       for (const [k, list] of Object.entries(byLab)) {   // label centres, one per side, for names and zooming
         const acc = {}; for (const i of list) { const sd = P[3 * i] < 0 ? 0 : 1, a = acc[sd] = acc[sd] || [0, 0, 0, 0]; a[0] += P[3 * i]; a[1] += P[3 * i + 1]; a[2] += P[3 * i + 2]; a[3]++; }
@@ -5825,7 +5883,8 @@ start();
         else if (tt.a < 0.0) a *= mix(1.0, 0.2, 1.0 - smoothstep(-0.6, -0.4, tt.a));   // outside the zoomed part: faint glass, with a smooth edge
         else if (tt.a > 0.0) {   // coloured areas: a smooth edge at half strength, colour kept full (not darkened at the edge)
           float k = smoothstep(0.42, 0.58, tt.a); float mx = max(max(tt.r, tt.g), max(tt.b, 0.001));
-          c3 = mix(col, clamp(tt.rgb / mx, 0.0, 1.0), k); a = mix(a * 1.5 + 0.05 * gain, a * 1.3 + 0.16 * gain * tt.a, k); }   // below: gyrus border, a little brighter
+          c3 = mix(col, clamp(tt.rgb / mx, 0.0, 1.0), k); float glow = mix(a, a * 1.5 + 0.05 * gain, smoothstep(0.0, 0.3, tt.a));   // the faint band fades in, so its outer edge is smooth too (Isaac 2026-12-13: blocky edge)
+          a = mix(glow, a * 1.3 + 0.16 * gain * tt.a, k); }   // below: gyrus border, a little brighter
         if (lightMode > 0.5) gl_FragColor = vec4(c3, min(1.0, a * 0.9));
         else gl_FragColor = vec4(c3 * a, 1.0); }`;
     const sh = (ty, src) => { const o = gl.createShader(ty); gl.shaderSource(o, src); gl.compileShader(o); return o; };
@@ -5877,7 +5936,8 @@ start();
     {id: "temporal", name: "Temporal lobe", parts: "superiortemporal transversetemporal bankssts middletemporal inferiortemporal temporalpole fusiform parahippocampal entorhinal amy hip"},
     {id: "occipital", name: "Occipital lobe", parts: "lateraloccipital lingual cuneus pericalcarine"},
     {id: "cing", name: "Cingulate and insula", parts: "rostralanteriorcingulate caudalanteriorcingulate posteriorcingulate isthmuscingulate insula"},
-    {id: "hind", name: "Cerebellum and brainstem", parts: "cbl bst"},
+    {id: "cereb", name: "Cerebellum", parts: "verm cblh floc"},
+    {id: "stem", name: "Brainstem", parts: "mid pons med"},
     {id: "deep", name: "Deep structures", parts: "amy hip thal str nac hyp mam vta", layer: "deep"},
     {id: "body", name: "Body links", parts: "pit adr", layer: "deep"},
   ].map(g => ({...g, parts: g.parts.split(" ")}));
@@ -5924,8 +5984,10 @@ start();
     for (const k of [selG, sel && byId[sel] && byId[sel].mesh ? sel : null]) if (k) {
       const li = LABELS.indexOf(k), inK = new Set(BR.byLab[k] || []); let ring = (BR.byLab[k] || []).filter(i => BR.border[i]);
       const band = new Set(ring);
-      for (let r = 0; r < 1; r++) { const nx = []; for (const i of ring) for (let j = BR.nbo[i]; j < BR.nbo[i + 1]; j++) { const v = BR.nbi[j]; if (inK.has(v) && !band.has(v)) { band.add(v); nx.push(v); } } ring = nx; }
-      for (const i of band) { T[4 * i] = T[4 * i + 1] = T[4 * i + 2] = 1; T[4 * i + 3] = 1; }
+      // one point wide (Isaac 2026-12-13: thinner); raise 0 to widen it inward
+      for (let r = 0; r < 0; r++) { const nx = []; for (const i of ring) for (let j = BR.nbo[i]; j < BR.nbo[i + 1]; j++) { const v = BR.nbi[j]; if (inK.has(v) && !band.has(v)) { band.add(v); nx.push(v); } } ring = nx; }
+      // the brain's own glowing cyan, neutral next to every function colour (Isaac 2026-12-13: white/grey clashed)
+      for (const i of band) { const m = 0.8; T[4 * i] += (0.35 - T[4 * i]) * m; T[4 * i + 1] += (0.85 - T[4 * i + 1]) * m; T[4 * i + 2] += (1 - T[4 * i + 2]) * m; T[4 * i + 3] = 1; }
       BR.outlineN = band.size; }
     gl.bindBuffer(gl.ARRAY_BUFFER, tintBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, T);
     if (DP.gl) {   // deep shapes: soft lavender; circuit colour, function colour when zoomed, gold when chosen
@@ -6394,6 +6456,7 @@ start();
       else row("r", k, short(byId[k].name), "", "#b9b4e6", byId[k].name + " " + g.name, g.id);
     }
   }
+  list.appendChild(document.getElementById("labCredit"));   // the credit scrolls at the very end, so the list never looks finished early (Isaac 2026-12-13)
   function layerMenu() {   // the menu lists everything; picking something from a layer that is off turns that layer on
     for (const r of rows) { const g = r.b ? r.b.dataset.g : (r.h && r.h.dataset.g); const el = r.b || r.h; if (g) el.classList.toggle("lyoff", !grpOn(g)); }
   }
