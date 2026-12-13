@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "680ae691b4de";
+  const BUILD = "47d5ade9fe6c";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -5896,9 +5896,9 @@ start();
           // "inside" value crosses one half, about 1.5 screen pixels wide at any zoom, with a soft glow beside it
           #ifdef DER
           float d = abs(ss.x - 0.5) / max(fwidth(ss.x), 0.0001);
-          float line = 1.0 - smoothstep(0.5, 1.6, d), glow = (1.0 - smoothstep(1.0, 7.0, d)) * 0.35;
+          float line = 1.0 - smoothstep(1.3, 2.6, d), glow = (1.0 - smoothstep(2.0, 10.0, d)) * 0.45;   // about 3 px, a bit thicker (Isaac 2026-12-13)
           #else
-          float d = abs(ss.x - 0.5); float line = 1.0 - smoothstep(0.02, 0.08, d), glow = (1.0 - smoothstep(0.05, 0.25, d)) * 0.35;
+          float d = abs(ss.x - 0.5); float line = 1.0 - smoothstep(0.04, 0.12, d), glow = (1.0 - smoothstep(0.08, 0.3, d)) * 0.45;
           #endif
           float w = max(line, glow); c3 = mix(c3, vec3(1.0), w); a = max(a, w);
         }
@@ -6003,7 +6003,8 @@ start();
     // the chosen area's outline is drawn by the shader (a smooth line where this smoothed 0/1 "inside" value crosses
     // one half), so it isn't tied to the triangles (Isaac 2026-12-13: wanted a thin, glowing, smooth white line)
     { const nv = BR.nv, sv = new Float32Array(nv); BR.hasSel = false;
-      for (const k of [selG, sel && byId[sel] && byId[sel].mesh ? sel : null]) if (k) for (const i of BR.byLab[k] || []) { sv[i] = 1; BR.hasSel = true; }
+      const outl = [selG, sel && byId[sel] && byId[sel].mesh ? sel : null].concat(selGrp ? GRP[selGrp].parts.filter(k => BR.byLab[k]) : []);   // a whole lobe gets the outline too
+      for (const k of outl) if (k) for (const i of BR.byLab[k] || []) { sv[i] = 1; BR.hasSel = true; }
       const smooth = (A, rounds) => { const U = new Float32Array(nv), off = BR.nbo, idx = BR.nbi;
         for (let r = 0; r < rounds; r++) { for (let i = 0; i < nv; i++) { let sum = A[i], c = 1; for (let j = off[i]; j < off[i + 1]; j++) { sum += A[idx[j]]; c++; } U[i] = sum / c; } A.set(U); } };
       if (BR.hasSel) smooth(sv, 3);
