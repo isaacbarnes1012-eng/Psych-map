@@ -6138,11 +6138,12 @@ start();
   hint.textContent = VIEWS.whole[4];
   // the three top buttons each open one row of controls; tap again to close (only one open at a time)
   const tabs = document.querySelectorAll("#labTabs button");
-  tabs.forEach(t => t.onclick = () => {
-    const open = !t.classList.contains("on");
-    tabs.forEach(x => x.classList.toggle("on", open && x === t));
-    top.querySelectorAll(".lpanel").forEach(p => p.classList.toggle("open", open && p.dataset.p === t.dataset.p));
-  });
+  function openTab(p) {   // p = "views" / "slices" / "structs", or null to close all
+    tabs.forEach(x => x.classList.toggle("on", x.dataset.p === p));
+    top.querySelectorAll(".lpanel").forEach(x => x.classList.toggle("open", x.dataset.p === p));
+  }
+  tabs.forEach(t => t.onclick = () => openTab(t.classList.contains("on") ? null : t.dataset.p));
+  openTab("views");
   setTimeout(crumbUI, 0); setTimeout(ctxUI, 0);
   // depth slider for slices: moves the cut plane through the brain (range per axis: left-right, back-front, bottom-top)
   const SPAN = [[-0.75, 0.75], [-1.0, 1.0], [-0.7, 0.7]], dBox = document.getElementById("labDepth"), slider = document.getElementById("labSlider");
@@ -6378,6 +6379,7 @@ start();
     if (on && !was) {   // every trip into the lab starts in 3D, looking at the right side (Isaac 2026-12-12)
       const b = [...top.querySelectorAll(".lchip")].find(x => x.dataset.v === "whole"); if (b) b.click();
       yaw = VIEWS.whole[0]; pitch = VIEWS.whole[1]; target = null;
+      openTab("views");   // Views row open with 3D chosen (Isaac 2026-12-12)
     }
     setTimeout(zoomUI, 0);
     lab.classList.toggle("open", on); document.body.classList.toggle("inLab", on);
