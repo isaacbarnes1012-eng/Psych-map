@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "a87ca7964e0b";
+  const BUILD = "fc87fcc1d73a";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -39,9 +39,12 @@
     --gold: #f2c12e; --accent: #8f7cf0;
   }
   * { box-sizing: border-box; }
+  /* Home Screen app on iPhone (Isaac 2026-12-12): sit closer to the home bar than the full safe area, so there is
+     no dead strip at the bottom; 0 in a normal browser tab. */
+  :root { --sab: max(0px, calc(env(safe-area-inset-bottom) - 20px)); }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
     font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
-  header { position: fixed; top: 0; left: 0; right: 0; height: 52px; display: flex; align-items: center; gap: 8px;
+  header { position: fixed; top: 0; left: 0; right: 0; height: calc(52px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 8px;
     padding: 0 10px; padding-top: env(safe-area-inset-top); background: rgba(18,18,26,.92); z-index: 5;
     border-bottom: 1px solid var(--line); }
   #back { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 18px;
@@ -53,7 +56,7 @@
   .lens2 { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
   .lens2 button { border: 0; background: transparent; color: var(--muted); font-size: 13px; padding: 6px 10px; }
   .lens2 button.on { background: var(--accent); color: #fff; }
-  #map { position: fixed; top: 52px; left: 0; right: 0; bottom: 0; }
+  #map { position: fixed; top: calc(52px + env(safe-area-inset-top)); left: 0; right: 0; bottom: 0; }
   html, body { transition: background-color .45s; }
   header { transition: background-color .45s; }
   svg { width: 100%; height: 100%; display: block; touch-action: manipulation; }
@@ -81,7 +84,7 @@
   text { pointer-events: none; fill: #ecebf3; text-anchor: middle; paint-order: stroke;
     stroke: rgba(0,0,0,.55); stroke-width: 3px; stroke-linejoin: round; }
   text.sub { fill: #d9d7e6; font-size: 11px; }
-  .legend { position: fixed; left: 10px; bottom: calc(60px + env(safe-area-inset-bottom));   /* above the bottom switch, which hid "all read" */ font-size: 11px;
+  .legend { position: fixed; left: 10px; bottom: calc(60px + var(--sab));   /* above the bottom switch, which hid "all read" */ font-size: 11px;
     color: var(--muted); display: flex; align-items: center; gap: 6px; z-index: 3; pointer-events: none; }
   .legend .bar { width: 110px; height: 8px; border-radius: 4px;
     background: linear-gradient(90deg, #28262e, #7a663e, #f0de96); }
@@ -94,7 +97,7 @@
   #sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 72vh; background: var(--panel);
     border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; z-index: 6; overflow-y: auto;
     transform: translateY(105%); transition: transform .3s ease; padding: 0 14px 24px;
-    padding-bottom: calc(76px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }   /* room for the bottom switch */
+    padding-bottom: calc(76px + var(--sab)); -webkit-overflow-scrolling: touch; }   /* room for the bottom switch */
   #sheet.open { transform: translateY(0); }
   .grab { position: sticky; top: 0; background: var(--panel); padding: 10px 0 8px; z-index: 1; }
   .grab .handle { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 0 auto 8px; }
@@ -142,7 +145,7 @@
   .ex-btn { width: 100%; margin-top: 8px; padding: 10px; border-radius: 10px; background: #1f2a3a; color: #cfe3ff;
     border: 1px solid #2c3d55; font-size: 14px; }
   #ex { position: fixed; inset: 0; z-index: 8; background: var(--bg); overflow-y: auto; display: none;
-    padding: 12px 16px 40px; padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+    padding: 12px 16px 40px; padding-top: calc(12px + env(safe-area-inset-top)); padding-bottom: calc(40px + var(--sab)); }
   #ex.open { display: block; }
   #ex h2 { font-size: 18px; margin: 10px 0 2px; }
   #ex h3 { margin-top: 22px; }
@@ -207,7 +210,7 @@
   #tour { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.6); display: none; align-items: flex-end; justify-content: center; }
   #tour.on { display: flex; }
   #tour .card { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 16px; margin: 16px;
-    padding: 16px; max-width: 420px; width: 100%; margin-bottom: calc(24px + env(safe-area-inset-bottom)); }
+    padding: 16px; max-width: 420px; width: 100%; margin-bottom: calc(24px + var(--sab)); }
   #tour h4 { margin: 0 0 6px; font-size: 16px; }
   #tour p { margin: 0; font-size: 14px; color: var(--muted); }
   #tour .row { display: flex; gap: 8px; margin-top: 14px; align-items: center; }
@@ -2850,7 +2853,7 @@ start();
      Regions are soft glowing spheres inside a dotted cortex; circuits are glowing pathways with moving pulses.
      Only basic, well-documented circuits. No poke mechanics or animated figure yet (Isaac wants the model first). -->
 <style>
-  #modeBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + env(safe-area-inset-bottom));
+  #modeBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(10px + var(--sab));
     z-index: 30; display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden;
     background: var(--panel); box-shadow: 0 4px 18px rgba(0,0,0,.35); }
   #modeBar button { white-space: nowrap; border: 0; background: transparent; color: var(--muted); font-size: 13px; padding: 8px 14px; }
@@ -2861,7 +2864,7 @@ start();
   #labGL { pointer-events: none; filter: drop-shadow(0 0 5px rgba(90,210,255,.5)); }
   /* glow kept in light mode too */
   /* Top bar like the library's (Isaac 2026-12-12): menu, "Brain lab", and three buttons that open the control rows. */
-  #labBar { position: absolute; top: 0; left: 0; right: 0; height: 52px; display: flex; align-items: center; gap: 8px;
+  #labBar { position: absolute; top: 0; left: 0; right: 0; height: calc(52px + env(safe-area-inset-top)); display: flex; align-items: center; gap: 8px;
     padding: 0 10px; padding-top: env(safe-area-inset-top); background: rgba(18,18,26,.92); border-bottom: 1px solid var(--line); z-index: 3; }
   #labTabs { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; flex: none; }
   #labTabs button { border: 0; background: transparent; color: var(--muted); font-size: 13px; padding: 6px 10px; }
@@ -2919,13 +2922,13 @@ start();
   .lrowi.lyoff, #labList h4.lyoff { opacity: .45; }
   #labCard.show.away { display: none; }
   /* Zoom in: its own button above the mode switch (Isaac), shown when something zoomable is selected */
-  #labZoom { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(58px + env(safe-area-inset-bottom)); z-index: 30;
+  #labZoom { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(58px + var(--sab)); z-index: 30;
     display: none; border: 1px solid var(--accent); background: var(--panel); color: var(--accent); border-radius: 999px;
     font-size: 13px; padding: 7px 16px; white-space: nowrap; box-shadow: 0 4px 18px rgba(0,0,0,.35); }
   body.inLab #labZoom.show { display: block; }
   body.labMenu #labZoom { display: none !important; }
   /* context box, bottom left (Isaac 2026-12-11): what's selected, what it's part of, what it's made of, what it connects to */
-  #labCtx { position: absolute; left: 8px; bottom: calc(62px + env(safe-area-inset-bottom)); width: min(300px, 80vw); max-height: 42vh;
+  #labCtx { position: absolute; left: 8px; bottom: calc(62px + var(--sab)); width: min(300px, 80vw); max-height: 42vh;
     overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 7px 9px; font-size: 11.5px;
     box-shadow: 0 6px 20px rgba(0,0,0,.4); z-index: 3; }
   #labCtx.away { opacity: .45; }
@@ -2972,7 +2975,7 @@ start();
   #labCtx .acts .zoom { border: 1px solid var(--accent); border-radius: 999px; padding: 3px 10px; }
   #labZoom { display: none !important; }
   #labCap { display: none; }
-  #labBottom { position: absolute; left: 0; right: 0; bottom: calc(100px + env(safe-area-inset-bottom)); display: flex;
+  #labBottom { position: absolute; left: 0; right: 0; bottom: calc(100px + var(--sab)); display: flex;
     flex-direction: column; gap: 8px; pointer-events: none; }
   #labLayers .lchip { padding: 6px 10px; font-size: 12px; }
   #labLayers .lchip.on { color: #ffe9a8; background: rgba(255,233,168,.1); }
