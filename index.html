@@ -224,7 +224,7 @@
 <header>
   <button id="menuBtn" aria-label="Menu">☰</button>
   <button id="back" hidden aria-label="Back">‹ Back</button>
-  <div id="crumb">Psychology</div>
+  <div id="crumb">Research library</div>
   <div id="count"></div>
 </header>
 <div id="map"><svg id="svgc" aria-hidden="true"></svg><svg id="svg" role="img" aria-label="Map of psychology"></svg></div>
@@ -2073,7 +2073,7 @@ function goBack() {
 backBtn.onclick = goBack;
 function updateHeader() {
   if (!focus) return;
-  crumb.textContent = focus === root ? "Psychology" : focus.data.name;
+  crumb.textContent = focus === root ? "Research library" : focus.data.name;
   let s = stats(focus);
   if (focus === root) {
     const act = root.children.filter(f => f.data.active).map(stats);
@@ -2835,8 +2835,16 @@ start();
   #labCanvas, #labGL { position: absolute; inset: 0; width: 100%; height: 100%; }
   #labGL { pointer-events: none; filter: drop-shadow(0 0 5px rgba(90,210,255,.5)); }
   /* glow kept in light mode too */
-  #labTop { position: absolute; top: 0; left: 0; right: 0; padding: 10px 12px 0; display: flex; flex-direction: column; gap: 6px;
-    pointer-events: none; }
+  /* Top bar like the library's (Isaac 2026-12-12): menu, "Brain lab", and three buttons that open the control rows. */
+  #labBar { position: absolute; top: 0; left: 0; right: 0; height: 52px; display: flex; align-items: center; gap: 8px;
+    padding: 0 10px; padding-top: env(safe-area-inset-top); background: rgba(18,18,26,.92); border-bottom: 1px solid var(--line); z-index: 3; }
+  #labTabs { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; flex: none; }
+  #labTabs button { border: 0; background: transparent; color: var(--muted); font-size: 13px; padding: 6px 10px; }
+  #labTabs button.on { background: var(--accent); color: #fff; }
+  #labTop { position: absolute; top: calc(52px + env(safe-area-inset-top)); left: 0; right: 0; padding: 8px 12px 0; display: flex;
+    flex-direction: column; gap: 6px; pointer-events: none; z-index: 2; }
+  .lpanel { display: none; flex-direction: column; gap: 6px; }
+  .lpanel.open { display: flex; }
   .lrow { display: flex; gap: 5px; align-items: center; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
   .lrow::-webkit-scrollbar { display: none; }
   .lrow .lchip { flex: none; padding: 5px 8px; font-size: 11.5px; }
@@ -2858,10 +2866,10 @@ start();
   #toLab { right: 2px; }
   body.inLab #toLab { display: none; }
   /* right-side menu (Isaac): search, circuits, regions */
-  #labMenuBtn { position: absolute; right: 10px; top: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--muted);
-    border-radius: 10px; font-size: 14px; padding: 1px 9px; z-index: 2; }
-  #labMenu { position: absolute; top: 0; right: 0; bottom: 0; width: min(300px, 84vw); background: var(--panel); z-index: 5;
-    border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0,0,0,.4); transform: translateX(105%); transition: transform .25s ease;
+  #labMenuBtn { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 18px;
+    width: 38px; height: 32px; font-size: 18px; line-height: 1; padding: 0; flex: none; }
+  #labMenu { position: absolute; top: 0; left: 0; bottom: 0; width: min(300px, 84vw); background: var(--panel); z-index: 5;
+    border-right: 1px solid var(--line); box-shadow: 8px 0 24px rgba(0,0,0,.4); transform: translateX(-105%); transition: transform .25s ease;
     display: flex; flex-direction: column; }
   #labMenu.open { transform: none; }
   body.labMenu #modeBar { display: none; }
@@ -2952,7 +2960,7 @@ start();
   #labCard .arr { color: var(--accent); font-size: 20px; line-height: 1; border: 0; background: transparent; padding: 0 2px; }
   #labActs { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
   #labActs button { border: 0; background: transparent; color: var(--accent); font-size: 12px; padding: 2px 0; }
-  #labCrumb { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); pointer-events: auto; }
+  #labCrumb { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #labCrumb button { border: 0; background: transparent; color: var(--accent); font-size: 13px; padding: 0; }
   #labCrumb button:disabled { color: var(--muted); }
   #labCrumb span { color: inherit; }
@@ -2970,11 +2978,16 @@ start();
 </style>
 <div id="lab" aria-label="Brain lab">
   <canvas id="labCanvas"></canvas>
-  <div id="labTop"><div id="labCrumb"></div><div class="lrow" id="labViews"></div><div class="lrow" id="labSlices"><i>Slice</i></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50"><button id="labMid" type="button" title="Back to the middle">↺ middle</button></label><div class="lrow" id="labLayers"></div><div class="lrow lcirc" id="labCircA"><i>Circuits</i></div><div class="lrow lcirc" id="labCircB"><i>Networks</i></div><div id="labHint"></div></div>
+  <div id="labBar"><button id="labMenuBtn" aria-label="Regions and circuits">☰</button><div id="labCrumb">Brain lab</div>
+    <div id="labTabs" role="group" aria-label="Controls"><button data-p="views">Views</button><button data-p="slices">Slices</button><button data-p="structs">Structures</button></div></div>
+  <div id="labTop">
+    <div class="lpanel" data-p="views"><div class="lrow" id="labViews"></div></div>
+    <div class="lpanel" data-p="slices"><div class="lrow" id="labSlices"></div></div>
+    <div class="lpanel" data-p="structs"><div class="lrow" id="labLayers"></div><div class="lrow lcirc" id="labCircA"><i>Circuits</i></div><div class="lrow lcirc" id="labCircB"><i>Networks</i></div></div>
+    <label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50"><button id="labMid" type="button" title="Back to the middle">↺ middle</button></label><div id="labHint"></div></div>
   <div id="labCard" hidden><b id="labName"></b><em id="labBA"></em><span id="labActs"></span></div>
   <div id="labCtx" aria-live="polite"></div>
   <button id="labBack" class="sideArrow" aria-label="Back to the research library">‹</button>
-  <button id="labMenuBtn" aria-label="Regions and circuits">☰</button>
   <div id="labMenu" aria-label="Regions and circuits"><div class="lmh"><input id="labSearch" type="search" placeholder="Search regions and circuits" autocomplete="off"><button id="labMenuX" aria-label="Close">×</button></div><div id="labList"></div><p id="labCredit">Brain shape from the ICBM 2009 template. Copyright (C) 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. Gyrus borders and Brodmann numbers are approximate.</p></div>
   <div id="labBottom"><div id="labCap"></div><div id="labCirc"></div></div>
 </div>
@@ -5867,7 +5880,7 @@ start();
     W = lab.clientWidth; H = lab.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // brain sized to fit between the top controls and the box (Isaac 2026-12-11: too big on a phone)
-    const topH = document.getElementById("labTop").offsetHeight;
+    const topH = document.getElementById("labBar").offsetHeight + 24;   // open control rows float over the brain
     S = Math.min(W * 0.36, H * 0.23); CX = W / 2; CY = Math.max(H * 0.36, topH + S * 0.95);
     document.getElementById("labCard").style.top = (document.getElementById("labTop").offsetHeight + 6) + "px";
   }
@@ -6093,7 +6106,7 @@ start();
     setTimeout(ctxUI, 0);
   }
   document.getElementById("labZoom").onclick = doZoom;
-  function crumbUI() { document.getElementById("labCrumb").textContent = "Brain lab"; resize(); ctxUI(); }
+  function crumbUI() { resize(); ctxUI(); }
   function crumbInto(c) {   // Brain › lobe › part, inside the context box
     c.innerHTML = "";
     const a = document.createElement("button"); a.textContent = zoomed ? "‹ Brain" : "Brain"; a.disabled = !zoomed; a.onclick = () => zoomTo(null); c.appendChild(a);
@@ -6123,6 +6136,13 @@ start();
     document.getElementById(v[2] ? "labSlices" : "labViews").appendChild(b);
   }
   hint.textContent = VIEWS.whole[4];
+  // the three top buttons each open one row of controls; tap again to close (only one open at a time)
+  const tabs = document.querySelectorAll("#labTabs button");
+  tabs.forEach(t => t.onclick = () => {
+    const open = !t.classList.contains("on");
+    tabs.forEach(x => x.classList.toggle("on", open && x === t));
+    top.querySelectorAll(".lpanel").forEach(p => p.classList.toggle("open", open && p.dataset.p === t.dataset.p));
+  });
   setTimeout(crumbUI, 0); setTimeout(ctxUI, 0);
   // depth slider for slices: moves the cut plane through the brain (range per axis: left-right, back-front, bottom-top)
   const SPAN = [[-0.75, 0.75], [-1.0, 1.0], [-0.7, 0.7]], dBox = document.getElementById("labDepth"), slider = document.getElementById("labSlider");
