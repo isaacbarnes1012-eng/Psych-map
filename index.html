@@ -39,6 +39,12 @@
   html, body { transition: background-color .45s; }
   header { transition: background-color .45s; }
   svg { width: 100%; height: 100%; display: block; touch-action: manipulation; }
+  /* Two layers (Isaac 2026-12-12, zoom still looked low-fps): the circles (#svgc) are drawn once and slid/scaled
+     as a picture during a zoom; names and dots (#svg) sit on top and stay sharp. */
+  #map > svg { position: absolute; inset: 0; }
+  #svgc { transform-origin: 0 0; will-change: transform; }
+  #svg { pointer-events: none; }
+  #map.moving * { transition: none !important; }
   circle { cursor: pointer; transition: fill .4s, opacity .35s; }
   #map g { transition: opacity .35s; }
   .out { opacity: 0 !important; pointer-events: none !important; }
@@ -221,7 +227,7 @@
   <div id="crumb">Psychology</div>
   <div id="count"></div>
 </header>
-<div id="map"><svg id="svg" role="img" aria-label="Map of psychology"></svg></div>
+<div id="map"><svg id="svgc" aria-hidden="true"></svg><svg id="svg" role="img" aria-label="Map of psychology"></svg></div>
 <div class="legend" style="display:none"><span class="dk">unread</span><span class="lt">unread</span><span class="bar"></span><span class="g"></span><span>all read</span></div>
 <div id="toast"></div>
 <div id="scrim"></div>
@@ -1582,7 +1588,7 @@ function stats(node) {
   return null;
 }
 
-const svg = document.getElementById("svg");
+const svg = document.getElementById("svg"), svgc = document.getElementById("svgc"), mapEl = document.getElementById("map");
 const NS = "http://www.w3.org/2000/svg";
 let root, focus, view, W, H, nodes = [];
 
@@ -1721,8 +1727,9 @@ function layout() {
   svg.textContent = "";
   // Phone speed (Isaac 2026-12-12, "super laggy" zooming): circles live in one camera group that a zoom moves with a
   // single transform; glows are soft gradients, not a blur filter (a blur is redrawn every frame on iPhone).
-  svg.insertAdjacentHTML("afterbegin", '<defs><path id="star" d="M0,-5 L1.2,-1.2 L5,0 L1.2,1.2 L0,5 L-1.2,1.2 L-5,0 L-1.2,-1.2Z"/></defs><g id="cam"></g>');
-  cam = svg.querySelector("#cam"); baseView = null;
+  svgc.textContent = "";
+  svgc.insertAdjacentHTML("afterbegin", '<defs><path id="star" d="M0,-5 L1.2,-1.2 L5,0 L1.2,1.2 L0,5 L-1.2,1.2 L-5,0 L-1.2,-1.2Z"/></defs><g id="cam"></g>');
+  cam = svgc.querySelector("#cam"); baseView = null; svgc.style.transform = "";
   for (const n of nodes) {   // parents come before children, so each glow sits on top of its parent circle
     const h = document.createElementNS(NS, "circle");
     h.setAttribute("class", "halo"); h.style.opacity = 0;
@@ -1800,18 +1807,19 @@ function layout() {
     const g = document.createElementNS(NS, "g"); g.setAttribute("class", "lbl");
     svg.appendChild(g); n.label = g;
   }
-  svg.onclick = () => { if (focus !== root) goBack(); };
+  svgc.onclick = () => { if (focus !== root) goBack(); };
 }
 
 function zoomTarget(n) { return [n.x, n.y, n.r * 2 * 1.08]; }
 let animGen = 0;   // a newer camera move stops an older one
 function animateTo(n, done) {
   const from = view, to = zoomTarget(n), t0 = performance.now(), dur = from ? 550 : 0, gen = ++animGen;
+  if (from) beginMove([from, to]);
   function step(now) {
     if (gen !== animGen) return;
     const u = dur ? Math.min(1, (now - t0) / dur) : 1, e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
     view = from ? from.map((v, i) => v + (to[i] - v) * e) : to;
-    if (u < 1) { positionFast(); requestAnimationFrame(step); } else { position(); if (done) done(); }
+    if (u < 1) { positionFast(); requestAnimationFrame(step); } else { endMove(); if (done) done(); }
   }
   requestAnimationFrame(step);
 }
@@ -1821,15 +1829,15 @@ function haloPaint(n, color, op) {
   // A soft glow: radial gradient, solid in the middle, fading out past the circle's edge.
   if (op > 0 && !n.haloGrad) {
     const id = "hg" + nodes.indexOf(n);
-    svg.querySelector("defs").insertAdjacentHTML("beforeend", `<radialGradient id="${id}"><stop offset="0"/><stop offset=".78"/><stop offset="1" stop-opacity="0"/></radialGradient>`);
-    n.haloGrad = svg.querySelector("#" + id); n.halo.setAttribute("fill", `url(#${id})`);
+    svgc.querySelector("defs").insertAdjacentHTML("beforeend", `<radialGradient id="${id}"><stop offset="0"/><stop offset=".78"/><stop offset="1" stop-opacity="0"/></radialGradient>`);
+    n.haloGrad = svgc.querySelector("#" + id); n.halo.setAttribute("fill", `url(#${id})`);
   }
   if (n.haloGrad) for (const st of n.haloGrad.children) st.setAttribute("stop-color", color);
 }
 function position() {
   if (!view) return;
   const k = Math.min(W, H) / view[2];
-  baseView = view.slice(); if (cam) cam.removeAttribute("transform");
+  baseView = view.slice(); svgc.style.transform = "";
   for (const n of nodes) {
     const x = (n.x - view[0]) * k + W / 2, y = (n.y - view[1]) * k + H / 2, r = n.r * k;
     for (const c of [n.circle, n.halo, n.shine]) { c.setAttribute("cx", x); c.setAttribute("cy", y); }
@@ -1844,13 +1852,26 @@ function position() {
   }
   drawLabels();
 }
+function beginMove(views) {
+  // Draw the circles once at the widest view of the trip, so the picture only ever gets magnified (nothing is cut
+  // off at the edges), and switch fades off so the picture stays still while it moves.
+  mapEl.classList.add("moving"); positionFast.lastW = 0;
+  const wide = views.filter(Boolean).reduce((a, b) => (b[2] > a[2] ? b : a));
+  const keep = view; view = wide.slice(); position(); view = keep; positionFast();
+}
+function endMove() { mapEl.classList.remove("moving"); position(); }
 function positionFast() {
   // During a zoom only the camera group moves (one transform), plus the few names and dots on screen.
   if (!view) return;
   if (!baseView || !cam) return position();
+  // Zooming in past 2.5x makes the picture soft, so redraw it once at the current view; that's safe only while the
+  // view keeps narrowing (everything still to come is inside it).
+  const narrowing = positionFast.lastW && view[2] < positionFast.lastW;
+  positionFast.lastW = view[2];
+  if (narrowing && baseView[2] / view[2] > 2.5) return position();
   const k0 = Math.min(W, H) / baseView[2], k = Math.min(W, H) / view[2], m = k / k0;
   const tx = W / 2 - (W / 2) * m + (baseView[0] - view[0]) * k, ty = H / 2 - (H / 2) * m + (baseView[1] - view[1]) * k;
-  cam.setAttribute("transform", `translate(${tx},${ty}) scale(${m})`);
+  svgc.style.transform = `translate(${tx}px,${ty}px) scale(${m})`;
   const live = new Set([...(focus.children || []), ...focus.ancestors(), ...(focus === root ? root.children : [])]);
   for (const n of live) placeOverlay(n, (n.x - view[0]) * k + W / 2, (n.y - view[1]) * k + H / 2, n.r * k);
   drawLabels();
@@ -2023,12 +2044,13 @@ function travel(n, after) {
   const to = zoomTarget(n);
   if (!view) { view = to; position(); }
   const path = flyPath(view, to), dur = Math.max(800, Math.min(2200, Math.abs(path.S) * 650)), t0 = performance.now(), gen = ++animGen;
+  beginMove([0, .25, .5, .75, 1].map(t => path.at(t)));
   const step = now => {
     if (gen !== animGen) return;
     const u = Math.min(1, (now - t0) / dur), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
     view = path.at(e);
     if (u < 1) { positionFast(); return requestAnimationFrame(step); }
-    view = to; position();
+    view = to; endMove();
     travel.busy = setTimeout(() => {
       svg.classList.remove("trip");
       focus = n; render(true); updateHeader(); backBtn.hidden = focus === root;
@@ -2766,7 +2788,7 @@ function applyLens() {
 function jumpToField(key, ids) {
   // From a coloured piece of a Conditions ring to the Fields list (in that field) that holds most of those papers.
   if (!FIELD_INFO[key]) { toast("These papers came from searches and aren't on the Fields map."); return; }
-  if (settings.lens !== "fields") { settings.lens = "fields"; applyLens(); animGen++; view = zoomTarget(root); position(); }
+  if (settings.lens !== "fields") { settings.lens = "fields"; applyLens(); animGen++; mapEl.classList.remove("moving"); view = zoomTarget(root); position(); }
   const want = new Set(ids);
   let best = null, bestN = 0;
   for (const o of nodes) {
@@ -2777,13 +2799,13 @@ function jumpToField(key, ids) {
   if (best) portalJump(best); else { const f = nodes.find(o => o.depth === 1 && o.data.key === key); if (f) travel(f); }
 }
 function seeInFields(link) {
-  if (settings.lens !== "fields") { settings.lens = "fields"; applyLens(); animGen++; view = zoomTarget(root); position(); }
+  if (settings.lens !== "fields") { settings.lens = "fields"; applyLens(); animGen++; mapEl.classList.remove("moving"); view = zoomTarget(root); position(); }
   const o = nodes.find(x => x.data.kind === "sub" && x.data.data.id === link.id && !x.data.data.portal_from)
     || nodes.find(x => x.data.kind === "sub" && x.data.data.id === link.id);
   if (o) travel(o); else toast("That list isn't on the Fields map any more.");
 }
 function seeInConditions(id) {   // the Brain lab's "back to the list": fly to a Conditions list
-  if (settings.lens !== "problems") { settings.lens = "problems"; applyLens(); animGen++; view = zoomTarget(root); position(); }
+  if (settings.lens !== "problems") { settings.lens = "problems"; applyLens(); animGen++; mapEl.classList.remove("moving"); view = zoomTarget(root); position(); }
   const o = nodes.find(x => x.data.kind === "sub" && x.data.data.id === id && !x.data.data.portal_from);
   if (o) travel(o); else toast("That list isn't on the map any more.");
 }
