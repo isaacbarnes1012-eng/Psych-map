@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "5abe25b4a6ba";
+  const BUILD = "84b9e9f711dc";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -5559,7 +5559,7 @@ start();
   const fnOf = k => FUNC.parts[k] || null, catOf = k => FUNC.cats[(fnOf(k) || {}).cat || "none"];
   const GYRI = Object.fromEntries(Object.entries(ATLAS.gyri).map(([k, v]) => [k, [v.name, v.ba, v.link, v.medial ? [] : [1]]]));
   const LABELS = Object.keys(ATLAS.gyri).concat(["cbl", "bst"]);
-  const BR = {ok: false}, DP = {ok: false}, VOL = {ok: false}, CENTRE_MM = [0, -16.57, 5.43], CENT = {}, GCENT = {}, GSIDE = {};
+  const BR = {ok: false}, DP = {ok: false}, VOL = {ok: false}, CENTRE_MM = [0, -16.57, 5.43], CENT = {}, GCENT = {}, GSIDE = {}, LANC = {};
   async function loadBrain() {
     if (BR.ok || BR.loading) return; BR.loading = true;
     try {
@@ -5586,6 +5586,9 @@ start();
           for (let i = 0; i < nv; i++) { const cnt = {}; cnt[old[i]] = 1.5; let best = old[i];
             for (const j of nb[i]) { cnt[old[j]] = (cnt[old[j]] || 0) + 1; if (cnt[old[j]] > cnt[best]) best = old[j]; }
             lab[i] = best; } }
+        // neighbours kept compactly for soft colour edges (retint)
+        const off = new Int32Array(nv + 1); for (let i = 0; i < nv; i++) off[i + 1] = off[i] + nb[i].length;
+        const idx = new Int32Array(off[nv]); for (let i = 0; i < nv; i++) idx.set(nb[i], off[i]); BR.nbo = off; BR.nbi = idx;
       }
       const border = new Uint8Array(nv);   // points touching another gyrus: drawn as faint borders
       for (let t = 0; t < nf; t++) { const a = F[3 * t], b = F[3 * t + 1], c = F[3 * t + 2]; if (lab[a] !== lab[b] || lab[b] !== lab[c]) border[a] = border[b] = border[c] = 1; }
@@ -5595,6 +5598,12 @@ start();
       for (const [k, list] of Object.entries(byLab)) {   // label centres, one per side, for names and zooming
         const acc = {}; for (const i of list) { const sd = P[3 * i] < 0 ? 0 : 1, a = acc[sd] = acc[sd] || [0, 0, 0, 0]; a[0] += P[3 * i]; a[1] += P[3 * i + 1]; a[2] += P[3 * i + 2]; a[3]++; }
         CENT[k] = Object.values(acc).map(a => [a[0] / a[3], a[1] / a[3], a[2] / a[3]]);
+        // name anchors (Isaac 2026-12-12, names still glitched): a point ON the surface near each side's centre, plus
+        // which way that side faces, so a name shows only while its area faces you
+        LANC[k] = Object.keys(acc).map(sd => { const a = acc[sd], c = [a[0] / a[3], a[1] / a[3], a[2] / a[3]]; let bi = -1, bd = 1e9; const n = [0, 0, 0];
+          for (const i of list) { if ((P[3 * i] < 0 ? 0 : 1) != sd) continue; n[0] += N[3 * i]; n[1] += N[3 * i + 1]; n[2] += N[3 * i + 2];
+            const d = (P[3 * i] - c[0]) ** 2 + (P[3 * i + 1] - c[1]) ** 2 + (P[3 * i + 2] - c[2]) ** 2; if (d < bd) { bd = d; bi = i; } }
+          const l = Math.hypot(...n) || 1; return {p: [P[3 * bi], P[3 * bi + 1], P[3 * bi + 2]], n: n.map(v => v / l)}; });
       }
       try {   // deep structures: real shapes (learn/deep.py -> deep.json)
         const dj = await (await fetch("deep.json")).json(), db = atob(dj.b64), d8 = new Uint8Array(db.length);
@@ -5802,13 +5811,23 @@ start();
     for (const k in lit) paint(k, lit[k], 0.85);
     if (zoomed) for (const k of GRP[zoomed].parts) if (!lit[k] && FUNC.parts[k]) paint(k, catOf(k)[1], 0.6);   // zoomed in: each area in its function's colour
     if (selGrp) for (const k of GRP[selGrp].parts) paint(k, "#ffe9a8", 0.75);
-    if (selG) paint(selG, "#ffe9a8", 1);
+    // the chosen area: its own colour, brighter, plus the white outline below (gold only where it has no colour), so it
+    // can't be mistaken for a yellow "thinking and planning" area (Isaac 2026-12-12)
+    if (selG) paint(selG, zoomed && FUNC.parts[selG] && GRP[zoomed].parts.includes(selG) ? catOf(selG)[1] : "#ffe9a8", 1);
     if (sel && byId[sel].mesh) paint(sel, "#ffe9a8", 1);
     for (const {k, dir, side} of condParts()) {   // heat map: red more, blue less, grey named (only where the source says)
       const v = parseInt(HEAT[dir].slice(1), 16), r = (v >> 16) / 255, g = ((v >> 8) & 255) / 255, b = (v & 255) / 255;
       for (const i of BR.byLab[k] || []) if (sideOk(BR.P[3 * i], side) && !(selG === k)) { T[4 * i] = r; T[4 * i + 1] = g; T[4 * i + 2] = b; T[4 * i + 3] = 0.95; }
     }
     for (let i = 0; i < BR.nv; i++) if (layer.cortex && T[4 * i + 3] === 0.3 && zoomed && !GRP[zoomed].parts.includes(LABELS[BR.lab[i]])) T[4 * i + 3] = -1;
+    softEdges(T, 2);
+    // a thin white outline round the chosen area, so it stands out even next to a yellow area (Isaac 2026-12-12)
+    for (const k of [selG, sel && byId[sel] && byId[sel].mesh ? sel : null]) if (k) {
+      const li = LABELS.indexOf(k), inK = new Set(BR.byLab[k] || []); let ring = (BR.byLab[k] || []).filter(i => BR.border[i]);
+      const band = new Set(ring);
+      for (let r = 0; r < 1; r++) { const nx = []; for (const i of ring) for (let j = BR.nbo[i]; j < BR.nbo[i + 1]; j++) { const v = BR.nbi[j]; if (inK.has(v) && !band.has(v)) { band.add(v); nx.push(v); } } ring = nx; }
+      for (const i of band) { T[4 * i] = T[4 * i + 1] = T[4 * i + 2] = 1; T[4 * i + 3] = 1; }
+      BR.outlineN = band.size; }
     gl.bindBuffer(gl.ARRAY_BUFFER, tintBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, T);
     if (DP.gl) {   // deep shapes: soft lavender; circuit colour, function colour when zoomed, gold when chosen
       const D = DP.tint; DP.show = false;
@@ -5825,6 +5844,21 @@ start();
         }
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, DP.gl.t); gl.bufferSubData(gl.ARRAY_BUFFER, 0, D);
+    }
+  }
+  function softEdges(T, rounds) {
+    // Soft colour edges (Isaac 2026-12-12: stair-stepped borders): blend each point's colour with its neighbours' a
+    // couple of times, so a border fades over a few triangles instead of following their zigzag. Only coloured or
+    // plain points (alpha >= 0) take part; the codes below 0 (ghost, outside the zoom) are left alone.
+    const nv = BR.nv, off = BR.nbo, idx = BR.nbi, U = new Float32Array(T.length);
+    for (let r = 0; r < rounds; r++) {
+      for (let i = 0; i < nv; i++) {
+        const a0 = T[4 * i + 3]; if (a0 < 0) { U[4 * i + 3] = a0; continue; }
+        let sa = a0, sr = T[4 * i] * a0, sg = T[4 * i + 1] * a0, sb = T[4 * i + 2] * a0, n = 1;
+        for (let j = off[i]; j < off[i + 1]; j++) { const v = idx[j], a = T[4 * v + 3]; if (a < 0) continue; sa += a; sr += T[4 * v] * a; sg += T[4 * v + 1] * a; sb += T[4 * v + 2] * a; n++; }
+        U[4 * i + 3] = sa / n; const d = sa || 1; U[4 * i] = sr / d; U[4 * i + 1] = sg / d; U[4 * i + 2] = sb / d;
+      }
+      T.set(U);
     }
   }
   function debugLabels() {   // testing aid: every gyrus in its own colour
@@ -5995,10 +6029,15 @@ start();
     // Steady labels (Isaac 2026-12-12: names jumped around while turning a zoomed lobe): each name keeps its side
     // (left/right copy) until the other copy is clearly nearer, keeps its spot above/below, and the drawing order
     // no longer changes with depth.
-    const spot = k => { const c = CENT[k]; if (!c) return null;
-      const qs = c.map((p, i) => keepR(p) ? {...proj(p), side: i} : null).filter(Boolean); if (!qs.length) return null;
-      const best = qs.reduce((a, b) => a.d < b.d ? a : b), m = labMem[k], cur = m && qs.find(q => q.side === m.side);
-      const q = cur && cur.d < best.d + 0.35 ? cur : best; labMem[k] = {...(m || {}), side: q.side}; return q; };
+    const cyw = Math.cos(yaw), syw = Math.sin(yaw), cpt = Math.cos(pitch), spt = Math.sin(pitch);
+    const facing = n => -(((n[0] * syw + n[1] * cyw) * cpt) - n[2] * spt);   // > 0: that side of the area faces you
+    const spot = k => { const L = LANC[k]; if (!L) return null; const m = labMem[k] || {};
+      // a name shows only while its area faces you; it switches sides only when the other copy faces you clearly
+      // better, and fades in and out instead of jumping
+      const qs = L.map((a, i) => keepR(a.p) ? {...proj(a.p), side: i, f: facing(a.n)} : null).filter(Boolean); if (!qs.length) return null;
+      const best = qs.reduce((a, b) => a.f > b.f ? a : b), cur = qs.find(q => q.side === m.side);
+      const q = cur && cur.f > -0.05 && cur.f > best.f - 0.3 ? cur : best; if (q.f < (q.side === m.side ? -0.05 : 0.1)) { m.side = null; labMem[k] = m; return null; }
+      labMem[k] = {...m, side: q.side}; q.alpha = Math.max(0, Math.min(1, (q.f + 0.05) / 0.3)); return q; };
     if (zoomed) for (const k of partsOf(zoomed)) if (GYRI[k] || byId[k].mesh) { const q = spot(k); if (q) extra.push({r: {id: k, name: partName(k)}, q, rad: 2, part: true}); }
     if (!zoomed && selGrp) { const c = GCENT[selGrp]; if (c) extra.push({r: {id: "grp", name: GRP[selGrp].name}, q: proj(c), rad: 2, part: true}); }
     const want = hits.concat(anch).filter(h => onCircuit(h.r.id) || sel === h.r.id || (zoomed && partsOf(zoomed).includes(h.r.id))).concat(extra)
@@ -6017,7 +6056,7 @@ start();
       }
       if (pos === null) continue;
       ctx.fillStyle = (zoomed && FUNC.parts[h.r.id] && !lt) ? catOf(h.r.id)[1] : (lt ? "#2a2838" : "#ecebf3"); ctx.strokeStyle = lt ? "rgba(255,255,255,.8)" : "rgba(0,0,0,.7)"; ctx.lineWidth = 3;
-      ctx.strokeText(s, h.q.x, pos); ctx.fillText(s, h.q.x, pos);
+      ctx.globalAlpha = h.q.alpha == null ? 1 : h.q.alpha; ctx.strokeText(s, h.q.x, pos); ctx.fillText(s, h.q.x, pos); ctx.globalAlpha = 1;
     }
     document.getElementById("labCtx").classList.toggle("away", !!cardFor && !visibleNow(cardFor));   // sliced out: dimmed, sliced back: normal
     raf = requestAnimationFrame(draw);
