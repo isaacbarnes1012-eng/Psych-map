@@ -41,15 +41,18 @@
   svg { width: 100%; height: 100%; display: block; touch-action: manipulation; }
   /* Two layers (Isaac 2026-12-12, zoom still looked low-fps): the circles (#svgc) are drawn once and slid/scaled
      as a picture during a zoom; names and dots (#svg) sit on top and stay sharp. */
-  #map > svg { position: absolute; inset: 0; }
-  #svgc { transform-origin: 0 0; will-change: transform; }
+  #map > svg, #pic, #pic > svg { position: absolute; inset: 0; }
+  #pic { transform-origin: 0 0; will-change: transform; }
+  /* one picture per field, so a field fades in/out as a whole picture (cheap on a phone; Isaac wanted the fade back) */
+  #pic > svg { width: 100%; height: 100%; will-change: opacity; transition: opacity .35s; }
+  #pic > svg.fout { opacity: 0; pointer-events: none; }
   #svg { pointer-events: none; }
-  #map.moving * { transition: none !important; }
+  #map.moving svg * { transition: none !important; }
   circle { cursor: pointer; transition: fill .4s, opacity .35s; }
   #map g { transition: opacity .35s; }
   .out { opacity: 0 !important; pointer-events: none !important; }
   .halo, .shine, .sparkles { pointer-events: none; }
-  #cam circle { vector-effect: non-scaling-stroke; }
+  #pic circle { vector-effect: non-scaling-stroke; }
   .halo { transition: opacity .5s, fill .5s; }
   .shine { fill: #fff6cf; opacity: 0; }
   .shine.go { animation: shine 1.4s ease-out 1; }
@@ -66,7 +69,7 @@
     background: linear-gradient(90deg, #28262e, #7a663e, #f0de96); }
   .legend .g { width: 12px; height: 8px; border-radius: 4px; background: #f2b81f; box-shadow: 0 0 6px #f2b81f; }
   #toast { position: fixed; left: 50%; top: 64px; transform: translateX(-50%); background: var(--panel);
-    border: 1px solid var(--line); padding: 8px 14px; border-radius: 18px; font-size: 13px; z-index: 9;
+    border: 1px solid var(--line); padding: 8px 14px; border-radius: 18px; font-size: 13px; z-index: 40;
     opacity: 0; transition: opacity .25s; pointer-events: none; max-width: 90vw; text-align: center; }
   #toast.on { opacity: 1; }
   /* reading list sheet */
@@ -137,11 +140,11 @@
   /* side menu (Isaac, 2026-12-10): search, resources for this view, my progress, settings, tutorial, help */
   #menuBtn { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 18px;
     width: 38px; height: 32px; font-size: 18px; line-height: 1; padding: 0; }
-  #drawer { position: fixed; top: 0; bottom: 0; left: 0; width: min(88vw, 380px); background: var(--panel); z-index: 7;
+  #drawer { position: fixed; top: 0; bottom: 0; left: 0; width: min(88vw, 380px); background: var(--panel); z-index: 32;
     border-right: 1px solid var(--line); transform: translateX(-105%); transition: transform .28s ease; overflow-y: auto;
     padding: 12px 14px 90px; padding-top: calc(12px + env(safe-area-inset-top)); -webkit-overflow-scrolling: touch; }
   #drawer.open { transform: translateX(0); }
-  #dscrim { position: fixed; inset: 0; z-index: 6; background: rgba(0,0,0,.45); display: none; }
+  #dscrim { position: fixed; inset: 0; z-index: 31; background: rgba(0,0,0,.45); display: none; }
   #dscrim.on { display: block; }
   #drawer .top { display: flex; align-items: center; gap: 8px; }
   #drawer .top b { flex: 1; font-size: 16px; }
@@ -183,7 +186,7 @@
   .help p { font-size: 13px; color: var(--muted); margin: 6px 0; }
   .help b { color: var(--text); }
   .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 6px; vertical-align: -1px; margin-right: 4px; }
-  #tour { position: fixed; inset: 0; z-index: 10; background: rgba(0,0,0,.6); display: none; align-items: flex-end; justify-content: center; }
+  #tour { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.6); display: none; align-items: flex-end; justify-content: center; }
   #tour.on { display: flex; }
   #tour .card { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 16px; margin: 16px;
     padding: 16px; max-width: 420px; width: 100%; margin-bottom: calc(24px + env(safe-area-inset-bottom)); }
@@ -227,7 +230,7 @@
   <div id="crumb">Research library</div>
   <div id="count"></div>
 </header>
-<div id="map"><svg id="svgc" aria-hidden="true"></svg><svg id="svg" role="img" aria-label="Map of psychology"></svg></div>
+<div id="map"><div id="pic" aria-hidden="true"></div><svg id="svg" role="img" aria-label="Map of psychology"></svg></div>
 <div class="legend" style="display:none"><span class="dk">unread</span><span class="lt">unread</span><span class="bar"></span><span class="g"></span><span>all read</span></div>
 <div id="toast"></div>
 <div id="scrim"></div>
@@ -1588,7 +1591,7 @@ function stats(node) {
   return null;
 }
 
-const svg = document.getElementById("svg"), svgc = document.getElementById("svgc"), mapEl = document.getElementById("map");
+const svg = document.getElementById("svg"), pic = document.getElementById("pic"), mapEl = document.getElementById("map");
 const NS = "http://www.w3.org/2000/svg";
 let root, focus, view, W, H, nodes = [];
 
@@ -1727,20 +1730,23 @@ function layout() {
   svg.textContent = "";
   // Phone speed (Isaac 2026-12-12, "super laggy" zooming): circles live in one camera group that a zoom moves with a
   // single transform; glows are soft gradients, not a blur filter (a blur is redrawn every frame on iPhone).
-  svgc.textContent = "";
-  svgc.insertAdjacentHTML("afterbegin", '<defs><path id="star" d="M0,-5 L1.2,-1.2 L5,0 L1.2,1.2 L0,5 L-1.2,1.2 L-5,0 L-1.2,-1.2Z"/></defs><g id="cam"></g>');
-  cam = svgc.querySelector("#cam"); baseView = null; svgc.style.transform = "";
+  pic.textContent = ""; baseView = null; pic.style.transform = "";
+  const mkLayer = () => { const l = document.createElementNS(NS, "svg"); pic.appendChild(l); return l; };
+  svgc = mkLayer();   // bottom layer: the whole-map circle, plus shared defs
+  svgc.innerHTML = '<defs><path id="star" d="M0,-5 L1.2,-1.2 L5,0 L1.2,1.2 L0,5 L-1.2,1.2 L-5,0 L-1.2,-1.2Z"/></defs>';
+  for (const n of nodes) { const f = fieldOf(n); n.layer = f ? (f.picLayer || (f.picLayer = mkLayer())) : svgc; }
+  cam = svgc;
   for (const n of nodes) {   // parents come before children, so each glow sits on top of its parent circle
     const h = document.createElementNS(NS, "circle");
     h.setAttribute("class", "halo"); h.style.opacity = 0;
-    cam.appendChild(h); n.halo = h;
+    n.layer.appendChild(h); n.halo = h;
     const c = document.createElementNS(NS, "circle");
     c.addEventListener("click", e => { e.stopPropagation(); onTap(n); });
-    cam.appendChild(c); n.circle = c;
+    n.layer.appendChild(c); n.circle = c;
   }
   for (const n of nodes) {
     const o = document.createElementNS(NS, "circle");
-    o.setAttribute("class", "shine"); cam.appendChild(o); n.shine = o;
+    o.setAttribute("class", "shine"); n.layer.appendChild(o); n.shine = o;
     const sp = document.createElementNS(NS, "g");
     sp.setAttribute("class", "sparkles"); sp.style.display = "none";
     for (let i = 0; i < 3; i++) {
@@ -1748,7 +1754,7 @@ function layout() {
       u.setAttribute("href", "#star"); u.style.animationDelay = `${i * 1.3 + (n.data.name.length % 5) * 0.37}s`;
       sp.appendChild(u);
     }
-    cam.appendChild(sp); n.sparkles = sp;
+    n.layer.appendChild(sp); n.sparkles = sp;
     // Portal (blueprint v3; first portal = Neuroscience > Methods shared with Methods and Tools, Isaac 2026-12-10):
     // a subtopic that lives in more than one field shows a dot per extra home, in that field's color.
     const pd = document.createElementNS(NS, "g");
@@ -1807,7 +1813,7 @@ function layout() {
     const g = document.createElementNS(NS, "g"); g.setAttribute("class", "lbl");
     svg.appendChild(g); n.label = g;
   }
-  svgc.onclick = () => { if (focus !== root) goBack(); };
+  pic.onclick = () => { if (focus !== root) goBack(); };
 }
 
 function zoomTarget(n) { return [n.x, n.y, n.r * 2 * 1.08]; }
@@ -1824,7 +1830,7 @@ function animateTo(n, done) {
   requestAnimationFrame(step);
 }
 
-let cam = null, baseView = null;
+let cam = null, baseView = null, svgc = null;
 function haloPaint(n, color, op) {
   // A soft glow: radial gradient, solid in the middle, fading out past the circle's edge.
   if (op > 0 && !n.haloGrad) {
@@ -1837,7 +1843,7 @@ function haloPaint(n, color, op) {
 function position() {
   if (!view) return;
   const k = Math.min(W, H) / view[2];
-  baseView = view.slice(); svgc.style.transform = "";
+  baseView = view.slice(); pic.style.transform = "";
   for (const n of nodes) {
     const x = (n.x - view[0]) * k + W / 2, y = (n.y - view[1]) * k + H / 2, r = n.r * k;
     for (const c of [n.circle, n.halo, n.shine]) { c.setAttribute("cx", x); c.setAttribute("cy", y); }
@@ -1871,7 +1877,7 @@ function positionFast() {
   if (narrowing && baseView[2] / view[2] > 2.5) return position();
   const k0 = Math.min(W, H) / baseView[2], k = Math.min(W, H) / view[2], m = k / k0;
   const tx = W / 2 - (W / 2) * m + (baseView[0] - view[0]) * k, ty = H / 2 - (H / 2) * m + (baseView[1] - view[1]) * k;
-  svgc.style.transform = `translate(${tx}px,${ty}px) scale(${m})`;
+  pic.style.transform = `translate(${tx}px,${ty}px) scale(${m})`;
   const live = new Set([...(focus.children || []), ...focus.ancestors(), ...(focus === root ? root.children : [])]);
   for (const n of live) placeOverlay(n, (n.x - view[0]) * k + W / 2, (n.y - view[1]) * k + H / 2, n.r * k);
   drawLabels();
@@ -2011,8 +2017,9 @@ function hideOtherFields() {
   const f = focus === root ? null : fieldOf(focus);
   for (const n of nodes) {
     const out = !!f && fieldOf(n) !== f;
-    for (const el of [n.circle, n.halo, n.shine, n.sparkles, n.label, n.pdots]) el.classList.toggle("out", out);
+    for (const el of [n.label, n.pdots]) el.classList.toggle("out", out);
   }
+  for (const l of pic.children) l.classList.toggle("fout", !!f && l !== f.picLayer);   // whole pictures fade
 }
 function zoom(n) {
   focus = n;
@@ -2868,7 +2875,10 @@ start();
   /* right-side menu (Isaac): search, circuits, regions */
   #labMenuBtn { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 18px;
     width: 38px; height: 32px; font-size: 18px; line-height: 1; padding: 0; flex: none; }
-  #labMenu { position: absolute; top: 0; left: 0; bottom: 0; width: min(300px, 84vw); background: var(--panel); z-index: 5;
+  /* dark cover behind the open menu: a tap on it only closes the menu (Isaac 2026-12-12) */
+  #labScrim { position: absolute; inset: 0; z-index: 26; background: rgba(0,0,0,.45); display: none; }
+  body.labMenu #labScrim { display: block; }
+  #labMenu { position: absolute; top: 0; left: 0; bottom: 0; width: min(300px, 84vw); background: var(--panel); z-index: 27;
     border-right: 1px solid var(--line); box-shadow: 8px 0 24px rgba(0,0,0,.4); transform: translateX(-105%); transition: transform .25s ease;
     display: flex; flex-direction: column; }
   #labMenu.open { transform: none; }
@@ -2988,6 +2998,7 @@ start();
   <div id="labCard" hidden><b id="labName"></b><em id="labBA"></em><span id="labActs"></span></div>
   <div id="labCtx" aria-live="polite"></div>
   <button id="labBack" class="sideArrow" aria-label="Back to the research library">‹</button>
+  <div id="labScrim"></div>
   <div id="labMenu" aria-label="Regions and circuits"><div class="lmh"><input id="labSearch" type="search" placeholder="Search regions and circuits" autocomplete="off"><button id="labMenuX" aria-label="Close">×</button></div><div id="labList"></div><p id="labCredit">Brain shape from the ICBM 2009 template. Copyright (C) 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. Gyrus borders and Brodmann numbers are approximate.</p></div>
   <div id="labBottom"><div id="labCap"></div><div id="labCirc"></div></div>
 </div>
@@ -6364,6 +6375,7 @@ start();
   const openMenu = on => { menu.classList.toggle("open", on); document.body.classList.toggle("labMenu", on); if (on) syncMenu(); };
   document.getElementById("labMenuBtn").onclick = () => openMenu(true);
   document.getElementById("labMenuX").onclick = () => openMenu(false);
+  document.getElementById("labScrim").onclick = e => { e.stopPropagation(); openMenu(false); };
   function visibleNow(f) {   // is the selected thing still in the picture (not sliced away)?
     if (f.r && byId[f.r].mesh && BR.ok) return visibleNow({g: f.r});
     if (f.r) return byId[f.r].c.some(keepR);
@@ -6397,6 +6409,8 @@ start();
   document.addEventListener("touchstart", e => {
     const t = e.touches[0], inLab = lab.classList.contains("open");
     if (e.touches.length > 1) { sw = null; return; }
+    // a menu is open: a tap outside it only closes it (Isaac 2026-12-12), so no swipe either
+    if (document.body.classList.contains("labMenu") || document.getElementById("drawer").classList.contains("open")) { sw = null; return; }
     if (inLab) {
       if (e.target.closest && e.target.closest("#labCtx, #labMenu")) { sw = null; return; }
       const onCanvas = e.target === cv;
