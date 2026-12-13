@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "84b9e9f711dc";
+  const BUILD = "096c239056d8";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3627,6 +3627,10 @@ start();
   "none": [
    "Not described yet",
    "#8a8aa0"
+  ],
+  "social": [
+   "Social perception",
+   "#c6f36b"
   ]
  },
  "sources": {
@@ -3737,6 +3741,26 @@ start();
   "greicius": {
    "title": "Greicius et al. (2004), Default-mode network activity distinguishes Alzheimer's disease from healthy aging, PNAS",
    "url": "https://doi.org/10.1073/pnas.0308627101"
+  },
+  "menon": {
+   "title": "Menon & Uddin (2010), Saliency, switching, attention and control: a network model of insula function, Brain Structure and Function",
+   "url": "https://doi.org/10.1007/s00429-010-0262-0"
+  },
+  "aminoff": {
+   "title": "Aminoff, Kveraga & Bar (2013), The role of the parahippocampal cortex in cognition, Trends in Cognitive Sciences",
+   "url": "https://doi.org/10.1016/j.tics.2013.06.009"
+  },
+  "marks": {
+   "title": "Marks, Yamamoto & Kitamura (2021), Complementary roles of differential medial entorhinal cortex inputs to the hippocampus, European Journal of Neuroscience",
+   "url": "https://doi.org/10.1111/ejn.14737"
+  },
+  "olson": {
+   "title": "Olson, Plotzker & Ezzyat (2007), The enigmatic temporal pole: a review of findings on social and emotional processing, Brain",
+   "url": "https://doi.org/10.1093/brain/awm052"
+  },
+  "deen": {
+   "title": "Deen, Koldewyn, Kanwisher & Saxe (2015), Functional organization of social perception and cognition in the superior temporal sulcus, Cerebral Cortex",
+   "url": "https://doi.org/10.1093/cercor/bhv111"
   }
  },
  "parts": {
@@ -3852,46 +3876,48 @@ start();
    "note": "Wernicke's area sits at the back of this gyrus."
   },
   "bankssts": {
-   "cat": "none",
-   "of": "the temporal lobe (general)",
-   "src": "psy",
-   "quote": "is associated with hearing, memory, emotion, and some aspects of language"
+   "cat": "social",
+   "of": "the superior temporal sulcus",
+   "src": "deen",
+   "quote": "The superior temporal sulcus (STS) is considered a hub for social perception and cognition, including the perception of faces and human motion, as well as understanding others' actions, mental states, and language."
   },
   "middletemporal": {
-   "cat": "none",
-   "of": "the temporal lobe (general)",
-   "src": "psy",
-   "quote": "is associated with hearing, memory, emotion, and some aspects of language"
+   "cat": "language",
+   "of": "the middle and inferior temporal lobe",
+   "note": "N = nouns",
+   "src": "ap16m",
+   "quote": "The lack of one or the other of these components of language can relate to the ability to use verbs or nouns. … damage to the middle and inferior temporal lobe is associated with N impairment."
   },
   "inferiortemporal": {
-   "cat": "none",
-   "of": "the temporal lobe (general)",
-   "src": "psy",
-   "quote": "is associated with hearing, memory, emotion, and some aspects of language"
+   "cat": "language",
+   "of": "the middle and inferior temporal lobe",
+   "note": "N = nouns",
+   "src": "ap16m",
+   "quote": "The lack of one or the other of these components of language can relate to the ability to use verbs or nouns. … damage to the middle and inferior temporal lobe is associated with N impairment."
   },
   "temporalpole": {
-   "cat": "none",
-   "of": "the temporal lobe (general)",
-   "src": "psy",
-   "quote": "is associated with hearing, memory, emotion, and some aspects of language"
+   "cat": "emotion",
+   "of": "the temporal pole",
+   "src": "olson",
+   "quote": "We propose that the temporal pole binds complex, highly processed perceptual inputs to visceral emotional responses."
   },
   "fusiform": {
-   "cat": "none",
-   "of": "the temporal lobe (general)",
-   "src": "psy",
-   "quote": "is associated with hearing, memory, emotion, and some aspects of language"
+   "cat": "vision",
+   "of": "the anterior fusiform gyrus",
+   "src": "ap14",
+   "quote": "This region of the brain is concerned with the recognition of visual stimuli and its possible association with memories."
   },
   "parahippocampal": {
-   "cat": "none",
-   "of": "the temporal lobe (general)",
-   "src": "psy",
-   "quote": "is associated with hearing, memory, emotion, and some aspects of language"
+   "cat": "memory",
+   "of": "the parahippocampal cortex",
+   "src": "aminoff",
+   "quote": "The parahippocampal cortex (PHC) has been associated with many cognitive processes, including visuospatial processing and episodic memory."
   },
   "entorhinal": {
-   "cat": "none",
-   "of": "the temporal lobe (general)",
-   "src": "psy",
-   "quote": "is associated with hearing, memory, emotion, and some aspects of language"
+   "cat": "memory",
+   "of": "the entorhinal cortex",
+   "src": "marks",
+   "quote": "In humans and rodents, the entorhinal cortical (EC)-hippocampal (HPC) circuit is crucial for the formation and recall of memory, preserving both spatial information and temporal information about the occurrence of past events."
   },
   "pericalcarine": {
    "cat": "vision",
@@ -4018,6 +4044,12 @@ start();
    "of": "the adrenal glands",
    "src": "ap17a",
    "quote": "One of the major functions of the adrenal gland is to respond to stress."
+  },
+  "insula": {
+   "cat": "emotion",
+   "of": "the insula",
+   "src": "menon",
+   "quote": "The insula is a brain structure implicated in disparate cognitive, affective, and regulatory functions, including interoceptive awareness, emotional responses, and empathic processes."
   }
  },
  "levels": {
@@ -5954,7 +5986,7 @@ start();
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // brain sized to fit between the top controls and the box (Isaac 2026-12-11: too big on a phone)
     const topH = document.getElementById("labBar").offsetHeight + 24;   // open control rows float over the brain
-    S = Math.min(W * 0.36, H * 0.23); CX = W / 2; CY = Math.max(H * 0.46, topH + 70 + S * 0.95);   // a little above the middle (Isaac 2026-12-12)
+    S = Math.min(W * 0.36, H * 0.23); CX = W / 2; CY = Math.max(H * 0.43, topH + 70 + S * 0.95);   // a little above the middle (Isaac 2026-12-12, twice)
     document.getElementById("labCard").style.top = (document.getElementById("labTop").offsetHeight + 6) + "px";
   }
   const light = () => false;   // the lab stays dark in both modes: the x-ray glow needs a dark background (2026-12-12)
