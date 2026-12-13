@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "9aa1556aadf0";
+  const BUILD = "5abe25b4a6ba";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -2954,6 +2954,7 @@ start();
   #labCtx .crumb { display: flex; flex-wrap: wrap; gap: 4px; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
   #labCtx .crumb button { border: 0; background: transparent; color: var(--accent); font-size: 11px; padding: 0; }
   #labCtx .fn { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 11px; font-weight: 600; }
+  #labCtx .fns { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 2px; }
   #labCtx .fn i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
   #labCtx .quote { margin: 3px 0 0; color: var(--text, inherit); font-size: 11.5px; line-height: 1.35; }
   #labCtx .src { font-size: 10px; color: var(--muted); }
@@ -5919,7 +5920,7 @@ start();
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // brain sized to fit between the top controls and the box (Isaac 2026-12-11: too big on a phone)
     const topH = document.getElementById("labBar").offsetHeight + 24;   // open control rows float over the brain
-    S = Math.min(W * 0.36, H * 0.23); CX = W / 2; CY = Math.max(H * 0.5, topH + 70 + S * 0.95);   // middle of the screen (Isaac 2026-12-12)
+    S = Math.min(W * 0.36, H * 0.23); CX = W / 2; CY = Math.max(H * 0.46, topH + 70 + S * 0.95);   // a little above the middle (Isaac 2026-12-12)
     document.getElementById("labCard").style.top = (document.getElementById("labTop").offsetHeight + 6) + "px";
   }
   const light = () => false;   // the lab stays dark in both modes: the x-ray glow needs a dark background (2026-12-12)
@@ -6277,7 +6278,7 @@ start();
   }
   function ctxUI() {
     const box = document.getElementById("labCtx"), f = cardFor, I = cardInfo;
-    let desc = null, title = "", sub = "", what = "", partOf = [], made = [], conn = [], acts = [], link = null, circC = null;
+    let desc = null, title = "", sub = "", what = "", partOf = [], made = [], conn = [], acts = [], link = null, circC = null, fnGrp = null;
     if (!(f && f.c && stepHi && stepHi.c === f.c)) stepHi = null;
     const partBtn = (k, g) => ({k, label: partName(k), go: () => { if (zoomed !== g) zoomTo(g); choosePart(k); }});
     if (f && f.cond) {
@@ -6291,7 +6292,7 @@ start();
       partOf = groupsOf(k).filter(grpOn).map(g => ({label: GRP[g].name, go: () => { zoomTo(null); selectGroup(g); }}));
       conn = connections(k).map(([n, v]) => ({k: v.id, label: n, title: [...v.c].join(", "), go: () => { const g = zoomed && groupsOf(v.id).includes(zoomed) ? zoomed : HOME[v.id]; if (zoomed !== g) zoomTo(g); choosePart(v.id); }}));
     } else if (f && f.grp) {
-      const g = GRP[f.grp]; title = g.name; sub = partsOf(g.id).length + " parts · double-tap to zoom in"; desc = FUNC.levels[g.id];
+      const g = GRP[f.grp]; title = g.name; sub = partsOf(g.id).length + " parts · double-tap to zoom in"; desc = FUNC.levels[g.id]; fnGrp = g.id;
       partOf = [{label: "Brain", go: () => zoomTo(null)}]; made = partsOf(g.id).map(k => partBtn(k, g.id));
     } else if (f && f.c) {
       const c = CIRCUITS.find(x => x.id === f.c); title = cname(c); sub = c.cap; desc = FUNC.circuits[c.id]; link = c.link; circC = c;
@@ -6300,7 +6301,7 @@ start();
         desc = d || null; if (!d) what = "No quoted source for this link yet."; }
       const seen = new Set(); for (const [a, b] of c.edges) for (const k of [a, b]) if (!seen.has(k)) { seen.add(k); made.push({label: short(byId[k].name), go: () => { const g = HOME[k] || (byId[k].anchor ? HOME[byId[k].anchor[0]] : null); if (g) { if (zoomed !== g) zoomTo(g); if (GRP[g].parts.includes(k)) choosePart(k); else selectGroup(g); } }}); }
     } else if (zoomed) {
-      const g = GRP[zoomed]; title = g.name; sub = "Tap a part"; desc = FUNC.levels[g.id]; partOf = [{label: "Brain", go: () => zoomTo(null)}]; made = partsOf(g.id).map(k => partBtn(k, g.id));
+      const g = GRP[zoomed]; title = g.name; sub = "Tap a part"; desc = FUNC.levels[g.id]; fnGrp = g.id; partOf = [{label: "Brain", go: () => zoomTo(null)}]; made = partsOf(g.id).map(k => partBtn(k, g.id));
     } else {
       title = "Brain"; sub = "Tap a part to name it"; desc = FUNC.levels.brain; made = TREE.filter(g => grpOn(g.id)).map(g => ({label: g.name, go: () => selectGroup(g.id)}));
     }
@@ -6327,6 +6328,11 @@ start();
       el("p", "desc quote", "“" + desc.quote + "”");
       const sr = el("div", "src"), S = desc.cond ? CONDS.sources[desc.src] : FUNC.sources[desc.src]; if (desc.of) sr.append("About " + desc.of + " — ");
       const a = document.createElement("a"); a.href = S.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = S.title; sr.appendChild(a);
+    }
+    if (fnGrp) {   // a lobe or group card shows every function colour its areas carry (Isaac 2026-12-12)
+      const seen = new Map(); for (const k of partsOf(fnGrp)) if (FUNC.parts[k] && FUNC.parts[k].cat && FUNC.parts[k].cat !== "none") { const c = catOf(k); if (!seen.has(c[0])) seen.set(c[0], c); }
+      if (seen.size) { const row = el("div", "fns"); for (const c of seen.values()) { const chip = document.createElement("span"); chip.className = "fn";
+        chip.innerHTML = "<i></i><span></span>"; chip.querySelector("i").style.background = c[1]; chip.querySelector("span").textContent = c[0]; row.appendChild(chip); } }
     }
     const fk = f && (f.g || f.r);
     if (fk) {   // what it does, in the textbook's own words, with the source
