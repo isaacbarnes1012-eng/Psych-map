@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "1bbb440d68eb";
+  const BUILD = "9aa1556aadf0";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -66,7 +66,12 @@
   #pic { transform-origin: 0 0; will-change: transform; }
   /* one picture per field, so a field fades in/out as a whole picture (cheap on a phone; Isaac wanted the fade back) */
   #pic > svg { width: 100%; height: 100%; will-change: opacity; transition: opacity .35s; }
-  #pic > svg.fout { opacity: 0; pointer-events: none; }
+  #pic > svg.fout { opacity: 0; }
+  /* the picture layers are stacked full-screen svgs: only the circles themselves take taps, else the top layer would
+     swallow every tap (bug Isaac hit: only General worked) */
+  #pic > svg { pointer-events: none; }
+  #pic > svg > circle:not(.halo):not(.shine) { pointer-events: auto; }
+  #pic > svg.fout > circle { pointer-events: none !important; }
   #svg { pointer-events: none; }
   #map.moving svg * { transition: none !important; }
   circle { cursor: pointer; transition: fill .4s, opacity .35s; }
@@ -2892,6 +2897,7 @@ start();
     color: var(--muted); opacity: .45; font-size: 30px; line-height: 1; padding: 14px 4px; }
   #labBack { position: absolute; left: 2px; }
   #toLab { right: 2px; }
+  .sideArrow { display: none !important; }   /* removed (Isaac 2026-12-12): the bottom switch is enough */
   body.inLab #toLab { display: none; }
   /* right-side menu (Isaac): search, circuits, regions */
   #labMenuBtn { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 18px;
@@ -5913,7 +5919,7 @@ start();
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // brain sized to fit between the top controls and the box (Isaac 2026-12-11: too big on a phone)
     const topH = document.getElementById("labBar").offsetHeight + 24;   // open control rows float over the brain
-    S = Math.min(W * 0.36, H * 0.23); CX = W / 2; CY = Math.max(H * 0.42, topH + 70 + S * 0.95);   // lower, clear of the Views row (Isaac 2026-12-12)
+    S = Math.min(W * 0.36, H * 0.23); CX = W / 2; CY = Math.max(H * 0.5, topH + 70 + S * 0.95);   // middle of the screen (Isaac 2026-12-12)
     document.getElementById("labCard").style.top = (document.getElementById("labTop").offsetHeight + 6) + "px";
   }
   const light = () => false;   // the lab stays dark in both modes: the x-ray glow needs a dark background (2026-12-12)
@@ -6441,9 +6447,10 @@ start();
       sw = (map && !sheetOpen() && !document.querySelector("#drawer.open")) ? {x: t.clientX, y: t.clientY, to: "lab"} : null;
     }
   }, {passive: true});
+  const SWIPE = false;   // Isaac 2026-12-12: only the bottom switch moves between library and lab (code kept)
   document.addEventListener("touchend", e => {
     const d = sw; sw = null;
-    if (!d) return;
+    if (!d || !SWIPE) return;
     const t = e.changedTouches[0], dx = t.clientX - d.x, dy = t.clientY - d.y;
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     if (d.to === "lab" && dx < 0) setMode("lab");
