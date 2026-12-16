@@ -4,7 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Psychology field map</title>
-<meta name="claude:search" content="A zoomable circle map of psychology for a phone. Tap an area, then a topic, then a subtopic to see a reading list of real research papers, and mark each one as read so the circle shifts from dark through purple, blue and green to gold. Like a skill tree or progress map for reading the clinical psychology literature.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Psych map">
+<meta name="theme-color" content="#12121a">
+<script>window.OUTSIDE_COPY = true;</script>
+<script>
+// Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
+// whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
+(() => {
+  const BUILD = "76e321871c39";
+  const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
+  window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
+  async function check() {
+    try {
+      const v = (await (await f0("version.json?t=" + Date.now(), {cache: "no-store"})).json()).build;
+      if (v && v !== BUILD && sessionStorage.getItem("psyphd.tried") !== v) {
+        sessionStorage.setItem("psyphd.tried", v); location.replace(location.pathname + "?v=" + v);
+      }
+    } catch (e) {}
+  }
+  check(); document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+})();
+</script>
+
+<meta name="description" content="A zoomable circle map of psychology for a phone. Tap an area, then a topic, then a subtopic to see a reading list of real research papers, and mark each one as read so the circle shifts from dark through purple, blue and green to gold. Like a skill tree or progress map for reading the clinical psychology literature.">
 <style>
   :root {
     --bg: #17153a; --panel: #211e4a; --line: #363170; --text: #ecebf3; --muted: #9a98ad;
@@ -3139,9 +3167,9 @@ start();
     background: var(--panel); box-shadow: 0 4px 18px rgba(0,0,0,.35); }
   #modeBar button { white-space: nowrap; border: 0; background: transparent; color: var(--muted); font-size: 13px; padding: 8px 14px; }
   #modeBar button.on { background: var(--accent); color: #fff; }
-  /* The lab is always dark (the x-ray glow needs it). Dark mode: it takes the app's own indigo colours (var(--bg) etc.).
-     Light mode: the same indigo set, so it matches PsychMap's dark mode (Isaac 2026-12-16: dark mode more indigo). */
-  html.light #lab, html.light #labMenu { --bg: #17153a; --panel: #211e4a; --line: #363170; --text: #ecebf3; --muted: #a9a5c8; --card: #211e4a; --accent: #8f7cf0; color: #ecebf3; }
+  /* The lab is always dark (the x-ray glow needs it) and sets its own colours in both modes: near-black indigo
+     (Isaac picked option B, 2026-12-16: the app's #17153a was "too indigo" behind the brain). */
+  #lab, #labMenu, html.light #lab, html.light #labMenu { --bg: #0b0a1a; --panel: #15142b; --line: #27254c; --text: #ecebf3; --muted: #a9a5c8; --card: #15142b; --accent: #8f7cf0; color: #ecebf3; }
   #lab { position: fixed; inset: 0; z-index: 25; background: var(--bg); touch-action: none; overflow: hidden; }   /* clips the closed menu, which peeked in while the lab slid (Isaac) */
   #labCanvas, #labGL { position: absolute; inset: 0; width: 100%; height: 100%; }
   #labGL { pointer-events: none; filter: drop-shadow(0 0 5px rgba(90,210,255,.5)); }
@@ -3162,6 +3190,11 @@ start();
   .lrow i { font-style: normal; font-size: 11px; color: var(--muted); flex: none; width: 30px; }
   #labDepth { display: none; align-items: center; gap: 8px; pointer-events: auto; font-size: 11px; color: var(--muted); }
   #labDepth.show { display: flex; }
+  #labBop { display: none; align-items: center; gap: 8px; pointer-events: auto; font-size: 11px; color: var(--muted); }
+  #labBop.show { display: flex; }
+  #labBop input { width: 150px; accent-color: var(--accent); }
+  #labBop output { width: 32px; font-variant-numeric: tabular-nums; }
+  #labBop span, #labOpac span { width: 34px; }
   #labOpac { display: none; align-items: center; gap: 8px; pointer-events: auto; font-size: 11px; color: var(--muted); }
   #labOpac.show { display: flex; }
   #labOpac input { width: 150px; accent-color: var(--accent); }
@@ -3304,7 +3337,7 @@ start();
     <div class="lpanel" data-p="views"><div class="lrow" id="labViews"></div></div>
     <div class="lpanel" data-p="slices"><div class="lrow" id="labSlices"></div></div>
     <div class="lpanel" data-p="structs"><div class="lrow" id="labLayers"></div><div class="lrow lcirc" id="labCircA"><i>Circuits</i></div><div class="lrow lcirc" id="labCircB"><i>Networks</i></div><div class="lrow lcirc" id="labCircC"><i>Chemical systems</i></div></div>
-    <label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50"><button id="labMid" type="button" title="Back to the middle">↺ middle</button></label><label id="labOpac"><span>Opacity</span><input id="labOpacity" type="range" min="10" max="100" value="92" aria-label="Slice opacity"><output id="labOpacV">92%</output></label><div id="labHint"></div></div>
+    <label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50"><button id="labMid" type="button" title="Back to the middle">↺ middle</button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="92" aria-label="Slice opacity"><output id="labOpacV">92%</output></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="35" aria-label="Brain opacity"><output id="labBrainOpV">35%</output></label><div id="labHint"></div></div>
   <div id="labCard" hidden><b id="labName"></b><em id="labBA"></em><span id="labActs"></span></div>
   <div id="labCtx" aria-live="polite"></div>
   <button id="labBack" class="sideArrow" aria-label="Back to the research library">‹</button>
@@ -6355,11 +6388,11 @@ start();
         float nd = (n.x * sy + n.y * cy) * cp - n.z * sp; f = 1.0 - abs(nd); wp = p0; tt = t; ss = s;
         gl_Position = vec4(sx / V.y * 2.0 - 1.0, 1.0 - syy / H * 2.0, clamp(y2 * 0.3, -0.99, 0.99), 1.0); }`;
     const fs = (DER0 ? "#extension GL_OES_standard_derivatives : enable\n#define DER 1\n" : "") + `precision mediump float; varying float f; varying vec3 wp; varying vec4 tt; varying vec2 ss; uniform float ol;
-      uniform vec3 col; uniform float gain; uniform vec2 C; uniform float lightMode; uniform float solid;
+      uniform vec3 col; uniform float gain; uniform vec2 C; uniform float lightMode; uniform float solid; uniform float fill;
       void main() {
         if (C.x >= 0.0) { float c = C.x < 0.5 ? wp.x : (C.x < 1.5 ? wp.y : wp.z); if (c > C.y) discard; }
         if (tt.a < -2.5) discard;   // a deep structure whose layer is off
-        float a = solid > 0.5 ? (0.22 + pow(f, 1.6) * 1.25) * gain : (0.08 + pow(f, 2.0) * 1.1) * gain;   // deep shapes: fuller body, firm rim
+        float a = solid > 0.5 ? (0.22 + pow(f, 1.6) * 1.25) * gain : (0.08 + fill + pow(f, 2.0) * 1.1) * gain;   // deep shapes: fuller body, firm rim
         vec3 c3 = col;
         if (tt.a < -1.5) a *= 0.07;
         else if (tt.a < 0.0) a *= mix(1.0, 0.2, 1.0 - smoothstep(-0.6, -0.4, tt.a));   // outside the zoomed part: faint glass, with a smooth edge
@@ -6391,7 +6424,7 @@ start();
     BR.gl = mk(BR); tintBuf = BR.gl.t; if (DP.ok) DP.gl = mk(DP);
     for (const name of ["p0", "n", "t"]) { glu["a_" + name] = gl.getAttribLocation(glp, name); gl.enableVertexAttribArray(glu["a_" + name]); }
     glu.a_s = gl.getAttribLocation(glp, "s"); BR.glS = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, BR.glS); gl.bufferData(gl.ARRAY_BUFFER, BR.selS = new Float32Array(BR.nv * 2).fill(1), gl.DYNAMIC_DRAW);
-    for (const u of ["R", "V", "H", "col", "gain", "C", "lightMode", "CAM", "solid", "ol"]) glu[u] = gl.getUniformLocation(glp, u);
+    for (const u of ["R", "V", "H", "col", "gain", "C", "lightMode", "CAM", "solid", "ol", "fill"]) glu[u] = gl.getUniformLocation(glp, u);
     // the slice face: a textured square in the cut plane, same projection as the brain
     const svs = `attribute vec3 sp; attribute vec2 suv; uniform vec4 R; uniform vec4 V; uniform float H; uniform vec4 CAM; varying vec2 uv;
       void main() { float cy = R.x, sy = R.y, cp = R.z, spp = R.w; vec3 p = sp - CAM.xyz;
@@ -6558,13 +6591,14 @@ start();
       if (glu.a_s >= 0) { if (o === BR.gl) { gl.enableVertexAttribArray(glu.a_s); gl.bindBuffer(gl.ARRAY_BUFFER, BR.glS); gl.vertexAttribPointer(glu.a_s, 2, gl.FLOAT, false, 0, 0); } else { gl.disableVertexAttribArray(glu.a_s); gl.vertexAttrib2f(glu.a_s, 0, 1); } } };
     bind(BR.gl); gl.uniform1f(glu.solid, 0);
     const n = BR.gl.cnt;
-    gl.disable(gl.DEPTH_TEST); gl.uniform1f(glu.ol, 0); gl.uniform1f(glu.gain, lt ? 0.05 : 0.06); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0);   // faint x-ray of the far side
+    gl.disable(gl.DEPTH_TEST); gl.uniform1f(glu.ol, 0); const bo = BR.op == null ? 0.35 : BR.op, bk = Math.min(1, bo / 0.35), bt = Math.max(0, (bo - 0.35) / 0.65), bfill = bt * 0.55, far = 1 - bt;   // straight line from the usual look (35%) up to solid (100%)   // Brain opacity slider (Isaac 2026-12-16): 35% = the usual x-ray look
+    gl.uniform1f(glu.gain, (lt ? 0.05 : 0.06) * far); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0);   // faint x-ray of the far side (fades out as the brain gets more solid)
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.colorMask(false, false, false, false); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0);
-    gl.colorMask(true, true, true, true); gl.uniform1f(glu.gain, lt ? 0.6 : 1.15); gl.uniform1f(glu.ol, BR.hasSel ? 1 : 0); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0); gl.uniform1f(glu.ol, 0);   // bright front surface (+ outline)
+    gl.colorMask(true, true, true, true); gl.uniform1f(glu.gain, (lt ? 0.6 : 1.15) * bk); gl.uniform1f(glu.fill, bfill); gl.uniform1f(glu.ol, BR.hasSel ? 1 : 0); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0); gl.uniform1f(glu.ol, 0); gl.uniform1f(glu.fill, 0);   // bright front surface (+ outline)
     if (cut && layer.cortex && SL.p) { sliceTex(); if (SL.ok) {   // the filled cut face
       gl.useProgram(SL.p); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.uniform4f(SL.u.R, Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)); gl.uniform4f(SL.u.V, S, W, CX, CY); gl.uniform1f(SL.u.H, H);
-      gl.uniform4f(SL.u.CAM, cam[0], cam[1], cam[2], Z); gl.uniform1f(SL.u.op, SL.op == null ? 0.92 : SL.op); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, SL.tnt); gl.uniform1i(SL.u.tnt, 1);
+      gl.uniform4f(SL.u.CAM, cam[0], cam[1], cam[2], Z); { const v = SL.op == null ? 0.92 : SL.op, w = Math.max(0, Math.min(1, (v - 0.25) / 0.25)), k = w * w * (3 - 2 * w); gl.uniform1f(SL.u.op, Math.pow(v, 2.2) * (1 - k) + v * k); }   // Isaac 2026-12-16: low end eased (10% is nearly clear), from 50% up it is the plain value gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, SL.tnt); gl.uniform1i(SL.u.tnt, 1);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, SL.tex); gl.uniform1i(SL.u.tex, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, SL.vb); gl.vertexAttribPointer(SL.a.sp, 3, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(SL.a.sp);
       gl.bindBuffer(gl.ARRAY_BUFFER, SL.ub); gl.vertexAttribPointer(SL.a.suv, 2, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(SL.a.suv);
@@ -6964,8 +6998,10 @@ start();
   // it was fixed at 92%. The choice stays for the visit.
   const oBox = document.getElementById("labOpac"), oIn = document.getElementById("labOpacity"), oOut = document.getElementById("labOpacV");
   oIn.oninput = () => { SL.op = oIn.value / 100; oOut.textContent = oIn.value + "%"; };
+  const bBox = document.getElementById("labBop"), bIn = document.getElementById("labBrainOp"), bOut = document.getElementById("labBrainOpV");
+  bIn.oninput = () => { BR.op = bIn.value / 100; bOut.textContent = bIn.value + "%"; };
   function depthUI() {
-    dBox.classList.toggle("show", !!cut); oBox.classList.toggle("show", !!cut);
+    dBox.classList.toggle("show", !!cut); oBox.classList.toggle("show", !!cut); bBox.classList.toggle("show", !!cut);
     if (cut) { slider.value = 50; slider.oninput(); }   // each slice starts in the middle
     resize();
   }
