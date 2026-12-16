@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "7facac0984a8";
+  const BUILD = "8b34a170f10f";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3108,7 +3108,7 @@ start();
   <div id="labTop">
     <div class="lpanel" data-p="views"><div class="lrow" id="labViews"></div></div>
     <div class="lpanel" data-p="slices"><div class="lrow" id="labSlices"></div></div>
-    <div class="lpanel" data-p="structs"><div class="lrow" id="labLayers"></div><div class="lrow lcirc" id="labCircA"><i>Circuits</i></div><div class="lrow lcirc" id="labCircB"><i>Networks</i></div></div>
+    <div class="lpanel" data-p="structs"><div class="lrow" id="labLayers"></div><div class="lrow lcirc" id="labCircA"><i>Circuits</i></div><div class="lrow lcirc" id="labCircB"><i>Networks</i></div><div class="lrow lcirc" id="labCircC"><i>Chemical systems</i></div></div>
     <label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50"><button id="labMid" type="button" title="Back to the middle">↺ middle</button></label><label id="labOpac"><span>Opacity</span><input id="labOpacity" type="range" min="10" max="100" value="92" aria-label="Slice opacity"><output id="labOpacV">92%</output></label><div id="labHint"></div></div>
   <div id="labCard" hidden><b id="labName"></b><em id="labBA"></em><span id="labActs"></span></div>
   <div id="labCtx" aria-live="polite"></div>
@@ -3170,6 +3170,10 @@ start();
     R("v1", "Primary visual cortex", both(10, -88, 4), 7, "T10427", {anchor: ["pericalcarine", "cuneus", "lingual"]}),
     R("vlat", "Visual association cortex", both(38, -80, 4), 7, "T10427", {anchor: ["lateraloccipital"]}),
     R("it", "Inferior temporal (what)", both(40, -56, -14), 7, "T10427", {anchor: ["fusiform", "inferiortemporal"]}),
+    // chemical-system sources (atlas 1.3.0): approximate positions; real shapes come from deep.json
+    R("raphe", "Raphe nuclei (serotonin)", [[0, -31, -24]], 4, null),
+    R("lc", "Locus coeruleus (noradrenaline)", both(6, -38, -24), 3, null),
+    R("bf", "Basal forebrain (acetylcholine)", both(14, 0, -8), 4, null),
     R("adr", "Adrenals (body)", [[0, -40, -92]], 6, "N-CORT", {body: true}),
   ];
   const byId = Object.fromEntries(REGIONS.map(r => [r.id, r]));
@@ -3192,6 +3196,11 @@ start();
      edges: [["a1", "wer"], ["wer", "bro", true]]},
     {id: "vision", name: "Vision", color: "#b37cff", link: "T10427", cap: "Visual cortex → 'what' stream (temporal) and 'where' stream (parietal)",
      edges: [["thal", "v1"], ["v1", "it"], ["v1", "spl"]]},
+    // added in atlas 1.3.0 (Julian's ask, Isaac picked 2026-12-16); every step quotes a CC BY source (functions.json)
+    {id: "cstc", name: "CSTC loop", color: "#ff6fa0", link: "N-STR", cap: "Cortex → striatum → thalamus → back to cortex: the loop most studied in OCD",
+     edges: [["ofc", "str"], ["acc", "str"], ["str", "thal"], ["thal", "ofc"]]},
+    {id: "emoreg", name: "Emotion regulation", color: "#ffa36f", link: "N-PFC", cap: "Prefrontal 'top-down' control over the amygdala and other limbic areas",
+     edges: [["dlpfc", "amy"], ["pfc", "amy", true], ["ins", "amy", true]]},
     // large-scale networks (Isaac 2026-12-11: "Circuits & networks")
     {id: "dmn", net: true, name: "Default mode", color: "#c79bff", link: "N-DMN", cap: "Active at rest: mind-wandering and thinking about yourself",
      edges: [["pfc", "pcc", true], ["pcc", "ang", true], ["pcc", "hip", true]]},
@@ -3205,8 +3214,17 @@ start();
      edges: [["tpj", "vfc", true]]},
     {id: "smn", net: true, name: "Sensorimotor", color: "#4f9dff", link: "T10982", cap: "Movement and body sensation strips working together",
      edges: [["m1", "s1", true]]},
+    {id: "limbic", net: true, name: "Limbic", color: "#ff9f9f", link: "N-AMY", cap: "Cingulate, hippocampus, amygdala and their links: emotion and memory",
+     edges: [["hip", "acc", true], ["amy", "hip"], ["ofc", "amy"], ["amy", "hyp"]]},
     {id: "vis", net: true, name: "Visual", color: "#e0b0ff", link: "T10427", cap: "The visual areas at the back of the brain",
      edges: [["v1", "vlat", true]]},
+    // chemical systems (atlas 1.3.0): a small group of cells sending one chemical messenger to many areas
+    {id: "ser", sys: true, name: "Serotonin", color: "#4fe0a8", link: null, cap: "Raphe nuclei in the brainstem send serotonin up to the forebrain",
+     edges: [["raphe", "amy"], ["raphe", "str"], ["raphe", "thal"], ["raphe", "pfc"]]},
+    {id: "ne", sys: true, name: "Noradrenaline", color: "#5fb8ff", link: null, cap: "Locus coeruleus in the pons sends noradrenaline across the brain",
+     edges: [["lc", "pfc"], ["lc", "hip"], ["lc", "amy"], ["lc", "acc"], ["pfc", "lc"]]},
+    {id: "ach", sys: true, name: "Acetylcholine", color: "#d99bff", link: null, cap: "Basal forebrain sends acetylcholine to the cortex, hippocampus and amygdala",
+     edges: [["bf", "pfc"], ["bf", "hip"], ["bf", "amy"]]},
   ];
 
   // ---- the cortex: a real brain shape (ICBM 2009 template, made by learn/brain.py into brain.json), drawn with
@@ -3855,6 +3873,42 @@ start();
   "deen": {
    "title": "Deen, Koldewyn, Kanwisher & Saxe (2015), Functional organization of social perception and cognition in the superior temporal sulcus, Cerebral Cortex",
    "url": "https://doi.org/10.1093/cercor/bhv111"
+  },
+  "vegazelaya": {
+   "title": "Vega-Zelaya & Pastor (2023), The network systems underlying emotions: the rational foundation of deep brain stimulation psychosurgery, Brain Sciences",
+   "url": "https://doi.org/10.3390/brainsci13060943"
+  },
+  "vanvelzen": {
+   "title": "van Velzen, Vriend, de Wit & van den Heuvel (2014), Response inhibition and interference control in obsessive-compulsive spectrum disorders, Frontiers in Human Neuroscience",
+   "url": "https://doi.org/10.3389/fnhum.2014.00419"
+  },
+  "tschentscher": {
+   "title": "Tschentscher et al. (2024), The clinical impact of real-time fMRI neurofeedback on emotion regulation: a systematic review, Brain Sciences",
+   "url": "https://doi.org/10.3390/brainsci14070700"
+  },
+  "lalumiere": {
+   "title": "LaLumiere (2014), Optogenetic dissection of amygdala functioning, Frontiers in Behavioral Neuroscience",
+   "url": "https://doi.org/10.3389/fnbeh.2014.00107"
+  },
+  "espana": {
+   "title": "Castejón España, Yasoda-Mohan & Vanneste (2024), The locus coeruleus in chronic pain, International Journal of Molecular Sciences",
+   "url": "https://doi.org/10.3390/ijms25168636"
+  },
+  "bombardi": {
+   "title": "Bombardi (2014), Neuronal localization of the 5-HT2 receptor family in the amygdaloid complex, Frontiers in Pharmacology",
+   "url": "https://doi.org/10.3389/fphar.2014.00068"
+  },
+  "miguelez": {
+   "title": "Miguelez et al. (2014), Interaction between the 5-HT system and the basal ganglia, Frontiers in Neural Circuits",
+   "url": "https://doi.org/10.3389/fncir.2014.00021"
+  },
+  "coplan": {
+   "title": "Coplan et al. (2014), A neurobiological hypothesis of treatment-resistant depression, Frontiers in Behavioral Neuroscience",
+   "url": "https://doi.org/10.3389/fnbeh.2014.00189"
+  },
+  "raver": {
+   "title": "Raver & Lin (2015), Basal forebrain motivational salience signal enhances cortical processing and decision speed, Frontiers in Behavioral Neuroscience",
+   "url": "https://doi.org/10.3389/fnbeh.2015.00277"
   }
  },
  "parts": {
@@ -4180,6 +4234,24 @@ start();
    "of": "the medulla",
    "src": "psy",
    "quote": "The medulla controls the automatic processes of the autonomic nervous system, such as breathing, blood pressure, and heart rate."
+  },
+  "raphe": {
+   "cat": "emotion",
+   "of": "the raphe nuclei",
+   "src": "bombardi",
+   "quote": "Serotoninergic somata are located along the midline of the brainstem in cell body groups designated raphe nuclei."
+  },
+  "lc": {
+   "cat": "regulation",
+   "of": "the locus coeruleus",
+   "src": "espana",
+   "quote": "The main source of norepinephrine (NE) in the central nervous system is the Locus Coeruleus (LC), a small but complex cluster of cells in the pons."
+  },
+  "bf": {
+   "cat": "thinking",
+   "of": "the basal forebrain",
+   "src": "raver",
+   "quote": "The basal forebrain (BF) contains major projections to the cerebral cortex, and plays a well-documented role in arousal, attention, decision-making, and in modulating cortical activity."
   }
  },
  "levels": {
@@ -4499,6 +4571,154 @@ start();
      "quote": "Coordinating these movements involves the motor cortex communicating with the cerebellum through the pons and feedback through the thalamus to plan the movements."
     }
    ]
+  },
+  "cstc": {
+   "src": "vegazelaya",
+   "quote": "A circuit-based model of OCD suggests that obsessive compulsive symptoms appear when striato-pallido-thalamic activity is abnormally decreased or when orbitofrontal-thalamic activity is abnormally increased …",
+   "steps": [
+    {
+     "src": "vegazelaya",
+     "quote": "Specific cortical areas project to the striatum (which is the input nucleus of the BG)."
+    },
+    {
+     "src": "vegazelaya",
+     "quote": "The affective loop includes the orbitofrontal cortex, the NA, the ventral pallidum and the thalamus, with alleged influences of the anterior cingulated cortex, the hippocampus, and the basolateral amygdala."
+    },
+    {
+     "src": "vegazelaya",
+     "quote": "Ultimately, all of these structures mainly project towards the DM magnocellular thalamus to close the loop."
+    },
+    {
+     "src": "vegazelaya",
+     "quote": "Efferent pathways to the thalamus remove thalamic inhibition, thus producing excitatory connections to the cortex …"
+    }
+   ],
+   "chem": {
+    "name": "Dopamine, serotonin and noradrenaline",
+    "src": "vanvelzen",
+    "quote": "Proper function of these CSTC circuits depends on a complex interplay between dopamine, serotonin, and noradrenalin, although the weight of their importance may differ between the subcomponents of response inhibition."
+   }
+  },
+  "emoreg": {
+   "src": "tschentscher",
+   "quote": "Moreover, dysfunctional emotion regulation has been associated with hyperactivation of the amygdala … and hypoactivation of prefrontal brain regions …",
+   "steps": [
+    {
+     "src": "tschentscher",
+     "quote": "… it has been hypothesised that neural alterations associated with dysfunctional emotion regulation might be associated with impaired top-down control of prefrontal regions over limbic structures … By contrast, especially lateral prefrontal areas have been demonstrated to be involved in cognitive emotion regulation efforts …"
+    },
+    {
+     "src": "lalumiere",
+     "quote": "… experiments have focused on the well-known connections between the BLA and the mPFC. The reciprocal connections between these regions appear to be involved in a wide variety of behavioral and higher cognitive functions."
+    },
+    {
+     "src": "tschentscher",
+     "quote": "The anterior insula and amygdala, for example, have repeatedly been associated with the experience of emotions irrespective of the valence of the emotions …"
+    }
+   ]
+  },
+  "limbic": {
+   "src": "vegazelaya",
+   "quote": "In general, this region is considered to be composed of the cingulate cortex, the parahippocampal gyrus, the amygdala, and the hippocampus. However, there are other structures also involved in this process. For this reason, the limbic system is more of a functional system than an anatomically restricted system.",
+   "steps": [
+    {
+     "src": "vegazelaya",
+     "quote": "According to Papez, there are two pathways for the integration of neural information: one occurs through the hippocampus and the cingulate cortex, which is directly involved with hypothalamic activity …"
+    },
+    {
+     "src": "vegazelaya",
+     "quote": "The main efferent pathways from the amygdala are: … (iii) direct projections to the hippocampus, entorhinal, and temporal cortex."
+    },
+    {
+     "src": "vegazelaya",
+     "quote": "Afferent pathways to the amygdala originate from four regions: … (ii) from the thalamus and hypothalamus, as well as from the orbital and cingulate cortex …"
+    },
+    {
+     "src": "vegazelaya",
+     "quote": "The main efferent pathways from the amygdala are: (i) the stria terminalis towards the septal area(s) and the hypothalamus …"
+    }
+   ]
+  },
+  "ser": {
+   "src": "miguelez",
+   "quote": "Serotonergic innervation in the brain originates from the raphe nuclei.",
+   "steps": [
+    {
+     "src": "bombardi",
+     "quote": "The amygdala receives substantial serotoninergic innervation originating mainly from the dorsal raphe nucleus and, to a lesser extent, from the median raphe nucleus …"
+    },
+    {
+     "src": "miguelez",
+     "quote": "… the basal ganglia (BG) nuclei receive serotonergic afferences coming prevalently from the DRN …"
+    },
+    {
+     "src": "miguelez",
+     "quote": "Both, the medial and the dorsal raphe nucleus (DRN), project to common areas implicated in motor control, such as the thalamus."
+    },
+    {
+     "src": "coplan",
+     "quote": "… serotonin release in critical projection areas such as hippocampus and mPFC."
+    }
+   ],
+   "chem": {
+    "name": "Serotonin (5-HT)",
+    "src": "bombardi",
+    "quote": "Serotoninergic somata are located along the midline of the brainstem in cell body groups designated raphe nuclei."
+   }
+  },
+  "ne": {
+   "src": "espana",
+   "quote": "The LC is one of the main neuro-modulatory hubs across different brain regions and domains.",
+   "steps": [
+    {
+     "src": "espana",
+     "quote": "… the A6 or Locus Coeruleus (LC) is the sole source of NE for the cortex …"
+    },
+    {
+     "src": "espana",
+     "quote": "… via its strong projections to the hippocampus …"
+    },
+    {
+     "src": "espana",
+     "quote": "The inhibitory signal is strongly modulated by LC activity and its direct projections to the amygdala."
+    },
+    {
+     "src": "espana",
+     "quote": "… the modification of pain perception through its connections with the ACC, insula and SSC …"
+    },
+    {
+     "src": "espana",
+     "quote": "… the LC is influenced both by descending projections from the PFC and insula …"
+    }
+   ],
+   "chem": {
+    "name": "Noradrenaline (norepinephrine, NE)",
+    "src": "espana",
+    "quote": "The LC is the sole source of NE for the cortex, and it is also released down the spinal cord to participate in different modulatory roles."
+   }
+  },
+  "ach": {
+   "src": "raver",
+   "quote": "The mammalian basal forebrain (BF) is one of the most prominent cortically projecting neuromodulatory systems, with dense projections throughout the entire cerebral cortex, including prefrontal cortical areas …",
+   "steps": [
+    {
+     "src": "raver",
+     "quote": "… dense projections throughout the entire cerebral cortex, including prefrontal cortical areas …"
+    },
+    {
+     "src": "raver",
+     "quote": "… an anterior division projecting to the hippocampus, that includes the medial septum and vertical band of Broca …"
+    },
+    {
+     "src": "raver",
+     "quote": "… a posterior division projecting to the cerebral cortex and amygdala …"
+    }
+   ],
+   "chem": {
+    "name": "Acetylcholine",
+    "src": "raver",
+    "quote": "BF has traditionally been defined by the presence of cortically projecting magnocellular cholinergic neurons that provide most of the cholinergic input to the cerebral cortex …"
+   }
   }
  }
 };
@@ -5790,9 +6010,9 @@ start();
         const dBy = {}; for (let i = 0; i < dn; i++) (dBy[dj.labels[dl[i]]] = dBy[dj.labels[dl[i]]] || []).push(i);
         DP.ok = true; Object.assign(DP, {nv: dn, nf: df, P: DPp, N: DN, F: DF, lab: dl, labels: dj.labels, byLab: dBy, tint: new Float32Array(dn * 4)});
         for (const [k, list] of Object.entries(dBy)) {   // each structure's centre per side: labels, links and zoom use these
-          const acc = {}; for (const i of list) { const x = DPp[3 * i], sd = Math.abs(x) < 0.03 && ["hyp", "pit", "mam", "vta"].includes(k) ? 0 : (x < 0 ? -1 : 1), a = acc[sd] = acc[sd] || [0, 0, 0, 0]; a[0] += x; a[1] += DPp[3 * i + 1]; a[2] += DPp[3 * i + 2]; a[3]++; }
+          const acc = {}; for (const i of list) { const x = DPp[3 * i], sd = Math.abs(x) < 0.03 && ["hyp", "pit", "mam", "vta", "raphe"].includes(k) ? 0 : (x < 0 ? -1 : 1), a = acc[sd] = acc[sd] || [0, 0, 0, 0]; a[0] += x; a[1] += DPp[3 * i + 1]; a[2] += DPp[3 * i + 2]; a[3]++; }
           let cs = Object.values(acc).map(a => [a[0] / a[3], a[1] / a[3], a[2] / a[3]]);
-          if (["hyp", "pit", "mam", "vta"].includes(k)) { const all = Object.values(acc).reduce((s, a) => s.map((v, j) => v + a[j]), [0, 0, 0, 0]); cs = [[all[0] / all[3], all[1] / all[3], all[2] / all[3]]]; }
+          if (["hyp", "pit", "mam", "vta", "raphe"].includes(k)) { const all = Object.values(acc).reduce((s, a) => s.map((v, j) => v + a[j]), [0, 0, 0, 0]); cs = [[all[0] / all[3], all[1] / all[3], all[2] / all[3]]]; }
           CENT[k] = cs; if (byId[k]) byId[k].c = cs;
         }
       } catch (e) { console.warn("deep shapes", e); }
@@ -5962,7 +6182,7 @@ start();
     {id: "cing", name: "Cingulate and insula", parts: "rostralanteriorcingulate caudalanteriorcingulate posteriorcingulate isthmuscingulate insula"},
     {id: "cereb", name: "Cerebellum", parts: "verm cblh floc"},
     {id: "stem", name: "Brainstem", parts: "mid pons med"},
-    {id: "deep", name: "Deep structures", parts: "amy hip thal str nac hyp mam vta", layer: "deep"},
+    {id: "deep", name: "Deep structures", parts: "amy hip thal str nac hyp mam vta raphe lc bf", layer: "deep"},
     {id: "body", name: "Body links", parts: "pit adr", layer: "deep"},
   ].map(g => ({...g, parts: g.parts.split(" ")}));
   const GRP = Object.fromEntries(TREE.map(g => [g.id, g]));
@@ -6502,7 +6722,7 @@ start();
   slider.oninput = () => { if (!cut) return; SL.moving = true; clearTimeout(SL.mt); SL.mt = setTimeout(() => { SL.moving = false; }, 180); const [lo, hi] = SPAN[cut[0]]; cut[1] = lo + (hi - lo) * slider.value / 100; mid.disabled = slider.value == 50; };
   mid.onclick = e => { e.preventDefault(); slider.value = 50; slider.oninput(); };   // small reset: cut back to the middle
   function nearAngle(from, to) { while (to - from > Math.PI) to -= 2 * Math.PI; while (from - to > Math.PI) to += 2 * Math.PI; return to; }
-  const cname = c => c.name + (c.net ? " network" : " circuit");
+  const cname = c => c.name + (c.net ? " network" : c.sys ? " system" : " circuit");
   const cbox = document.getElementById("labCirc"), cap = document.getElementById("labCap"), chipOf = {};
   for (const c of CIRCUITS) {
     const b = document.createElement("button"); b.className = "lchip"; b.textContent = c.name;
@@ -6516,7 +6736,7 @@ start();
       else if (cardName === cname(c)) { if (last) { card(cname(last), last.link); cardFor = {c: last.id}; } else card(); }   // switched off: its tab goes too
       syncMenu(); retint();
     };
-    document.getElementById(c.net ? "labCircB" : "labCircA").appendChild(b); chipOf[c.id] = b;
+    document.getElementById(c.net ? "labCircB" : c.sys ? "labCircC" : "labCircA").appendChild(b); chipOf[c.id] = b;
   }
   // the three layer buttons
   const LAYERS = [["cortex", "Lobes & areas"], ["deep", "Deep structures"], ["circ", "Circuits & networks"]];
