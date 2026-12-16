@@ -11,13 +11,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Psych map">
-<meta name="theme-color" content="#12121a">
+<meta name="theme-color" content="#0b0a1a">
 <script>window.OUTSIDE_COPY = true;</script>
 <script>
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "76e321871c39";
+  const BUILD = "acf0bf79ca02";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -35,7 +35,7 @@
 <meta name="description" content="A zoomable circle map of psychology for a phone. Tap an area, then a topic, then a subtopic to see a reading list of real research papers, and mark each one as read so the circle shifts from dark through purple, blue and green to gold. Like a skill tree or progress map for reading the clinical psychology literature.">
 <style>
   :root {
-    --bg: #17153a; --panel: #211e4a; --line: #363170; --text: #ecebf3; --muted: #9a98ad;
+    --bg: #0b0a1a; --panel: #15142b; --line: #27254c; --text: #ecebf3; --muted: #9a98ad;
     --gold: #f2c12e; --accent: #8f7cf0;
   }
   * { box-sizing: border-box; }
@@ -258,7 +258,7 @@
   .by .home i { display: inline-block; width: .6em; height: .6em; border-radius: 50%; margin-right: .3em; vertical-align: .05em; }
   /* light mode */
   html.light { --bg: #f8f1e1; --panel: #fffaf0; --line: #e7dcc4; --text: #24201a; --muted: #6b6253; --card: #fbf5e7; --accent: #6a58d6; }
-  :root { --card: #1d1a44; }
+  :root { --card: #111024; }
   html.light .paper { background: var(--card); }
   html.light .paper.read { background: #fbf6e2; border-color: #e3cf82; }
   html.light textarea { background: #fff; }
@@ -2120,7 +2120,7 @@ function render(keepView) {
   }
   for (const n of nodes) {
     const d = n.data, c = n.circle;
-    if (d.kind === "root") { const lt = settings.theme === "light"; c.setAttribute("fill", lt ? "#f3ebd8" : "#2a2662"); c.setAttribute("stroke", "none"); continue; }   // flat, no edge (Isaac 2026-12-15)
+    if (d.kind === "root") { const lt = settings.theme === "light"; c.setAttribute("fill", lt ? "#f3ebd8" : "#1c1a3a"); c.setAttribute("stroke", "none"); continue; }   // flat, no edge (Isaac 2026-12-15)
     if (d.kind === "area" && !d.active) {
       c.setAttribute("fill", shade(d.color, 1)); c.setAttribute("stroke", "none");
       continue;
@@ -2379,7 +2379,7 @@ function updateHeader() {
   // replaces the v3 frame). Progress circles never take the field color.
   const f = focus === root ? null : fieldOf(focus);
   const light = settings.theme === "light";
-  const bg = f ? (light ? darkTint(f.data.color, 0.12, [248, 241, 225]) : darkTint(f.data.color, 0.1, [23, 21, 58])) : (light ? "#f8f1e1" : "#17153a");   // cream / indigo (Isaac 2026-12-15)
+  const bg = f ? (light ? darkTint(f.data.color, 0.12, [248, 241, 225]) : darkTint(f.data.color, 0.1, [11, 10, 26])) : (light ? "#f8f1e1" : "#0b0a1a");   // cream / near-black, same as the lab (Isaac 2026-12-16, "Whole app goes darker")
   document.documentElement.style.setProperty("--bg", bg);
   document.querySelector("header").style.background = hexA(bg, .92);
 }
