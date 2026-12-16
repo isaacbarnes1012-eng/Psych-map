@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "631298cb9ba7";
+  const BUILD = "c2e44b167e95";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -6138,6 +6138,7 @@ start();
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // brain sized to fit between the top controls and the box (Isaac 2026-12-11: too big on a phone)
     const topH = document.getElementById("labBar").offsetHeight + 24;   // open control rows float over the brain
+    LBL.top = topH;
     S = Math.min(W * 0.36, H * 0.23); CX = W / 2; CY = Math.max(H * (window.OUTSIDE_COPY ? 0.46 : 0.43), topH + 70 + S * 0.95);   // a little above the middle; outside copy (Home Screen) a bit lower (Isaac 2026-12-13)
     document.getElementById("labCard").style.top = (document.getElementById("labTop").offsetHeight + 6) + "px";
   }
@@ -6223,29 +6224,82 @@ start();
       const q = cur && cur.f > -0.05 && cur.f > best.f - 0.3 ? cur : best; if (q.f < (q.side === m.side ? -0.05 : 0.1)) { m.side = null; labMem[k] = m; return null; }
       labMem[k] = {...m, side: q.side}; q.alpha = Math.max(0, Math.min(1, (q.f + 0.05) / 0.3)); return q; };
     if (zoomed) for (const k of partsOf(zoomed)) if (GYRI[k] || byId[k].mesh) { const q = spot(k); if (q) extra.push({r: {id: k, name: partName(k)}, q, rad: 2, part: true}); }
-    if (!zoomed && selGrp) { const c = GCENT[selGrp]; if (c) extra.push({r: {id: "grp", name: GRP[selGrp].name}, q: proj(c), rad: 2, part: true}); }
-    const want = hits.concat(anch).filter(h => onCircuit(h.r.id) || sel === h.r.id || (zoomed && partsOf(zoomed).includes(h.r.id))).concat(extra)
-      .sort((a, b) => ((sel === b.r.id || selG === b.r.id) - (sel === a.r.id || selG === a.r.id)) || (a.r.id < b.r.id ? -1 : a.r.id > b.r.id ? 1 : 0));
-    for (const h of want) {
-      if (labelled.has(h.r.id)) continue;
-      labelled.add(h.r.id);
-      const s = short(h.r.name), w = ctx.measureText(s).width + 6;
-      // try above, below, then further out; skip the label if every spot overlaps one already drawn
-      let pos = null;
-      const offs = [-h.rad - 6, h.rad + 14, -h.rad - 20, h.rad + 28], mem = labMem[h.r.id] = labMem[h.r.id] || {};
-      const order = mem.slot != null ? [mem.slot, ...[0, 1, 2, 3].filter(i => i !== mem.slot)] : [0, 1, 2, 3];
-      for (const si of order) {
-        const y = h.q.y + offs[si], b = {x0: h.q.x - w / 2, x1: h.q.x + w / 2, y0: y - 11, y1: y + 2};
-        if (!boxes.some(o => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0)) { pos = y; boxes.push(b); mem.slot = si; break; }
+    // (the chosen lobe's name is the pinned one below)
+    // Label design A (Isaac 2026-12-14; built 2026-12-16). The chosen area's name always shows, pinned at the top
+    // edge of that area as you see it. Every other name shows only once the brain has stopped turning: it fades in
+    // after about half a second, in a layout fixed at that moment. While anything moves, the other names stay hidden,
+    // so nothing slides around under your finger.
+    const now = performance.now(), r3 = v => Math.round(v * 400);   // changes smaller than this don't count as moving
+    const sig = [r3(yaw), r3(pitch), r3(Z), r3(cam[0]), r3(cam[1]), r3(cam[2]), cut ? cut.map(r3).join() : "", zoomed, cond, [...circ].join(), W, H, layer.cortex, layer.deep, layer.circ].join("|");
+    if (sig !== LBL.sig) { LBL.sig = sig; LBL.moved = now; LBL.fixed = null; }
+    const pinK = selG || (sel && byId[sel] ? sel : null) || (!zoomed && selGrp ? "grp:" + selGrp : null);
+    const pinBox = [];
+    if (pinK) {
+      const s = short(pinK.startsWith("grp:") ? GRP[selGrp].name : partName(pinK)), w = ctx.measureText(s).width + 6;
+      const e = edgeSpot(pinK, facing);
+      if (e) {
+        const x = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, e.x)), y = Math.max(LBL.top + 12, e.y - 8);
+        pinBox.push({x0: x - w / 2, x1: x + w / 2, y0: y - 11, y1: y + 2});
+        ctx.fillStyle = "#ffe9a8"; ctx.strokeStyle = "rgba(0,0,0,.75)"; ctx.lineWidth = 3;
+        ctx.strokeText(s, x, y); ctx.fillText(s, x, y);
       }
-      if (pos === null) continue;
-      ctx.fillStyle = (zoomed && FUNC.parts[h.r.id] && !lt) ? catOf(h.r.id)[1] : (lt ? "#2a2838" : "#ecebf3"); ctx.strokeStyle = lt ? "rgba(255,255,255,.8)" : "rgba(0,0,0,.7)"; ctx.lineWidth = 3;
-      ctx.globalAlpha = h.q.alpha == null ? 1 : h.q.alpha; ctx.strokeText(s, h.q.x, pos); ctx.fillText(s, h.q.x, pos); ctx.globalAlpha = 1;
+    }
+    const still = now - LBL.moved;
+    if (still > LBL.WAIT && !LBL.fixed) {   // the brain has settled: lay out the other names once, and keep them there
+      LBL.fixed = [];
+      const want = hits.concat(anch).filter(h => onCircuit(h.r.id) || (zoomed && partsOf(zoomed).includes(h.r.id))).concat(extra)
+        .sort((a, b) => (a.r.id < b.r.id ? -1 : a.r.id > b.r.id ? 1 : 0));
+      for (const h of want) {
+        if (labelled.has(h.r.id)) continue;
+        labelled.add(h.r.id);
+        const s = short(h.r.name), w = ctx.measureText(s).width + 6;
+        // try above, below, then further out; skip the name if every spot overlaps one already placed
+        const offs = [-h.rad - 6, h.rad + 14, -h.rad - 20, h.rad + 28];
+        for (const off of offs) {
+          const y = h.q.y + off, b = {x0: h.q.x - w / 2, x1: h.q.x + w / 2, y0: y - 11, y1: y + 2};
+          if (!boxes.some(o => b.x0 < o.x1 && b.x1 > o.x0 && b.y0 < o.y1 && b.y1 > o.y0)) {
+            boxes.push(b);
+            LBL.fixed.push({id: h.r.id, s, x: h.q.x, y, b, a: h.q.alpha == null ? 1 : h.q.alpha, col: (zoomed && FUNC.parts[h.r.id] && !lt) ? catOf(h.r.id)[1] : (lt ? "#2a2838" : "#ecebf3")});
+            break;
+          }
+        }
+      }
+    }
+    if (LBL.fixed) {
+      const fade = Math.max(0, Math.min(1, (still - LBL.WAIT) / LBL.FADE));
+      ctx.strokeStyle = lt ? "rgba(255,255,255,.8)" : "rgba(0,0,0,.7)"; ctx.lineWidth = 3;
+      // choosing an area doesn't count as moving: the layout stays, and only names under the pinned one step aside
+      const pinId = pinK && (pinK.startsWith("grp:") ? "grp" : pinK);
+      for (const L of LBL.fixed) { if (L.id === pinId || pinBox.some(o => L.b.x0 < o.x1 && L.b.x1 > o.x0 && L.b.y0 < o.y1 && L.b.y1 > o.y0)) continue; ctx.globalAlpha = L.a * fade; ctx.fillStyle = L.col; ctx.strokeText(L.s, L.x, L.y); ctx.fillText(L.s, L.x, L.y); }
+      ctx.globalAlpha = 1;
     }
     document.getElementById("labCtx").classList.toggle("away", !!cardFor && !visibleNow(cardFor));   // sliced out: dimmed, sliced back: normal
     raf = requestAnimationFrame(draw);
   }
   const labMem = {};   // per name: which side's copy it sits on and which spot (see the steady labels note in draw)
+  // label design A: when the view last changed, and the other names' layout once it settled (see draw)
+  const LBL = {sig: "", moved: 0, fixed: null, WAIT: 500, FADE: 300, top: 0};
+  function edgeSpot(k, facing) {   // where the chosen area's name sits: centred over the area, at its top edge on screen
+    const list = k.startsWith("grp:") ? GRP[k.slice(4)].parts.flatMap(p => BR.byLab[p] || []) : ((BR.ok && BR.byLab[k]) || []);
+    if (list.length) {
+      const P = BR.P, N = BR.N, step = Math.max(1, Math.floor(list.length / 600));
+      let sx = 0, c = 0, top = Infinity, any = null;
+      for (let j = 0; j < list.length; j += step) {
+        const i = list[j], p = [P[3 * i], P[3 * i + 1], P[3 * i + 2]];
+        if (!keepR(p)) continue;
+        const q = proj(p); any = any || q;
+        if (facing([N[3 * i], N[3 * i + 1], N[3 * i + 2]]) < 0.05) continue;   // only the side that faces you
+        sx += q.x; c++; if (q.y < top) top = q.y;
+      }
+      if (c) return {x: sx / c, y: top};
+      if (any) return {x: any.x, y: any.y};
+    }
+    const h = hits.find(h => h.r.id === k);   // deep structures and dots: just above the shape
+    if (h) return {x: h.q.x, y: h.q.y - h.rad * 1.6};
+    const g = k.startsWith("grp:") && GCENT[k.slice(4)];
+    if (g) { const q = proj(g); return {x: q.x, y: q.y}; }
+    return null;
+  }
   function short(n) { return n.replace(" (dopamine)", "").replace(" (body)", ""); }
   function pairs(a, b) {   // connect same-side copies (left-left, right-right) when both regions come in pairs
     const out = [];
@@ -6688,7 +6742,7 @@ start();
     if (d.to === "library" && dx > 0) setMode("library");
   }, {passive: true});
   window.addEventListener("resize", () => { if (lab.classList.contains("open")) resize(); });
-  window.brainLab = {zoomIn: () => doZoom(), showCondition, clearCondition, stepOut, setLayer, layers: () => ({...layer}), setMode, pick, pickGyrus, selectGroup, zoomTo, state: () => ({zoomed, selGrp, sel, selG, Z}), debugLabels: () => debugLabels(), pickAt: (x, y) => pickMesh(x, y), toggle: id => chipOf[id].click(), view: k => [...top.querySelectorAll(".lchip")].find(b => b.dataset.v === k).click()};
+  window.brainLab = {labelState: () => ({settled: !!LBL.fixed, names: LBL.fixed ? LBL.fixed.length : 0, stillMs: Math.round(performance.now() - LBL.moved)}), zoomIn: () => doZoom(), showCondition, clearCondition, stepOut, setLayer, layers: () => ({...layer}), setMode, pick, pickGyrus, selectGroup, zoomTo, state: () => ({zoomed, selGrp, sel, selG, Z}), debugLabels: () => debugLabels(), pickAt: (x, y) => pickMesh(x, y), toggle: id => chipOf[id].click(), view: k => [...top.querySelectorAll(".lchip")].find(b => b.dataset.v === k).click()};
 })();
 </script>
 
