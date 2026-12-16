@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "c2e44b167e95";
+  const BUILD = "7facac0984a8";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -2967,6 +2967,10 @@ start();
   .lrow i { font-style: normal; font-size: 11px; color: var(--muted); flex: none; width: 30px; }
   #labDepth { display: none; align-items: center; gap: 8px; pointer-events: auto; font-size: 11px; color: var(--muted); }
   #labDepth.show { display: flex; }
+  #labOpac { display: none; align-items: center; gap: 8px; pointer-events: auto; font-size: 11px; color: var(--muted); }
+  #labOpac.show { display: flex; }
+  #labOpac input { width: 150px; accent-color: var(--accent); }
+  #labOpac output { width: 32px; font-variant-numeric: tabular-nums; }
   #labDepth input { width: 180px; accent-color: var(--accent); }
   #labMid { border: 0; background: transparent; color: var(--muted); font-size: 11px; padding: 2px 4px; opacity: .7; }
   #labMid:disabled { opacity: .25; }
@@ -3105,7 +3109,7 @@ start();
     <div class="lpanel" data-p="views"><div class="lrow" id="labViews"></div></div>
     <div class="lpanel" data-p="slices"><div class="lrow" id="labSlices"></div></div>
     <div class="lpanel" data-p="structs"><div class="lrow" id="labLayers"></div><div class="lrow lcirc" id="labCircA"><i>Circuits</i></div><div class="lrow lcirc" id="labCircB"><i>Networks</i></div></div>
-    <label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50"><button id="labMid" type="button" title="Back to the middle">↺ middle</button></label><div id="labHint"></div></div>
+    <label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50"><button id="labMid" type="button" title="Back to the middle">↺ middle</button></label><label id="labOpac"><span>Opacity</span><input id="labOpacity" type="range" min="10" max="100" value="92" aria-label="Slice opacity"><output id="labOpacV">92%</output></label><div id="labHint"></div></div>
   <div id="labCard" hidden><b id="labName"></b><em id="labBA"></em><span id="labActs"></span></div>
   <div id="labCtx" aria-live="polite"></div>
   <button id="labBack" class="sideArrow" aria-label="Back to the research library">‹</button>
@@ -5927,7 +5931,7 @@ start();
     // slice face: smooth edges from blended grey/white numbers. With derivatives the edge is about one screen pixel
     // wide at any zoom (sharp on desktop and phone); without them a fixed soft edge.
     const DER = !!gl.getExtension("OES_standard_derivatives");
-    const sfs = (DER ? "#extension GL_OES_standard_derivatives : enable\n#define DER 1\n" : "") + `precision mediump float; varying vec2 uv; uniform sampler2D tex; uniform sampler2D tnt;
+    const sfs = (DER ? "#extension GL_OES_standard_derivatives : enable\n#define DER 1\n" : "") + `precision mediump float; varying vec2 uv; uniform sampler2D tex; uniform sampler2D tnt; uniform float op;
       float edge(float x, float t) {
       #ifdef DER
         float e = max(fwidth(x) * 0.75, 0.003);
@@ -5941,11 +5945,11 @@ start();
         vec3 c = mix(vec3(0.30, 0.85, 1.0) * (0.82 + 0.18 * g), vec3(0.04, 0.16, 0.38), wm);
         vec4 t = texture2D(tnt, uv); float m = edge(t.a, 0.5);
         c = mix(c, t.rgb / max(t.a, 0.02), m * 0.92 * (1.0 - wm));
-        gl_FragColor = vec4(c, inside * 0.92); }`;
+        gl_FragColor = vec4(c, inside * op); }`;
     SL.p = gl.createProgram(); gl.attachShader(SL.p, sh(gl.VERTEX_SHADER, svs)); gl.attachShader(SL.p, sh(gl.FRAGMENT_SHADER, sfs)); gl.linkProgram(SL.p);
     SL.vb = gl.createBuffer(); SL.ub = gl.createBuffer(); SL.tex = gl.createTexture(); SL.tnt = gl.createTexture();
     SL.a = {sp: gl.getAttribLocation(SL.p, "sp"), suv: gl.getAttribLocation(SL.p, "suv")};
-    SL.u = {}; for (const u of ["R", "V", "H", "CAM", "tex", "tnt"]) SL.u[u] = gl.getUniformLocation(SL.p, u);
+    SL.u = {}; for (const u of ["R", "V", "H", "CAM", "tex", "tnt", "op"]) SL.u[u] = gl.getUniformLocation(SL.p, u);
     gl.useProgram(glp);
   }
   // ---- levels (Isaac 2026-12-11): Brain › group › part, like the field map. Tapping names a thing; "Zoom in" is a
@@ -6011,7 +6015,7 @@ start();
       if (zoomed && layer.cortex) smooth(inZ, 3);
       const Sv = BR.selS; for (let i = 0; i < nv; i++) { Sv[2 * i] = sv[i]; Sv[2 * i + 1] = inZ[i]; }
       gl.bindBuffer(gl.ARRAY_BUFFER, BR.glS); gl.bufferSubData(gl.ARRAY_BUFFER, 0, Sv); }
-    gl.bindBuffer(gl.ARRAY_BUFFER, tintBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, T);
+    MIX.until = performance.now() + 1200;   // smoother switching: drawGL blends the colours over to T (see MIX)
     if (DP.gl) {   // deep shapes: soft lavender; circuit colour, function colour when zoomed, gold when chosen
       const D = DP.tint; DP.show = false;
       for (const [k, list] of Object.entries(DP.byLab)) {
@@ -6026,7 +6030,23 @@ start();
           D[4 * i] = r; D[4 * i + 1] = g; D[4 * i + 2] = b; D[4 * i + 3] = a;
         }
       }
-      gl.bindBuffer(gl.ARRAY_BUFFER, DP.gl.t); gl.bufferSubData(gl.ARRAY_BUFFER, 0, D);
+    }
+  }
+  // Smoother switching (Skylar's beta feedback, Dec 15): turning layers, circuits, networks, zoom or a condition map on
+  // or off no longer snaps. retint() sets the target colours; each frame drawGL moves the shown colours part of the way
+  // there (about a third of a second in all), for the cortex and the deep shapes alike.
+  const MIX = {until: 0, last: 0, TAU: 90};
+  function mixStep() {
+    const now = performance.now(), dt = Math.min(100, now - (MIX.last || now)); MIX.last = now;
+    if (now > MIX.until) return;
+    const k = 1 - Math.exp(-dt / MIX.TAU);
+    for (const [M, buf] of [[BR, tintBuf], [DP, DP.gl && DP.gl.t]]) {
+      if (!buf || !M.tint) continue;
+      const T = M.tint, C = M.tcur = M.tcur || T.slice();
+      let far = 0;
+      for (let i = 0; i < T.length; i++) { const d = T[i] - C[i]; if (d > 0.002 || d < -0.002) { C[i] += d * k; far = 1; } else C[i] = T[i]; }
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, C);
+      M.mixing = far;
     }
   }
   function softEdges(T, rounds) {
@@ -6048,10 +6068,11 @@ start();
     const T = BR.tint;
     for (let i = 0; i < BR.nv; i++) { const k = BR.lab[i], h = (k * 0.618) % 1;
       T[4 * i] = 0.5 + 0.5 * Math.cos(6.28 * h); T[4 * i + 1] = 0.5 + 0.5 * Math.cos(6.28 * (h + 0.33)); T[4 * i + 2] = 0.5 + 0.5 * Math.cos(6.28 * (h + 0.67)); T[4 * i + 3] = 1; }
-    gl.bindBuffer(gl.ARRAY_BUFFER, tintBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, T);
+    BR.tcur = T.slice(); gl.bindBuffer(gl.ARRAY_BUFFER, tintBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, T);
   }
   function drawGL(lt) {
     if (!BR.ok || !gl) return;
+    mixStep();
     const dpr = window.devicePixelRatio || 1;
     if (gcv.width !== Math.round(W * dpr) || gcv.height !== Math.round(H * dpr)) { gcv.width = Math.round(W * dpr); gcv.height = Math.round(H * dpr); }
     gl.viewport(0, 0, gcv.width, gcv.height);
@@ -6072,7 +6093,7 @@ start();
     if (cut && layer.cortex && SL.p) { sliceTex(); if (SL.ok) {   // the filled cut face
       gl.useProgram(SL.p); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.uniform4f(SL.u.R, Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)); gl.uniform4f(SL.u.V, S, W, CX, CY); gl.uniform1f(SL.u.H, H);
-      gl.uniform4f(SL.u.CAM, cam[0], cam[1], cam[2], Z); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, SL.tnt); gl.uniform1i(SL.u.tnt, 1);
+      gl.uniform4f(SL.u.CAM, cam[0], cam[1], cam[2], Z); gl.uniform1f(SL.u.op, SL.op == null ? 0.92 : SL.op); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, SL.tnt); gl.uniform1i(SL.u.tnt, 1);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, SL.tex); gl.uniform1i(SL.u.tex, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, SL.vb); gl.vertexAttribPointer(SL.a.sp, 3, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(SL.a.sp);
       gl.bindBuffer(gl.ARRAY_BUFFER, SL.ub); gl.vertexAttribPointer(SL.a.suv, 2, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(SL.a.suv);
@@ -6080,7 +6101,7 @@ start();
       gl.useProgram(glp); for (const nm of ["p0", "n", "t"]) gl.enableVertexAttribArray(glu["a_" + nm]);
       if (lt) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.ONE, gl.ONE);
     } }
-    if (DP.gl && DP.show) {   // deep structures: glass shapes seen through the cortex, their own back sides hidden
+    if (DP.gl && (DP.show || DP.mixing)) {   // deep structures: glass shapes seen through the cortex, their own back sides hidden
       bind(DP.gl); gl.clear(gl.DEPTH_BUFFER_BIT); gl.uniform1f(glu.solid, 1);
       gl.uniform1f(glu.ol, 0); gl.colorMask(false, false, false, false); gl.drawElements(gl.TRIANGLES, DP.gl.cnt, gl.UNSIGNED_SHORT, 0);
       gl.colorMask(true, true, true, true); gl.uniform1f(glu.gain, lt ? 0.75 : 0.9); gl.drawElements(gl.TRIANGLES, DP.gl.cnt, gl.UNSIGNED_SHORT, 0);
@@ -6151,7 +6172,9 @@ start();
   }
   function onCircuit(id) { for (const c of CIRCUITS) if (circ.has(c.id) && c.edges.some(e => e[0] === id || e[1] === id)) return c; return null; }
 
+  const CF = {};   // each circuit's shown strength, 0 to 1 (fades in and out)
   function draw(t) {
+    MIX.dt2 = Math.min(0.1, Math.max(0, ((t || 0) - (MIX.tprev || t || 0)) / 1000)); MIX.tprev = t || 0;
     if (target) {   // ease towards a chosen view
       yaw += (target[0] - yaw) * 0.15; pitch += (target[1] - pitch) * 0.15;
       if (Math.abs(target[0] - yaw) < 0.002 && Math.abs(target[1] - pitch) < 0.002) { yaw = target[0]; pitch = target[1]; target = null; }
@@ -6183,10 +6206,12 @@ start();
     // circuits: glowing curved pathways with pulses travelling along them
     const time = (t || 0) / 1000;
     for (const c of CIRCUITS) {
-      if (!circ.has(c.id)) continue;
+      // fade in and out instead of snapping (smoother switching)
+      const cf = CF[c.id] = Math.max(0, Math.min(1, (CF[c.id] || 0) + (circ.has(c.id) ? 1 : -1) * (MIX.dt2 || 0.016) / 0.3));
+      if (cf <= 0) continue;
       const hiOn = stepHi && stepHi.c === c.id && cardFor && cardFor.c === c.id;
       c.edges.forEach(([a, b, two, kind], ei) => {
-        const dim = hiOn && ei !== stepHi.i ? 0.18 : 1, wide = hiOn && ei === stepHi.i ? 1.8 : 1;
+        const dim = (hiOn && ei !== stepHi.i ? 0.18 : 1) * cf, wide = hiOn && ei === stepHi.i ? 1.8 : 1;
         for (const [pa, pb] of pairs(byId[a], byId[b])) {
           const mid = [(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2, (pa[2] + pb[2]) / 2 + 0.12];
           const A = proj(pa), B = proj(pb), M = proj(mid);
@@ -6464,8 +6489,12 @@ start();
   setTimeout(crumbUI, 0); setTimeout(ctxUI, 0);
   // depth slider for slices: moves the cut plane through the brain (range per axis: left-right, back-front, bottom-top)
   const SPAN = [[-0.75, 0.75], [-1.0, 1.0], [-0.7, 0.7]], dBox = document.getElementById("labDepth"), slider = document.getElementById("labSlider");
+  // slice opacity (Skylar's beta feedback, Dec 15): how solid the cut face is, from faint glass (10%) to fully solid;
+  // it was fixed at 92%. The choice stays for the visit.
+  const oBox = document.getElementById("labOpac"), oIn = document.getElementById("labOpacity"), oOut = document.getElementById("labOpacV");
+  oIn.oninput = () => { SL.op = oIn.value / 100; oOut.textContent = oIn.value + "%"; };
   function depthUI() {
-    dBox.classList.toggle("show", !!cut);
+    dBox.classList.toggle("show", !!cut); oBox.classList.toggle("show", !!cut);
     if (cut) { slider.value = 50; slider.oninput(); }   // each slice starts in the middle
     resize();
   }
