@@ -1,6 +1,6 @@
 {
- "name": "Psychology field map",
- "short_name": "Psych map",
+ "name": "PsychMap",
+ "short_name": "PsychMap",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
