@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "1a0792ca5746";
+  const BUILD = "4995e4fb44dd";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -6591,14 +6591,14 @@ start();
       if (glu.a_s >= 0) { if (o === BR.gl) { gl.enableVertexAttribArray(glu.a_s); gl.bindBuffer(gl.ARRAY_BUFFER, BR.glS); gl.vertexAttribPointer(glu.a_s, 2, gl.FLOAT, false, 0, 0); } else { gl.disableVertexAttribArray(glu.a_s); gl.vertexAttrib2f(glu.a_s, 0, 1); } } };
     bind(BR.gl); gl.uniform1f(glu.solid, 0);
     const n = BR.gl.cnt;
-    gl.disable(gl.DEPTH_TEST); gl.uniform1f(glu.ol, 0); const bo = BR.op == null ? 0.35 : BR.op, bk = Math.min(1, bo / 0.35), bfill = Math.max(0, (bo - 0.35) / 0.65) * 0.55, far = Math.max(0, Math.min(1, (1 - bo) / 0.65));   // Brain opacity slider (Isaac 2026-12-16): 35% = the usual x-ray look
+    gl.disable(gl.DEPTH_TEST); gl.uniform1f(glu.ol, 0); const bo = BR.op == null ? 0.35 : BR.op, bk = Math.min(1, bo / 0.35), bt = Math.max(0, (bo - 0.35) / 0.65), bfill = Math.pow(bt, 2.4) * 0.55, far = 1 - bt * bt;   // eased (Isaac 2026-12-16: the middle was hardly see-through), so it stays glassy until near the top   // Brain opacity slider (Isaac 2026-12-16): 35% = the usual x-ray look
     gl.uniform1f(glu.gain, (lt ? 0.05 : 0.06) * far); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0);   // faint x-ray of the far side (fades out as the brain gets more solid)
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.colorMask(false, false, false, false); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0);
     gl.colorMask(true, true, true, true); gl.uniform1f(glu.gain, (lt ? 0.6 : 1.15) * bk); gl.uniform1f(glu.fill, bfill); gl.uniform1f(glu.ol, BR.hasSel ? 1 : 0); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0); gl.uniform1f(glu.ol, 0); gl.uniform1f(glu.fill, 0);   // bright front surface (+ outline)
     if (cut && layer.cortex && SL.p) { sliceTex(); if (SL.ok) {   // the filled cut face
       gl.useProgram(SL.p); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.uniform4f(SL.u.R, Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)); gl.uniform4f(SL.u.V, S, W, CX, CY); gl.uniform1f(SL.u.H, H);
-      gl.uniform4f(SL.u.CAM, cam[0], cam[1], cam[2], Z); gl.uniform1f(SL.u.op, SL.op == null ? 0.92 : SL.op); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, SL.tnt); gl.uniform1i(SL.u.tnt, 1);
+      gl.uniform4f(SL.u.CAM, cam[0], cam[1], cam[2], Z); gl.uniform1f(SL.u.op, Math.pow(SL.op == null ? 0.92 : SL.op, 2.2));   // eased: 50% on the slider is clearly see-through, 100% is solid gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, SL.tnt); gl.uniform1i(SL.u.tnt, 1);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, SL.tex); gl.uniform1i(SL.u.tex, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, SL.vb); gl.vertexAttribPointer(SL.a.sp, 3, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(SL.a.sp);
       gl.bindBuffer(gl.ARRAY_BUFFER, SL.ub); gl.vertexAttribPointer(SL.a.suv, 2, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(SL.a.suv);
