@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "5db1675c6b2a";
+  const BUILD = "9fef5983d525";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -6783,7 +6783,7 @@ start();
   // ---- view state
   // [yaw, pitch, cut, chip label, plain hint]. cut = [axis, keep up to, region margin]: everything past the plane is removed.
   const VIEWS = {
-    whole: [-Math.PI / 2, 0.05, null, "3D", "Drag to turn"],   // starts on the right side (Isaac 2026-12-12)
+    whole: [Math.PI / 2 + 0.3, 0.05, null, "3D", "Drag to turn"],   // opens from the left side, front of the brain facing left and turned toward the viewer, like the brain logo (Isaac 2026-12-16; was the right side). The camera turns; the brain is not mirrored.
     lateral: [Math.PI / 2, 0.05, null, "Lateral", "From the side (left)"],
     anterior: [Math.PI, 0.05, null, "Anterior", "From the front"],
     posterior: [0.0001, 0.05, null, "Posterior", "From the back"],
