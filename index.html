@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "acf0bf79ca02";
+  const BUILD = "a839c7c1311a";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -167,6 +167,12 @@
   .note { color: var(--muted); font-size: 12px; margin-top: 18px; }
   .others { margin-top: 8px; font-size: 13px; color: var(--muted); }
   .others a { color: #b9b0ff; margin-right: 10px; }
+  .howi { position: absolute; top: 18px; right: 0; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--muted); background: transparent;
+    color: var(--muted); font: italic 600 15px/1 Georgia, "Times New Roman", serif; padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .grab h2, .grab .meta { padding-right: 36px; }   /* room for the "i" */
+  .howtip { position: absolute; top: 50px; right: 0; z-index: 2; box-shadow: 0 4px 14px rgba(0,0,0,.25); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card);
+    color: var(--text); font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .howtip[hidden] { display: none; }
   .linkline { font-size: 12px; color: var(--muted); margin-top: 6px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   .linkline button { background: none; border: 0; color: #c99; font-size: 12px; padding: 0; text-decoration: underline; }
   .portal { display: block; width: 100%; margin: 6px 0 2px; padding: 9px 12px; border-radius: 10px; border: 1px solid;
@@ -2442,12 +2448,25 @@ function fillSheet() {
     b.style.borderColor = lf.color; b.style.color = lf.color; b.style.background = hexA(lf.color, .12);
     sheet.append(b);
   }
-  if (st.facet) sheet.append(el("p", {class: "desc"}, el("b", {}, "How this list is found: "),
-    "code sorted the map's papers into conditions by words in their titles, and into this list by title words and their home on the map" +
-    (st.search ? `; places left empty were filled by papers whose title matches ${st.search}.` : ".") +
-    " The dot on each paper shows its home field."));
-  else if (st.search) sheet.append(el("p", {class: "desc"}, el("b", {}, "How this list is found: "),
-    `papers whose title contains ${st.search}, also tagged with a psychology or neuroscience topic. Not an OpenAlex topic.`));
+  // "How this list is found" (Isaac 2026-12-16): a short button instead of a paragraph. With METHODS_URL set it opens
+  // that page of Isaac's website (the list's id rides along after #, so the page can point at this list later).
+  // Until the page exists (METHODS_URL empty), a tap unfolds the same explanation here, so nothing is hidden.
+  const how = st.facet
+    ? "Code sorted the map's papers into conditions by words in their titles, and into this list by title words and their home on the map" +
+      (st.search ? `; places left empty were filled by papers whose title matches ${st.search}.` : ".") + " The dot on each paper shows its home field."
+    : st.search ? `Papers whose title contains ${st.search}, also tagged with a psychology or neuroscience topic. Not an OpenAlex topic.` : null;
+  if (how) {
+    // Isaac 2026-12-16: a small circled "i" at the top right of the list. First tap shows "Learn how this list was
+    // found"; a tap on that (or on the "i" again) opens the website, or unfolds the explanation while there is no page.
+    const grab = sheet.querySelector(".grab");
+    const box = el("p", {class: "desc", hidden: ""}, how);
+    const go = () => { if (METHODS_URL) window.open(METHODS_URL + (st.id ? "#" + encodeURIComponent(st.id) : ""), "_blank", "noopener");
+      else { box.hidden = !box.hidden; if (!box.hidden) tip.hidden = true; } };
+    const tip = el("button", {class: "howtip", hidden: "", onclick: go}, "Learn how this list was found" + (METHODS_URL ? " ↗" : ""));
+    const info = el("button", {class: "howi", "aria-label": "How this list was found", onclick: () => { if (tip.hidden && box.hidden) tip.hidden = false; else go(); }},
+      el("span", {"aria-hidden": "true"}, "i"));
+    grab.append(info, tip); sheet.append(box);
+  }
   const tutorials = st.papers.filter(p => p.kind === "tutorial");
   if (tutorials.length) { sheet.append(el("h3", {}, "Tutorials and guidelines")); tutorials.forEach(p => sheet.append(paperCard(p))); }
   const reviews = st.papers.filter(p => p.kind === "review"), studies = st.papers.filter(p => p.kind === "study");
@@ -2494,6 +2513,10 @@ function homeDot(key) {
 // (Isaac: no AI in the app for now; keep the code). Set to true to bring it back.
 const LEARNING = false;
 // Difficulty labels (Intro / Intermediate / Advanced): hidden since 2026-12-12 (Isaac). Data and code kept.
+// ONE setting (Isaac 2026-12-16): the page on Isaac's website that explains how reading lists are built.
+// Empty = the page does not exist yet, so the button unfolds the explanation in the app instead. Fill in the full
+// address (https://...) when the page is up, then rebuild.
+const METHODS_URL = "";
 const SHOW_DIFFICULTY = false;
 function paperCard(p) {
   const read = isRead(p.id);
