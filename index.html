@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "a839c7c1311a";
+  const BUILD = "ac6549c42935";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -7310,8 +7310,19 @@ start();
      Everything here is personal data and stays on this device (IndexedDB "psymap.personal"); nothing is sent anywhere.
      No AI: every word shown here is either the person's own, fixed interface text, or quoted from a cited source. -->
 <style>
-  #learn { position: fixed; inset: 0; z-index: 28; background: var(--bg); display: none; flex-direction: column; }
-  #learn.open { display: flex; }
+  /* Tabs slide like pages laid out in the bar's order, Learning | Lab | Library (Isaac 2026-12-16): going to a tab
+     further right moves the view left, and the other way round. Learning rests off-screen to the left. The Lab rests
+     to the left of the Library, or to the right of Learning while Learning is open (body.labRight). The Library is
+     the page underneath. The Lab's own slide (brain-atlas) came from the right every time; these rules only say
+     which side it rests on. */
+  #learn { position: fixed; inset: 0; z-index: 28; background: var(--bg); display: flex; flex-direction: column;
+    transform: translateX(-100%); visibility: hidden; transition: transform .3s ease, visibility 0s linear .3s; }
+  #learn.open { transform: none; visibility: visible; transition: transform .3s ease; }
+  body #lab { transform: translateX(-100%); }
+  body.labRight #lab { transform: translateX(100%); }
+  body #lab.open { transform: none; }
+  body.noSlide #lab, body.noSlide #learn { transition: none !important; }
+  @media (prefers-reduced-motion: reduce) { #lab, #learn { transition: none !important; } }
   #lnBar { flex: none; padding: 0 12px; padding-top: env(safe-area-inset-top); background: var(--panel); border-bottom: 1px solid var(--line); }
   #lnBar .row1 { height: 48px; display: flex; align-items: center; gap: 8px; }
   #lnBar .row1 b { flex: 1; font-size: 18px; }
@@ -7506,12 +7517,14 @@ return exports; })();
   }
   function markBar(m) { document.querySelectorAll("#modeBar button").forEach(b => b.classList.toggle("on", b.dataset.m === m)); }
   function openLearn(key, state) {
-    if (window.brainLab && document.getElementById("lab").classList.contains("open")) window.brainLab.setMode("library");
     closeSheet(); if (typeof closeMenu === "function") closeMenu();
+    document.body.classList.add("labRight");   // the Lab leaves to the right (or waits there) while Learning is open
+    if (window.brainLab && document.getElementById("lab").classList.contains("open")) window.brainLab.setMode("library");
     learn.classList.add("open"); document.body.classList.add("inLearn"); markBar("learn");
     show(key || cur, state);
   }
-  function closeLearn() { learn.classList.remove("open"); document.body.classList.remove("inLearn"); }
+  // labRight comes off in the same step: a Lab that opens now still starts its slide from the right, where it was.
+  function closeLearn() { learn.classList.remove("open"); document.body.classList.remove("inLearn", "labRight"); }
 
   // Bottom switch: Lab | Learning | Library (Isaac 2026-12-14: three tabs, Lab is the main screen). The Lab's own two
   // buttons keep their handlers; this only adds Learning, renames and reorders them.
@@ -8488,7 +8501,10 @@ return exports; })();
 
   // Lab is the main screen (Isaac 2026-12-14). First visit: the intro question and the Library tour come first.
   let toured = null; try { toured = localStorage.getItem("psyphd.tour.v1"); } catch (e) {}
-  if (toured && settings.level && window.brainLab) window.brainLab.setMode("lab");
+  if (toured && settings.level && window.brainLab) {   // the app opens on the Lab with no slide
+    document.body.classList.add("noSlide"); window.brainLab.setMode("lab");
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("noSlide")));
+  }
 })();
 </script>
 
