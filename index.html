@@ -3885,7 +3885,7 @@ start();
  }
 };
   const FUNC = {
- "note": "What each part does, quoted word for word from its source. Sources are moving off OpenStax (CC BY-NC-SA, non-commercial) to public-domain NIH pages (NINDS, NIDA, MedlinePlus) and CC BY papers, in batches (PsychMap card swap, batch 1 Dec 16 2026, checked word for word against each page). Cards still on OpenStax sources (psy, ap, ap14, ap16a, ap16m, ap17p, ap17a, psy10) are waiting for a later batch and must not be reused. 'of' names the structure the quote describes; '(general)' marks a lobe-level quote on a smaller part. Square brackets mark a word swapped in for a pronoun.",
+ "note": "What each part does, quoted word for word from its source. Sources are moving off OpenStax (CC BY-NC-SA, non-commercial) to public-domain NIH pages (NINDS, NIDA, MedlinePlus) and CC BY papers, in batches (PsychMap card swap, batches 1 and 2 Dec 16 2026, checked word for word against each page or open full text). Cards still on OpenStax sources (psy, ap, ap14, ap16a, ap16m, ap17p, ap17a, psy10) are waiting for a later batch and must not be reused. 'of' names the structure the quote describes; '(general)' marks a lobe-level quote on a smaller part. Square brackets mark a word swapped in for a pronoun.",
  "cats": {
   "movement": [
    "Movement",
@@ -4144,6 +4144,46 @@ start();
    "title": "Błaszczyk et al. (2024), The Arterial Anatomy of the Cerebellum: A Comprehensive Review, Brain Sciences. CC BY 4.0",
    "url": "https://doi.org/10.3390/brainsci14080763",
    "license": "CC BY 4.0"
+  },
+  "takamiya": {
+   "title": "Takamiya et al. (2020), Different hemispheric specialization for face/word recognition: A high-density ERP study with hemifield visual stimulation, Brain and Behavior. CC BY 4.0",
+   "url": "https://doi.org/10.1002/brb3.1649",
+   "license": "CC BY 4.0"
+  },
+  "caitong": {
+   "title": "Cai & Tong (2022), Anatomy and Function of Ventral Tegmental Area Glutamate Neurons, Frontiers in Neural Circuits. CC BY 4.0",
+   "url": "https://doi.org/10.3389/fncir.2022.867053",
+   "license": "CC BY 4.0"
+  },
+  "reader": {
+   "title": "Reader & Holmes (2018), The left ventral premotor cortex is involved in hand shaping for intransitive gestures: evidence from a two-person imitation experiment, Royal Society Open Science. CC BY 4.0",
+   "url": "https://doi.org/10.1098/rsos.181356",
+   "license": "CC BY 4.0"
+  },
+  "metzger": {
+   "title": "Metzger et al. (2020), Responses to Visual Speech in Human Posterior Superior Temporal Gyrus Examined with iEEG Deconvolution, Journal of Neuroscience. CC BY 4.0",
+   "url": "https://doi.org/10.1523/JNEUROSCI.0279-20.2020",
+   "license": "CC BY 4.0"
+  },
+  "yamane": {
+   "title": "Yamane (2024), Adaptation of the inferior temporal neurons and efficient visual processing, Frontiers in Behavioral Neuroscience. CC BY",
+   "url": "https://doi.org/10.3389/fnbeh.2024.1398874",
+   "license": "CC BY"
+  },
+  "jackson": {
+   "title": "Jackson (2021), The neural correlates of semantic control revisited, NeuroImage. CC BY 4.0",
+   "url": "https://doi.org/10.1016/j.neuroimage.2020.117444",
+   "license": "CC BY 4.0"
+  },
+  "nalluru": {
+   "title": "Nalluru et al. (2026), The hippocampus as a generative model, Philosophical Transactions of the Royal Society B. CC BY 4.0",
+   "url": "https://doi.org/10.1098/rstb.2025.0247",
+   "license": "CC BY 4.0"
+  },
+  "islam": {
+   "title": "Islam, Meli & Blaess (2021), The Development of the Mesoprefrontal Dopaminergic System in Health and Disease, Frontiers in Neural Circuits. CC BY",
+   "url": "https://doi.org/10.3389/fncir.2021.746582",
+   "license": "CC BY"
   }
  },
  "parts": {
@@ -4185,9 +4225,9 @@ start();
   },
   "caudalmiddlefrontal": {
    "cat": "movement",
-   "of": "the premotor area",
-   "src": "ap",
-   "quote": "The premotor area is responsible for thinking of a movement to be made.",
+   "of": "the premotor cortex",
+   "src": "reader",
+   "quote": "The ventral premotor cortex (PMv) is involved in grasping and object manipulation, while the dorsal premotor cortex (PMd) has been suggested to play a role in reaching and action selection.",
    "note": "Mostly Brodmann area 6 (premotor)."
   },
   "precentral": {
@@ -4253,9 +4293,9 @@ start();
   },
   "superiortemporal": {
    "cat": "language",
-   "of": "Wernicke's area",
-   "src": "psy",
-   "quote": "Wernicke's area, important for speech comprehension",
+   "of": "the posterior superior temporal gyrus",
+   "src": "metzger",
+   "quote": "… the posterior superior temporal gyrus (pSTG), a brain area known to be important for speech perception.",
    "note": "Wernicke's area sits at the back of this gyrus."
   },
   "bankssts": {
@@ -4266,17 +4306,15 @@ start();
   },
   "middletemporal": {
    "cat": "language",
-   "of": "the middle and inferior temporal lobe",
-   "note": "N = nouns",
-   "src": "ap16m",
-   "quote": "The lack of one or the other of these components of language can relate to the ability to use verbs or nouns. … damage to the middle and inferior temporal lobe is associated with N impairment."
+   "of": "the posterior middle temporal gyrus",
+   "src": "jackson",
+   "quote": "A meta-analysis of 925 peaks over 126 contrasts illuminated a left-focused network consisting of inferior frontal gyrus, posterior middle temporal gyrus, posterior inferior temporal gyrus and dorsomedial prefrontal cortex."
   },
   "inferiortemporal": {
-   "cat": "language",
-   "of": "the middle and inferior temporal lobe",
-   "note": "N = nouns",
-   "src": "ap16m",
-   "quote": "The lack of one or the other of these components of language can relate to the ability to use verbs or nouns. … damage to the middle and inferior temporal lobe is associated with N impairment."
+   "cat": "vision",
+   "of": "the inferior temporal cortex",
+   "src": "yamane",
+   "quote": "Numerous studies examining the responses of individual neurons in the inferior temporal (IT) cortex have revealed their characteristics such as two-dimensional or three-dimensional shape tuning, objects, or category selectivity."
   },
   "temporalpole": {
    "cat": "emotion",
@@ -4286,9 +4324,9 @@ start();
   },
   "fusiform": {
    "cat": "vision",
-   "of": "the anterior fusiform gyrus",
-   "src": "ap14",
-   "quote": "This region of the brain is concerned with the recognition of visual stimuli and its possible association with memories."
+   "of": "the fusiform face area",
+   "src": "takamiya",
+   "quote": "The right fusiform face area (FFA) is important for face recognition, whereas the left visual word fusiform area (VWFA) is critical for word processing."
   },
   "parahippocampal": {
    "cat": "memory",
@@ -4365,8 +4403,8 @@ start();
   "hip": {
    "cat": "memory",
    "of": "the hippocampus",
-   "src": "psy",
-   "quote": "The hippocampus is an essential structure for learning and memory."
+   "src": "nalluru",
+   "quote": "The hippocampus is a brain region important for memory."
   },
   "thal": {
    "cat": "relay",
@@ -4389,8 +4427,8 @@ start();
   "vta": {
    "cat": "emotion",
    "of": "the ventral tegmental area",
-   "src": "psy",
-   "quote": "these structures are involved in mood, reward, and addiction"
+   "src": "caitong",
+   "quote": "The ventral tegmental area (VTA) is well known for regulating reward consumption, learning, memory, and addiction behaviors through mediating dopamine (DA) release in downstream regions."
   },
   "cbl": {
    "cat": "coordination",
@@ -4455,8 +4493,8 @@ start();
   "mid": {
    "cat": "relay",
    "of": "the midbrain",
-   "src": "psy",
-   "quote": "The midbrain contains the reticular formation, which is important for sleep and arousal, as well as the substantia nigra and ventral tegmental area."
+   "src": "islam",
+   "quote": "Midbrain dopaminergic neurons located in the substantia nigra and the ventral tegmental area are the main source of dopamine in the brain."
   },
   "pons": {
    "cat": "relay",
