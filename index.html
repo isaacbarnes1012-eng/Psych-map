@@ -4,35 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Psychology field map</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="icon" type="image/png" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Psych map">
-<meta name="theme-color" content="#12121a">
-<script>window.OUTSIDE_COPY = true;</script>
-<script>
-// Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
-// whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
-(() => {
-  const BUILD = "845e7e085d13";
-  const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
-  window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
-  async function check() {
-    try {
-      const v = (await (await f0("version.json?t=" + Date.now(), {cache: "no-store"})).json()).build;
-      if (v && v !== BUILD && sessionStorage.getItem("psyphd.tried") !== v) {
-        sessionStorage.setItem("psyphd.tried", v); location.replace(location.pathname + "?v=" + v);
-      }
-    } catch (e) {}
-  }
-  check(); document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
-})();
-</script>
-
-<meta name="description" content="A zoomable circle map of psychology for a phone. Tap an area, then a topic, then a subtopic to see a reading list of real research papers, and mark each one as read so the circle shifts from dark through purple, blue and green to gold. Like a skill tree or progress map for reading the clinical psychology literature.">
+<meta name="claude:search" content="A zoomable circle map of psychology for a phone. Tap an area, then a topic, then a subtopic to see a reading list of real research papers, and mark each one as read so the circle shifts from dark through purple, blue and green to gold. Like a skill tree or progress map for reading the clinical psychology literature.">
 <style>
   :root {
     --bg: #17153a; --panel: #211e4a; --line: #363170; --text: #ecebf3; --muted: #9a98ad;
@@ -3866,7 +3838,7 @@ start();
  }
 };
   const FUNC = {
- "note": "What each part does, quoted from OpenStax textbooks (CC BY-NC-SA 4.0; credit OpenStax). Quotes were taken with a web fetch on 2026-12-11. 'of' names the structure the quote describes; a part mapped to a lobe-level quote is marked '(general)'. Parts with no OpenStax description stay 'none'. Isaac chose OpenStax 2026-12-11.",
+ "note": "What each part does, quoted word for word from its source. Sources are moving off OpenStax (CC BY-NC-SA, non-commercial) to public-domain NIH pages (NINDS, NIDA, MedlinePlus) and CC BY papers, in batches (PsychMap card swap, batch 1 Dec 16 2026, checked word for word against each page). Cards still on OpenStax sources (psy, ap, ap14, ap16a, ap16m, ap17p, ap17a, psy10) are waiting for a later batch and must not be reused. 'of' names the structure the quote describes; '(general)' marks a lobe-level quote on a smaller part. Square brackets mark a word swapped in for a pronoun.",
  "cats": {
   "movement": [
    "Movement",
@@ -4085,44 +4057,84 @@ start();
   "raver": {
    "title": "Raver & Lin (2015), Basal forebrain motivational salience signal enhances cortical processing and decision speed, Frontiers in Behavioral Neuroscience",
    "url": "https://doi.org/10.3389/fnbeh.2015.00277"
+  },
+  "kyb": {
+   "title": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)",
+   "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain",
+   "license": "public domain (NINDS-prepared)"
+  },
+  "kybpdf": {
+   "title": "NINDS, Know Your Brain booklet (PDF, Nov 2023; public domain; courtesy of NINDS)",
+   "url": "https://www.ninds.nih.gov/sites/default/files/2025-05/know-your-brain-brian-basics.pdf",
+   "license": "public domain (NINDS-prepared)"
+  },
+  "sleep": {
+   "title": "NINDS, Brain Basics: Understanding Sleep (public domain; courtesy of NINDS)",
+   "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep",
+   "license": "public domain (NINDS-prepared)"
+  },
+  "nida": {
+   "title": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)",
+   "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain",
+   "license": "US federal work; NIDA permits reproduction with citation"
+  },
+  "mlppit": {
+   "title": "MedlinePlus, Pituitary Disorders (courtesy of MedlinePlus from the National Library of Medicine)",
+   "url": "https://medlineplus.gov/pituitarydisorders.html",
+   "license": "public domain health topic summary; credit MedlinePlus"
+  },
+  "mlpadr": {
+   "title": "MedlinePlus, Adrenal Gland Disorders (summary by NICHD; courtesy of MedlinePlus)",
+   "url": "https://medlineplus.gov/adrenalglanddisorders.html",
+   "license": "public domain health topic summary; credit MedlinePlus"
+  },
+  "rolls": {
+   "title": "Rolls (2019), The cingulate cortex and limbic systems for emotion, action, and memory, Brain Structure and Function. CC BY 4.0",
+   "url": "https://doi.org/10.1007/s00429-019-01945-2",
+   "license": "CC BY 4.0"
+  },
+  "blaszczyk": {
+   "title": "Błaszczyk et al. (2024), The Arterial Anatomy of the Cerebellum: A Comprehensive Review, Brain Sciences. CC BY 4.0",
+   "url": "https://doi.org/10.3390/brainsci14080763",
+   "license": "CC BY 4.0"
   }
  },
  "parts": {
   "superiorfrontal": {
    "cat": "thinking",
    "of": "the prefrontal cortex",
-   "src": "psy",
-   "quote": "the prefrontal cortex, which is responsible for higher-level cognitive functioning"
+   "src": "nida",
+   "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses."
   },
   "rostralmiddlefrontal": {
    "cat": "thinking",
    "of": "the prefrontal cortex",
-   "src": "psy",
-   "quote": "the prefrontal cortex, which is responsible for higher-level cognitive functioning"
+   "src": "nida",
+   "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses."
   },
   "frontalpole": {
    "cat": "thinking",
    "of": "the prefrontal cortex",
-   "src": "psy",
-   "quote": "the prefrontal cortex, which is responsible for higher-level cognitive functioning"
+   "src": "nida",
+   "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses."
   },
   "parsorbitalis": {
    "cat": "thinking",
    "of": "the prefrontal cortex",
-   "src": "psy",
-   "quote": "the prefrontal cortex, which is responsible for higher-level cognitive functioning"
+   "src": "nida",
+   "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses."
   },
   "lateralorbitofrontal": {
    "cat": "thinking",
    "of": "the prefrontal cortex",
-   "src": "psy",
-   "quote": "the prefrontal cortex, which is responsible for higher-level cognitive functioning"
+   "src": "nida",
+   "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses."
   },
   "medialorbitofrontal": {
    "cat": "thinking",
    "of": "the prefrontal cortex",
-   "src": "psy",
-   "quote": "the prefrontal cortex, which is responsible for higher-level cognitive functioning"
+   "src": "nida",
+   "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses."
   },
   "caudalmiddlefrontal": {
    "cat": "movement",
@@ -4133,64 +4145,64 @@ start();
   },
   "precentral": {
    "cat": "movement",
-   "of": "the primary motor cortex",
-   "src": "ap",
-   "quote": "The precentral gyrus is the primary motor cortex."
+   "of": "the motor cortex",
+   "src": "kyb",
+   "quote": "In the back portion of each frontal lobe is a motor cortex, which helps plan, control, and execute voluntary movement, like moving your arm or kicking a ball."
   },
   "paracentral": {
    "cat": "movement",
-   "of": "the primary motor cortex",
-   "src": "ap",
-   "quote": "The precentral gyrus is the primary motor cortex.",
+   "of": "the motor cortex",
+   "src": "kyb",
+   "quote": "In the back portion of each frontal lobe is a motor cortex, which helps plan, control, and execute voluntary movement, like moving your arm or kicking a ball.",
    "note": "The leg part of the motor and touch strips."
   },
   "parsopercularis": {
    "cat": "language",
    "of": "Broca's area",
-   "src": "psy",
-   "quote": "Broca's area, which is essential for language production."
+   "src": "kybpdf",
+   "quote": "Broca’s area, on the left frontal lobe, allows thoughts to be transformed into words."
   },
   "parstriangularis": {
    "cat": "language",
    "of": "Broca's area",
-   "src": "psy",
-   "quote": "Broca's area, which is essential for language production."
+   "src": "kybpdf",
+   "quote": "Broca’s area, on the left frontal lobe, allows thoughts to be transformed into words."
   },
   "postcentral": {
    "cat": "senses",
-   "of": "the somatosensory cortex",
-   "src": "psy",
-   "quote": "It contains the somatosensory cortex, which is essential for processing sensory information from across the body"
+   "of": "the somatosensory areas",
+   "src": "kyb",
+   "quote": "These areas receive information about temperature, taste, touch, and movement from the rest of the body."
   },
   "supramarginal": {
    "cat": "senses",
    "of": "the parietal lobe (general)",
-   "src": "psy",
-   "quote": "is involved in processing information from the body's senses"
+   "src": "kyb",
+   "quote": "The parietal lobes also support reading and arithmetic."
   },
   "superiorparietal": {
    "cat": "senses",
    "of": "the parietal lobe (general)",
-   "src": "psy",
-   "quote": "is involved in processing information from the body's senses"
+   "src": "kyb",
+   "quote": "The parietal lobes also support reading and arithmetic."
   },
   "inferiorparietal": {
    "cat": "senses",
    "of": "the parietal lobe (general)",
-   "src": "psy",
-   "quote": "is involved in processing information from the body's senses"
+   "src": "kyb",
+   "quote": "The parietal lobes also support reading and arithmetic."
   },
   "precuneus": {
    "cat": "senses",
    "of": "the parietal lobe (general)",
-   "src": "psy",
-   "quote": "is involved in processing information from the body's senses"
+   "src": "kyb",
+   "quote": "The parietal lobes also support reading and arithmetic."
   },
   "transversetemporal": {
    "cat": "hearing",
-   "of": "the primary auditory cortex",
-   "src": "ap",
-   "quote": "primary auditory sensation, known as Brodmann's areas 41 and 42"
+   "of": "the hearing area of the temporal lobe",
+   "src": "kyb",
+   "quote": "At the top of each temporal lobe is an area responsible for receiving information from the ears."
   },
   "superiortemporal": {
    "cat": "language",
@@ -4245,63 +4257,63 @@ start();
   },
   "pericalcarine": {
    "cat": "vision",
-   "of": "the visual areas 17 and 18",
-   "src": "ap",
-   "quote": "Areas 17 and 18 in the occipital lobe are responsible for primary visual perception."
+   "of": "the occipital lobe (general)",
+   "src": "kyb",
+   "quote": "Damage to the occipital lobes can cause blindness."
   },
   "cuneus": {
    "cat": "vision",
-   "of": "the visual areas 17 and 18",
-   "src": "ap",
-   "quote": "Areas 17 and 18 in the occipital lobe are responsible for primary visual perception.",
+   "of": "the occipital lobe (general)",
+   "src": "kyb",
+   "quote": "Damage to the occipital lobes can cause blindness.",
    "note": "Includes parts of areas 17 and 18."
   },
   "lingual": {
    "cat": "vision",
-   "of": "the visual areas 17 and 18",
-   "src": "ap",
-   "quote": "Areas 17 and 18 in the occipital lobe are responsible for primary visual perception.",
+   "of": "the occipital lobe (general)",
+   "src": "kyb",
+   "quote": "Damage to the occipital lobes can cause blindness.",
    "note": "Includes parts of areas 17 and 18."
   },
   "lateraloccipital": {
    "cat": "vision",
-   "of": "the occipital lobe",
-   "src": "psy",
-   "quote": "contains the primary visual cortex, which is responsible for interpreting incoming visual information"
+   "of": "the occipital lobe (general)",
+   "src": "kyb",
+   "quote": "Damage to the occipital lobes can cause blindness."
   },
   "rostralanteriorcingulate": {
    "cat": "emotion",
-   "of": "the limbic system (general)",
-   "src": "ap",
-   "quote": "a collection of structures involved in emotion, memory, and behavior",
+   "of": "the anterior cingulate cortex",
+   "src": "rolls",
+   "quote": "The anterior cingulate cortex receives information from the orbitofrontal cortex about reward and non-reward outcomes.",
    "note": "Part of the limbic lobe."
   },
   "caudalanteriorcingulate": {
    "cat": "emotion",
-   "of": "the limbic system (general)",
-   "src": "ap",
-   "quote": "a collection of structures involved in emotion, memory, and behavior",
+   "of": "the cingulate cortex",
+   "src": "rolls",
+   "quote": "In addition, because the anterior cingulate cortex connects rewards to actions, it is involved in emotion; and because the posterior cingulate cortex has outputs to the hippocampal system, it is involved in memory.",
    "note": "Part of the limbic lobe."
   },
   "posteriorcingulate": {
    "cat": "emotion",
-   "of": "the limbic system (general)",
-   "src": "ap",
-   "quote": "a collection of structures involved in emotion, memory, and behavior",
+   "of": "the posterior cingulate cortex",
+   "src": "rolls",
+   "quote": "The posterior cingulate cortex receives spatial and action-related information from parietal cortical areas.",
    "note": "Part of the limbic lobe."
   },
   "isthmuscingulate": {
    "cat": "emotion",
-   "of": "the limbic system (general)",
-   "src": "ap",
-   "quote": "a collection of structures involved in emotion, memory, and behavior",
+   "of": "the cingulate cortex",
+   "src": "rolls",
+   "quote": "In addition, because the anterior cingulate cortex connects rewards to actions, it is involved in emotion; and because the posterior cingulate cortex has outputs to the hippocampal system, it is involved in memory.",
    "note": "Part of the limbic lobe."
   },
   "amy": {
    "cat": "emotion",
    "of": "the amygdala",
-   "src": "psy",
-   "quote": "The amygdala is involved in our experience of emotion and in tying emotional meaning to our memories."
+   "src": "sleep",
+   "quote": "The amygdala, an almond-shaped structure involved in processing emotions, becomes increasingly active during REM sleep."
   },
   "hip": {
    "cat": "memory",
@@ -4312,20 +4324,20 @@ start();
   "thal": {
    "cat": "relay",
    "of": "the thalamus",
-   "src": "psy",
-   "quote": "The thalamus is a sensory relay for the brain."
+   "src": "sleep",
+   "quote": "The thalamus sends and receives information from the senses to the cerebral cortex."
   },
   "str": {
    "cat": "relay",
-   "of": "the basal nuclei",
-   "src": "ap",
-   "quote": "The basal nuclei are a set of nuclei in the cerebrum responsible for comparing cortical processing"
+   "of": "the basal ganglia",
+   "src": "kyb",
+   "quote": "[The basal ganglia] are responsible for initiating and integrating movements."
   },
   "hyp": {
    "cat": "regulation",
    "of": "the hypothalamus",
-   "src": "ap",
-   "quote": "The hypothalamus is a collection of nuclei that are largely involved in regulating homeostasis."
+   "src": "kyb",
+   "quote": "The hypothalamus, about the size of a pearl, directs a multitude of important functions."
   },
   "vta": {
    "cat": "emotion",
@@ -4336,14 +4348,14 @@ start();
   "cbl": {
    "cat": "coordination",
    "of": "the cerebellum",
-   "src": "psy",
-   "quote": "to control balance, coordination, movement, and motor skills"
+   "src": "kyb",
+   "quote": "The cerebellum coordinates movement and is involved in learned movements."
   },
   "bst": {
    "cat": "regulation",
-   "of": "the medulla (brainstem)",
-   "src": "psy",
-   "quote": "The medulla controls the automatic processes of the autonomic nervous system"
+   "of": "the hindbrain",
+   "src": "kyb",
+   "quote": "The hindbrain controls the body’s vital functions such as respiration and heart rate."
   },
   "nac": {
    "cat": "emotion",
@@ -4360,14 +4372,14 @@ start();
   "pit": {
    "cat": "regulation",
    "of": "the pituitary gland",
-   "src": "ap17p",
-   "quote": "The pituitary gland consists of an anterior and posterior lobe, with each lobe secreting different hormones in response to signals from the hypothalamus."
+   "src": "mlppit",
+   "quote": "The pituitary is the \"master control gland\" - it makes hormones that affect growth and the functions of other glands in the body."
   },
   "adr": {
    "cat": "regulation",
    "of": "the adrenal glands",
-   "src": "ap17a",
-   "quote": "One of the major functions of the adrenal gland is to respond to stress."
+   "src": "mlpadr",
+   "quote": "The adrenal glands make the hormones cortisol, aldosterone, adrenaline, and noradrenaline."
   },
   "insula": {
    "cat": "emotion",
@@ -4377,21 +4389,21 @@ start();
   },
   "verm": {
    "cat": "coordination",
-   "of": "the vermis",
-   "src": "ap16a",
-   "quote": "The midline regions of the cerebellum, the vermis and flocculonodular lobe, are involved in comparing visual information, equilibrium, and proprioceptive feedback to maintain balance and coordinate movements such as walking, or gait"
+   "of": "the cerebellum",
+   "src": "blaszczyk",
+   "quote": "The cerebellum, a major feature of the hindbrain, lies posterior to the pons and medulla and inferior to the posterior part of the cerebrum. It lies beneath the tentorium cerebelli in the posterior cranial fossa and consists of two lateral hemispheres connected by the vermis."
   },
   "floc": {
    "cat": "coordination",
-   "of": "the flocculonodular lobe",
-   "src": "ap16a",
-   "quote": "The midline regions of the cerebellum, the vermis and flocculonodular lobe, are involved in comparing visual information, equilibrium, and proprioceptive feedback to maintain balance and coordinate movements such as walking, or gait"
+   "of": "the cerebellum (general)",
+   "src": "kyb",
+   "quote": "The cerebellum coordinates movement and is involved in learned movements."
   },
   "cblh": {
    "cat": "coordination",
-   "of": "the cerebellar hemispheres",
-   "src": "ap16a",
-   "quote": "The lateral hemispheres are primarily concerned with planning motor functions through frontal lobe inputs that are returned through the thalamic projections back to the premotor and motor cortices."
+   "of": "the cerebellum",
+   "src": "blaszczyk",
+   "quote": "The cerebellum, a major feature of the hindbrain, lies posterior to the pons and medulla and inferior to the posterior part of the cerebrum. It lies beneath the tentorium cerebelli in the posterior cranial fossa and consists of two lateral hemispheres connected by the vermis."
   },
   "mid": {
    "cat": "relay",
@@ -4401,15 +4413,15 @@ start();
   },
   "pons": {
    "cat": "relay",
-   "of": "the pons",
-   "src": "psy",
-   "quote": "the pons serves to connect the hindbrain to the rest of the brain"
+   "of": "the brainstem",
+   "src": "sleep",
+   "quote": "The brainstem (especially the pons and medulla) also plays a special role in REM sleep."
   },
   "med": {
    "cat": "regulation",
-   "of": "the medulla",
-   "src": "psy",
-   "quote": "The medulla controls the automatic processes of the autonomic nervous system, such as breathing, blood pressure, and heart rate."
+   "of": "the hindbrain",
+   "src": "kyb",
+   "quote": "The hindbrain controls the body’s vital functions such as respiration and heart rate."
   },
   "raphe": {
    "cat": "emotion",
@@ -4432,46 +4444,47 @@ start();
  },
  "levels": {
   "brain": {
-   "src": "psy",
-   "quote": "The brain is a remarkably complex organ comprised of billions of interconnected neurons and glia. It is a bilateral, or two-sided, structure that can be separated into distinct lobes."
+   "src": "kyb",
+   "quote": "The brain is the most complex part of the human body."
   },
   "frontal": {
-   "src": "psy",
-   "quote": "The frontal lobe is involved in reasoning, motor control, emotion, and language."
+   "src": "kyb",
+   "quote": "When you plan a schedule, imagine the future, or use reasoned arguments, these two lobes do much of the work."
   },
   "parietal": {
-   "src": "psy",
-   "quote": "[The parietal lobe] is involved in processing information from the body's senses."
+   "src": "kyb",
+   "quote": "The parietal lobes also support reading and arithmetic."
   },
   "temporal": {
-   "src": "psy",
-   "quote": "[The temporal lobe] is associated with hearing, memory, emotion, and some aspects of language."
+   "src": "kyb",
+   "quote": "At the top of each temporal lobe is an area responsible for receiving information from the ears."
   },
   "occipital": {
-   "src": "psy",
-   "quote": "The occipital lobe is located at the very back of the brain, and contains the primary visual cortex, which is responsible for interpreting incoming visual information."
+   "src": "kyb",
+   "quote": "Damage to the occipital lobes can cause blindness."
   },
   "cing": {
-   "src": "psy",
-   "quote": "The limbic system is involved in processing both emotion and memory.",
-   "of": "the limbic system, which the cingulate is part of"
+   "src": "rolls",
+   "quote": "In addition, because the anterior cingulate cortex connects rewards to actions, it is involved in emotion; and because the posterior cingulate cortex has outputs to the hippocampal system, it is involved in memory.",
+   "of": "the cingulate cortex"
   },
   "deep": {
    "src": "ap",
    "quote": "Beneath the cerebral cortex are sets of nuclei known as subcortical nuclei that augment cortical processes."
   },
   "body": {
-   "src": "ap",
-   "quote": "The hypothalamus is the executive region in charge of the autonomic nervous system and the endocrine system …",
+   "src": "kyb",
+   "quote": "The hypothalamus, about the size of a pearl, directs a multitude of important functions.",
    "of": "the hypothalamus, which links the brain to the body"
   },
   "cereb": {
-   "src": "ap16a",
-   "quote": "The midline is composed of the vermis and the flocculonodular lobe, and the hemispheres are the lateral regions."
+   "src": "kyb",
+   "quote": "The cerebellum coordinates movement and is involved in learned movements."
   },
   "stem": {
-   "src": "ap",
-   "quote": "The brain stem comprises three regions: the midbrain, the pons, and the medulla."
+   "src": "kyb",
+   "quote": "The hindbrain controls the body’s vital functions such as respiration and heart rate.",
+   "of": "the hindbrain"
   }
  },
  "circuits": {
