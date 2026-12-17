@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "0f8a000f1d5a";
+  const BUILD = "801f05cf4a6b";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -36,7 +36,7 @@
 <style>
   :root {
     --bg: #0b0a1a; --panel: #15142b; --line: #27254c; --text: #ecebf3; --muted: #9a98ad;
-    --gold: #f2c12e; --accent: #8f7cf0;
+    --gold: #f2c12e; --accent: #8f7cf0; --onAccent: #0b0a1a;  /* text on the accent: dark on lavender (contrast 5.9:1, Isaac 2026-12-17) */
   }
   * { box-sizing: border-box; }
   /* Home Screen app on iPhone (Isaac 2026-12-12): sit closer to the home bar than the full safe area, so there is
@@ -90,7 +90,7 @@
   /* Lens switch, always in the top right (Isaac 2026-12-11; replaced the "x / y done" counter). */
   .lens2 { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
   .lens2 button { border: 0; background: transparent; color: var(--muted); font-size: 0.8125rem; padding: 6px 10px; }
-  .lens2 button.on { background: var(--accent); color: #fff; }
+  .lens2 button.on { background: var(--accent); color: var(--onAccent); }
   #map { position: fixed; top: calc(52px + env(safe-area-inset-top)); left: 0; right: 0; bottom: 0; overflow: hidden; }
   html, body { transition: background-color .45s; }
   header { transition: background-color .45s; }
@@ -271,7 +271,7 @@
   .seg { display: flex; gap: 6px; margin: 6px 0 10px; }
   .seg button { flex: 1; padding: 8px 4px; border-radius: 9px; border: 1px solid var(--line); background: transparent; color: var(--text); font-size: 0.875rem; }
   .lensbar .seg { margin: 8px 0 4px; }
-  .seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .seg button.on { background: var(--accent); border-color: var(--accent); color: var(--onAccent); }
   .wide { width: 100%; padding: 10px; margin: 5px 0; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); font-size: 0.875rem; }
   .wide.warn { color: #f19a9a; border-color: #5a2c2c; }
   .bar2 { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 3px 0 9px; }
@@ -290,7 +290,7 @@
   .flash circle { }
   .by .home i { display: inline-block; width: .6em; height: .6em; border-radius: 50%; margin-right: .3em; vertical-align: .05em; }
   /* light mode */
-  html.light { --bg: #f8f1e1; --panel: #fffaf0; --line: #e7dcc4; --text: #24201a; --muted: #6b6253; --card: #fbf5e7; --accent: #6a58d6; }
+  html.light { --bg: #f8f1e1; --panel: #fffaf0; --line: #e7dcc4; --text: #24201a; --muted: #6b6253; --card: #fbf5e7; --accent: #6a58d6; --onAccent: #fff; }
   :root { --card: #111024; }
   html.light .paper { background: var(--card); }
   html.light .paper.read { background: #fbf6e2; border-color: #e3cf82; }
@@ -3354,10 +3354,10 @@ start();
     z-index: 30; display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden;
     background: var(--panel); box-shadow: 0 4px 18px rgba(0,0,0,.35); }
   #modeBar button { white-space: nowrap; border: 0; background: transparent; color: var(--muted); font-size: 0.8125rem; padding: 8px 14px; }
-  #modeBar button.on { background: var(--accent); color: #fff; }
+  #modeBar button.on { background: var(--accent); color: var(--onAccent, #0b0a1a); }
   /* The lab is always dark (the x-ray glow needs it) and sets its own colours in both modes: near-black indigo
      (Isaac picked option B, 2026-12-16: the app's #17153a was "too indigo" behind the brain). */
-  #lab, #labMenu, html.light #lab, html.light #labMenu { --bg: #0b0a1a; --panel: #15142b; --line: #27254c; --text: #ecebf3; --muted: #a9a5c8; --card: #15142b; --accent: #8f7cf0; color: #ecebf3; }
+  #lab, #labMenu, html.light #lab, html.light #labMenu { --bg: #0b0a1a; --panel: #15142b; --line: #27254c; --text: #ecebf3; --muted: #a9a5c8; --card: #15142b; --accent: #8f7cf0; --onAccent: #0b0a1a; color: #ecebf3; }
   #lab { position: fixed; inset: 0; z-index: 25; background: var(--bg); touch-action: none; overflow: hidden; }   /* clips the closed menu, which peeked in while the lab slid (Isaac) */
   #labCanvas, #labGL { position: absolute; inset: 0; width: 100%; height: 100%; }
   #labGL { pointer-events: none; filter: drop-shadow(0 0 5px rgba(90,210,255,.5)); }
@@ -3367,7 +3367,7 @@ start();
     padding: 0 10px; padding-top: env(safe-area-inset-top); background: color-mix(in srgb, var(--bg) 92%, transparent); border-bottom: 1px solid var(--line); z-index: 3; }
   #labTabs { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; flex: none; }
   #labTabs button { border: 0; background: transparent; color: var(--muted); font-size: min(0.8125rem, 15px); padding: 6px 9px; }
-  #labTabs button.on { background: var(--accent); color: #fff; }
+  #labTabs button.on { background: var(--accent); color: var(--onAccent, #0b0a1a); }
   #labTop { position: absolute; top: calc(52px + env(safe-area-inset-top)); left: 0; right: 0; padding: 8px 12px 0; display: flex;
     flex-direction: column; gap: 6px; pointer-events: none; z-index: 2; }
   .lpanel { display: none; flex-direction: column; gap: 6px; }
@@ -7496,7 +7496,7 @@ start();
   #lnBar .row1 b { flex: 1; font-size: min(1.375rem, 27.5px); }
   #lnTabs { display: flex; gap: 4px; padding: 0 0 8px; overflow-x: auto; }
   #lnTabs button { flex: 1 0 auto; min-width: 72px; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 7px 10px; font-size: 0.875rem; white-space: nowrap; }
-  #lnTabs button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #lnTabs button.on { background: var(--accent); border-color: var(--accent); color: var(--onAccent); }
   #lnBody { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px 14px calc(90px + var(--sab)); }
   #lnBody .wrap { max-width: 760px; margin: 0 auto; }
   .lcard { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; margin: 0 0 12px; }
@@ -7507,7 +7507,7 @@ start();
   .lstat b { display: block; font-size: 1.5rem; line-height: 1.1; }
   .lstat span { font-size: 0.75rem; color: var(--muted); }
   .lbtn { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; font-size: 0.9375rem; cursor: pointer; }
-  .lbtn.pri { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .lbtn.pri { background: var(--accent); border-color: var(--accent); color: var(--onAccent); font-weight: 600; }
   .lbtn.sm { padding: 6px 10px; font-size: 0.8125rem; border-radius: 10px; }
   .lbtn.warn { color: #f19a9a; border-color: #5a2c2c; }
   .lrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -7559,7 +7559,7 @@ start();
   .fld textarea { min-height: 76px; resize: vertical; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chips button { border: 1px solid var(--line); background: transparent; color: var(--text); border-radius: 999px; padding: 7px 12px; font-size: 0.875rem; }
-  .chips button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chips button.on { background: var(--accent); border-color: var(--accent); color: var(--onAccent); }
   .rate { display: flex; align-items: center; gap: 10px; } .rate input { flex: 1; } .rate b { min-width: 28px; text-align: right; }
   .pacer { position: relative; height: 260px; display: flex; align-items: center; justify-content: center; }
   .pacer .c { width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.35), rgba(79,159,216,.55)); transform: scale(.45); }
