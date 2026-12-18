@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "89e7feaff055";
+  const BUILD = "e3380efac7da";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3373,8 +3373,9 @@ start();
   /* deselect all (Isaac 2026-12-18): a red X at the top right, just below the Structures button, the size of the app's
      small round "i" button (22px). Shown only while something is selected. */
   #labClear { position: absolute; top: calc(60px + env(safe-area-inset-top)); right: 12px; z-index: 3; width: 22px; height: 22px;
-    border-radius: 50%; border: 1.5px solid #ff6b6b; background: var(--bg); color: #ff6b6b; font: 700 13px/1 system-ui, sans-serif;
+    border-radius: 50%; border: 1.5px solid #ff6b6b; background: var(--bg); color: #ff6b6b; box-sizing: border-box;
     padding: 0; display: none; align-items: center; justify-content: center; }
+  #labClear svg { display: block; width: 10px; height: 10px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; fill: none; }   /* drawn, not a letter, so it sits exactly in the middle */
   #labClear::after { content: ""; position: absolute; inset: -11px; }   /* bigger tap area, same look */
   #labClear.show { display: flex; }
   #lab.hasClear #labTop { padding-right: 44px; }
@@ -3529,7 +3530,7 @@ start();
   <canvas id="labCanvas"></canvas>
   <div id="labBar"><button id="labMenuBtn" aria-label="Regions and circuits">☰</button><div id="labCrumb">Brain lab</div>
     <div id="labTabs" role="group" aria-label="Controls"><button data-p="views">Views</button><button data-p="slices">Slices</button><button data-p="structs">Structures</button></div></div>
-  <button id="labClear" type="button" aria-label="Deselect all" title="Deselect all">✕</button>
+  <button id="labClear" type="button" aria-label="Deselect all" title="Deselect all"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2 8 8M8 2 2 8"/></svg></button>
   <div id="labTop">
     <div class="lpanel" data-p="views"><div class="lrow" id="labViews"></div></div>
     <div class="lpanel" data-p="slices"><div class="lrow" id="labSlices"></div></div>
