@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "e3380efac7da";
+  const BUILD = "0ec3e75380ab";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3379,7 +3379,17 @@ start();
   #labClear::after { content: ""; position: absolute; inset: -11px; }   /* bigger tap area, same look */
   #labClear.show { display: flex; }
   #lab.hasClear #labTop { padding-right: 44px; }
-  .lpanel { display: none; flex-direction: column; gap: 6px; }
+  /* drop-down menu (Isaac 2026-12-18): Views and Structures each drop a panel from the top bar, styled like the side menu.
+     It is never taller than the gap above the brain (--dropMax, set in resize); longer content scrolls inside it. */
+  #labDrop { display: none; pointer-events: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.4); padding: 10px; max-height: var(--dropMax, 170px); overflow-y: auto; box-sizing: border-box;
+    overscroll-behavior: contain; animation: labDrop .18s ease; transform-origin: top; }
+  #labDrop.open { display: block; }
+  @keyframes labDrop { from { opacity: 0; transform: translateY(-8px) scaleY(.96); } }
+  @media (prefers-reduced-motion: reduce) { #labDrop { animation: none; } }
+  #labDrop .lrow { flex-wrap: wrap; overflow: visible; gap: 6px; }
+  #labDrop .lchip { background: var(--bg); }
+  .lpanel { display: none; flex-direction: column; gap: 8px; }
   .lpanel.open { display: flex; }
   .lrow { display: flex; gap: 5px; align-items: center; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
   .lrow::-webkit-scrollbar { display: none; }
@@ -3529,13 +3539,14 @@ start();
 <div id="lab" aria-label="Brain lab">
   <canvas id="labCanvas"></canvas>
   <div id="labBar"><button id="labMenuBtn" aria-label="Regions and circuits">☰</button><div id="labCrumb">Brain lab</div>
-    <div id="labTabs" role="group" aria-label="Controls"><button data-p="views">Views</button><button data-p="slices">Slices</button><button data-p="structs">Structures</button></div></div>
+    <div id="labTabs" role="group" aria-label="Controls"><button data-p="views" aria-expanded="false">Views</button><button data-p="structs" aria-expanded="false">Structures</button></div></div>
   <button id="labClear" type="button" aria-label="Deselect all" title="Deselect all"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2 8 8M8 2 2 8"/></svg></button>
   <div id="labTop">
-    <div class="lpanel" data-p="views"><div class="lrow" id="labViews"></div></div>
-    <div class="lpanel" data-p="slices"><div class="lrow" id="labSlices"></div></div>
+    <div id="labDrop">
+    <div class="lpanel" data-p="views"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50"><button id="labMid" type="button" title="Back to the middle">↺ middle</button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="92" aria-label="Slice opacity"><output id="labOpacV">92%</output></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="35" aria-label="Brain opacity"><output id="labBrainOpV">35%</output></label></div>
     <div class="lpanel" data-p="structs"><div class="lrow" id="labLayers"></div><div class="lrow lcirc" id="labCircA"><i>Circuits</i></div><div class="lrow lcirc" id="labCircB"><i>Networks</i></div><div class="lrow lcirc" id="labCircC"><i>Chemical systems</i></div></div>
-    <label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50"><button id="labMid" type="button" title="Back to the middle">↺ middle</button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="92" aria-label="Slice opacity"><output id="labOpacV">92%</output></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="35" aria-label="Brain opacity"><output id="labBrainOpV">35%</output></label><div id="labHint"></div></div>
+    </div>
+    <div id="labHint"></div></div>
   <div id="labCard" hidden><b id="labName"></b><em id="labBA"></em><span id="labActs"></span></div>
   <div id="labCtx" aria-live="polite"></div>
   <button id="labBack" class="sideArrow" aria-label="Back to the research library">‹</button>
@@ -6864,6 +6875,7 @@ start();
     const topH = document.getElementById("labBar").offsetHeight + 24;   // open control rows float over the brain
     LBL.top = topH;
     S = Math.min(W * 0.36, H * 0.23); CX = W / 2; CY = Math.max(H * (window.OUTSIDE_COPY ? 0.46 : 0.43), topH + 70 + S * 0.95);   // a little above the middle; outside copy (Home Screen) a bit lower (Isaac 2026-12-13)
+    lab.style.setProperty("--dropMax", Math.max(96, Math.round(CY - S * 0.8 - document.getElementById("labBar").offsetHeight - 8 - 26)) + "px");   // the drop-down stops above the brain
     document.getElementById("labCard").style.top = (document.getElementById("labTop").offsetHeight + 6) + "px";
   }
   const light = () => false;   // the lab stays dark in both modes: the x-ray glow needs a dark background (2026-12-12)
@@ -7180,18 +7192,19 @@ start();
   for (const [k, v] of Object.entries(VIEWS)) {
     const b = document.createElement("button"); b.className = "lchip" + (k === "whole" ? " on" : ""); b.textContent = v[3]; b.dataset.v = k;
     b.onclick = () => { curView = k; if (!zoomed) { camTo = [0, 0, 0]; Zto = 1; } target = [nearAngle(yaw, v[0]), v[1]]; cut = v[2] ? [...v[2]] : null; hint.textContent = v[4]; depthUI();
-      top.querySelectorAll("#labViews .lchip, #labSlices .lchip").forEach(x => x.classList.toggle("on", x === b)); };
-    document.getElementById(v[2] ? "labSlices" : "labViews").appendChild(b);
+      top.querySelectorAll("#labViews .lchip").forEach(x => x.classList.toggle("on", x === b)); };
+    if (k === "whole" || v[2]) document.getElementById("labViews").appendChild(b);   // Views = 3D plus the slices (Isaac 2026-12-18); the other fixed views lost their buttons, dragging reaches them
   }
   hint.textContent = VIEWS.whole[4];
-  // the three top buttons each open one row of controls; tap again to close (only one open at a time)
+  // the two top buttons each drop their menu; tap again to close (only one open at a time)
   const tabs = document.querySelectorAll("#labTabs button");
-  function openTab(p) {   // p = "views" / "slices" / "structs", or null to close all
-    tabs.forEach(x => x.classList.toggle("on", x.dataset.p === p));
+  function openTab(p) {   // p = "views" / "structs", or null to close
+    tabs.forEach(x => { x.classList.toggle("on", x.dataset.p === p); x.setAttribute("aria-expanded", x.dataset.p === p); });
+    document.getElementById("labDrop").classList.toggle("open", !!p);
     top.querySelectorAll(".lpanel").forEach(x => x.classList.toggle("open", x.dataset.p === p));
   }
   tabs.forEach(t => t.onclick = () => openTab(t.classList.contains("on") ? null : t.dataset.p));
-  openTab("views");
+  openTab(null);   // menus start closed (drop-down, Isaac 2026-12-18)
   setTimeout(crumbUI, 0); setTimeout(ctxUI, 0);
   // depth slider for slices: moves the cut plane through the brain (range per axis: left-right, back-front, bottom-top)
   const SPAN = [[-0.75, 0.75], [-1.0, 1.0], [-0.7, 0.7]], dBox = document.getElementById("labDepth"), slider = document.getElementById("labSlider");
@@ -7447,7 +7460,7 @@ start();
     if (on && !was) {   // every trip into the lab starts in 3D, looking at the right side (Isaac 2026-12-12)
       const b = [...top.querySelectorAll(".lchip")].find(x => x.dataset.v === "whole"); if (b) b.click();
       yaw = VIEWS.whole[0]; pitch = VIEWS.whole[1]; target = null;
-      openTab("views");   // Views row open with 3D chosen (Isaac 2026-12-12)
+      openTab(null);
     }
     setTimeout(zoomUI, 0);
     lab.classList.toggle("open", on); document.body.classList.toggle("inLab", on);
