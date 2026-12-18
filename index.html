@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "801f05cf4a6b";
+  const BUILD = "89e7feaff055";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3370,6 +3370,14 @@ start();
   #labTabs button.on { background: var(--accent); color: var(--onAccent, #0b0a1a); }
   #labTop { position: absolute; top: calc(52px + env(safe-area-inset-top)); left: 0; right: 0; padding: 8px 12px 0; display: flex;
     flex-direction: column; gap: 6px; pointer-events: none; z-index: 2; }
+  /* deselect all (Isaac 2026-12-18): a red X at the top right, just below the Structures button, the size of the app's
+     small round "i" button (22px). Shown only while something is selected. */
+  #labClear { position: absolute; top: calc(60px + env(safe-area-inset-top)); right: 12px; z-index: 3; width: 22px; height: 22px;
+    border-radius: 50%; border: 1.5px solid #ff6b6b; background: var(--bg); color: #ff6b6b; font: 700 13px/1 system-ui, sans-serif;
+    padding: 0; display: none; align-items: center; justify-content: center; }
+  #labClear::after { content: ""; position: absolute; inset: -11px; }   /* bigger tap area, same look */
+  #labClear.show { display: flex; }
+  #lab.hasClear #labTop { padding-right: 44px; }
   .lpanel { display: none; flex-direction: column; gap: 6px; }
   .lpanel.open { display: flex; }
   .lrow { display: flex; gap: 5px; align-items: center; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
@@ -3521,6 +3529,7 @@ start();
   <canvas id="labCanvas"></canvas>
   <div id="labBar"><button id="labMenuBtn" aria-label="Regions and circuits">☰</button><div id="labCrumb">Brain lab</div>
     <div id="labTabs" role="group" aria-label="Controls"><button data-p="views">Views</button><button data-p="slices">Slices</button><button data-p="structs">Structures</button></div></div>
+  <button id="labClear" type="button" aria-label="Deselect all" title="Deselect all">✕</button>
   <div id="labTop">
     <div class="lpanel" data-p="views"><div class="lrow" id="labViews"></div></div>
     <div class="lpanel" data-p="slices"><div class="lrow" id="labSlices"></div></div>
@@ -7394,7 +7403,14 @@ start();
           b.textContent = "🧠 " + (M.label || mid); b.onclick = () => showCondition(cid, M.label || mid); l.appendChild(b); } }
     }
   }
+  function clearAll() {   // deselect everything: circuits, a condition map, a part, an area or a whole group. The view and zoom stay.
+    for (const c of CIRCUITS) if (circ.has(c.id)) chipOf[c.id].click();
+    if (cond) clearCondition();
+    clearSel();
+  }
+  document.getElementById("labClear").onclick = clearAll;
   function syncMenu() {
+    { const any = !!(sel || selG || selGrp || cond || circ.size); document.getElementById("labClear").classList.toggle("show", any); document.getElementById("lab").classList.toggle("hasClear", any); }
     setTimeout(ctxUI, 0);
     for (const {b} of rows) if (b) {
       const [k, id] = b.dataset.k.split(":");
@@ -7469,7 +7485,7 @@ start();
     if (d.to === "library" && dx > 0) setMode("library");
   }, {passive: true});
   window.addEventListener("resize", () => { if (lab.classList.contains("open")) resize(); });
-  window.brainLab = {labelState: () => ({settled: !!LBL.fixed, names: LBL.fixed ? LBL.fixed.length : 0, stillMs: Math.round(performance.now() - LBL.moved)}), zoomIn: () => doZoom(), showCondition, clearCondition, stepOut, setLayer, layers: () => ({...layer}), setMode, pick, pickGyrus, selectGroup, zoomTo, state: () => ({zoomed, selGrp, sel, selG, Z}), debugLabels: () => debugLabels(), pickAt: (x, y) => pickMesh(x, y), toggle: id => chipOf[id].click(), view: k => [...top.querySelectorAll(".lchip")].find(b => b.dataset.v === k).click()};
+  window.brainLab = {labelState: () => ({settled: !!LBL.fixed, names: LBL.fixed ? LBL.fixed.length : 0, stillMs: Math.round(performance.now() - LBL.moved)}), zoomIn: () => doZoom(), showCondition, clearCondition, clearAll, stepOut, setLayer, layers: () => ({...layer}), setMode, pick, pickGyrus, selectGroup, zoomTo, state: () => ({zoomed, selGrp, sel, selG, Z}), debugLabels: () => debugLabels(), pickAt: (x, y) => pickMesh(x, y), toggle: id => chipOf[id].click(), view: k => [...top.querySelectorAll(".lchip")].find(b => b.dataset.v === k).click()};
 })();
 </script>
 
