@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "25f98ec1e37d";
+  const BUILD = "df6af096b3c8";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -7236,11 +7236,11 @@ start();
   const top = document.getElementById("labTop"), hint = document.getElementById("labHint");
   for (const [k, v] of Object.entries(VIEWS)) {
     const b = document.createElement("button"); b.className = "lchip" + (k === "whole" ? " on" : ""); b.textContent = v[3]; b.dataset.v = k;
-    b.onclick = () => { curView = k; if (!zoomed) { camTo = [0, 0, 0]; Zto = 1; } target = [nearAngle(yaw, v[0]), v[1]]; cut = v[2] ? [...v[2]] : null; hint.textContent = v[4]; depthUI();
+    b.onclick = () => { curView = k; if (!zoomed) { camTo = [0, 0, 0]; Zto = 1; } target = [nearAngle(yaw, v[0]), v[1]]; cut = v[2] ? [...v[2]] : null; depthUI();
       top.querySelectorAll("#labViews .lchip").forEach(x => x.classList.toggle("on", x === b)); };
     if (k === "whole" || v[2]) document.getElementById("labViews").appendChild(b);   // Views = 3D plus the slices (Isaac 2026-12-18); the other fixed views lost their buttons, dragging reaches them
   }
-  hint.textContent = VIEWS.whole[4];
+  // no hint line under the bar (Isaac 2026-12-19 removed "Drag to turn" and the slice hints); #labHint is only the spacer now
   // the two top buttons each drop their menu; tap again to close (only one open at a time)
   const tabs = document.querySelectorAll("#labTabs button");
   function openTab(p) {   // p = "views" / "structs", or null to close
