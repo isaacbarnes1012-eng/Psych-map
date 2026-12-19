@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "501151674efd";
+  const BUILD = "7e30c06b99a6";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3545,7 +3545,7 @@ start();
   #labBottom { position: absolute; left: 0; right: 0; bottom: calc(100px + var(--sab)); display: flex;
     flex-direction: column; gap: 8px; pointer-events: none; }
   #labLayers .lchip { padding: 6px 10px; font-size: 0.75rem; }
-  #labLayers .lchip.on { color: #ffe9a8; background: rgba(255,233,168,.1); }
+  #labLayers .lchip.on, #labViews .lchip.on { color: #ffe9a8; background: rgba(255,233,168,.1); }   /* the chosen view is gold like the layer buttons, not white (Isaac 2026-12-19) */
   #lab .lcirc { display: none; } #lab.listCirc #labCircA, #lab.listCirc #labCircC, #lab.listNet #labCircB { display: flex; }   /* Circuits and Networks are separate buttons, each with its own short list (Isaac 2026-12-19) */
   .lcirc i { width: 58px !important; }
   #labCirc { display: none !important; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 0 10px; pointer-events: auto; }
