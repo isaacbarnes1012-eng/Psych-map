@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "33f66d473a41";
+  const BUILD = "3b58eb4fafdc";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3390,7 +3390,7 @@ start();
   .lbox { pointer-events: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.4);
     padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; flex: none; }
   .lbox.lcircBox { display: none; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-  #lab.circOn .lbox.lcircBox { display: flex; }
+  #lab.listCirc .lbox.lcircBox, #lab.listNet .lbox.lcircBox { display: flex; }
   #labDrop .lrow { flex-wrap: wrap; overflow: visible; gap: 6px; }
   #labDrop #labLayers { flex-wrap: nowrap; }
   #labDrop #labLayers .lchip { flex: 1 1 auto; padding: 6px 4px; font-size: min(0.75rem, 3vw); white-space: nowrap; text-align: center; }
@@ -3514,7 +3514,7 @@ start();
     flex-direction: column; gap: 8px; pointer-events: none; }
   #labLayers .lchip { padding: 6px 10px; font-size: 0.75rem; }
   #labLayers .lchip.on { color: #ffe9a8; background: rgba(255,233,168,.1); }
-  .lcirc { display: none; } #lab.circOn .lcirc { display: flex; }
+  #lab .lcirc { display: none; } #lab.listCirc #labCircA, #lab.listCirc #labCircC, #lab.listNet #labCircB { display: flex; }   /* Circuits and Networks are separate buttons, each with its own short list (Isaac 2026-12-19) */
   .lcirc i { width: 58px !important; }
   #labCirc { display: none !important; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 0 10px; pointer-events: auto; }
   #labCap { text-align: center; color: var(--muted); font-size: 0.75rem; padding: 0 16px; min-height: 16px; }
@@ -3549,7 +3549,7 @@ start();
   <div id="labTop">
     <div id="labDrop">
     <div class="lpanel" data-p="views"><div class="lbox"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50"><button id="labMid" type="button" title="Back to the middle">↺ middle</button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="92" aria-label="Slice opacity"><output id="labOpacV">92%</output></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="35" aria-label="Brain opacity"><output id="labBrainOpV">35%</output></label></div></div>
-    <div class="lpanel" data-p="structs"><div class="lbox"><div class="lrow" id="labLayers"></div></div><div class="lbox lcircBox"><div class="lrow lcirc" id="labCircA"></div><div class="lrow lcirc" id="labCircB"><i>Networks</i></div><div class="lrow lcirc" id="labCircC"><i>Chemical systems</i></div></div></div>
+    <div class="lpanel" data-p="structs"><div class="lbox"><div class="lrow" id="labLayers"></div></div><div class="lbox lcircBox"><div class="lrow lcirc" id="labCircA"></div><div class="lrow lcirc" id="labCircB"></div><div class="lrow lcirc" id="labCircC"><i>Chemical systems</i></div></div></div>
     </div>
     <div id="labFoot"><div id="labHint"></div><button id="labClear" type="button" aria-label="Deselect all" title="Deselect all"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2 8 8M8 2 2 8"/></svg></button></div></div>
   <div id="labCard" hidden><b id="labName"></b><em id="labBA"></em><span id="labActs"></span></div>
@@ -6860,7 +6860,7 @@ start();
   let yaw = VIEWS.whole[0], pitch = VIEWS.whole[1], cut = null, target = null;
   let cam = [0, 0, 0], Z = 1, camTo = [0, 0, 0], Zto = 1;   // camera centre and zoom (levels)
   const keepS = p => !cut || p[cut[0]] <= cut[1], keepR = p => !cut || p[cut[0]] <= cut[1] + cut[2];
-  let sel = null, selG = null, circ = new Set();
+  let sel = null, selG = null, circ = new Set(), clist = null;   // clist: which list the Structures menu shows, "circ" (circuits + chemical systems) or "net" (networks)
   const lab = document.getElementById("lab"), cv = document.getElementById("labCanvas"), ctx = cv.getContext("2d");
   let W = 0, H = 0, S = 1, CX = 0, CY = 0, raf = 0, hits = [], dots = [];
 
@@ -7240,27 +7240,41 @@ start();
       if (circ.has(c.id) && !layer.circ) setLayer("circ", true);
       if (circ.has(c.id)) { card(cname(c), c.link); cardFor = {c: c.id}; }
       else if (cardName === cname(c)) { if (last) { card(cname(last), last.link); cardFor = {c: last.id}; } else card(); }   // switched off: its tab goes too
-      syncMenu(); retint();
+      syncMenu(); retint(); syncLayerBtns();
     };
     document.getElementById(c.net ? "labCircB" : c.sys ? "labCircC" : "labCircA").appendChild(b); chipOf[c.id] = b;
   }
   // the three layer buttons
-  const LAYERS = [["cortex", "Lobes & areas"], ["deep", "Deep structures"], ["circ", "Circuits & networks"]];
-  const lbox = document.getElementById("labLayers");
-  for (const [id, name] of LAYERS) {
-    const b = document.createElement("button"); b.className = "lchip" + (layer[id] ? " on" : ""); b.textContent = name; b.dataset.l = id;
-    b.onclick = () => setLayer(id, !layer[id]); lbox.appendChild(b);
+  // Layer buttons. "Circuits" and "Networks" are two buttons over the one circuits layer (Isaac 2026-12-19): each shows its
+  // own short list in the second box. A button is lit while its list is open or something on it is selected; tapping the
+  // open one closes it and switches its selections off.
+  const LAYERS = [["cortex", "Lobes & areas"], ["deep", "Deep structures"], ["circ", "Circuits", "circ"], ["circ", "Networks", "net"]];
+  const lbox = document.getElementById("labLayers"), ckind = c => c.net ? "net" : "circ", anyOf = k => CIRCUITS.some(c => circ.has(c.id) && ckind(c) === k);
+  function syncLayerBtns() {
+    lbox.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.c ? clist === b.dataset.c || anyOf(b.dataset.c) : layer[b.dataset.l]));
+    lab.classList.toggle("listCirc", clist === "circ"); lab.classList.toggle("listNet", clist === "net");
+  }
+  for (const [id, name, kind] of LAYERS) {
+    const b = document.createElement("button"); b.className = "lchip" + (layer[id] && !kind ? " on" : ""); b.textContent = name; b.dataset.l = id; if (kind) b.dataset.c = kind;
+    b.onclick = !kind ? () => setLayer(id, !layer[id]) : () => {
+      if (clist !== kind) { clist = kind; if (!layer.circ) setLayer("circ", true); else syncLayerBtns(); return; }
+      const other = kind === "net" ? "circ" : "net";
+      if (!anyOf(other) && Object.values(layer).filter(Boolean).length > 1) { setLayer("circ", false); return; }   // nothing left on the layer: switch it off
+      for (const c of CIRCUITS) if (circ.has(c.id) && ckind(c) === kind) chipOf[c.id].click();
+      clist = anyOf(other) ? other : null; syncLayerBtns();
+    };
+    lbox.appendChild(b);
   }
   function setLayer(id, on) {
     if (!on && Object.values(layer).filter(Boolean).length === 1) return;   // one button always stays on
     layer[id] = on;
-    lbox.querySelectorAll("button").forEach(b => b.classList.toggle("on", layer[b.dataset.l]));
+    if (id === "circ" && !on) clist = null;
     lab.classList.toggle("circOn", layer.circ);
     if (id === "circ" && !on) { for (const c of CIRCUITS) if (circ.has(c.id)) chipOf[c.id].click(); }
     if (zoomed && !grpOn(zoomed)) zoomTo(null);
     if (selGrp && !grpOn(selGrp)) clearSel();
     if ((selG && !partOn(selG)) || (sel && !partOn(sel))) clearSel();
-    layerMenu(); retint(); resize(); syncMenu();
+    layerMenu(); retint(); resize(); syncMenu(); syncLayerBtns();
   }
 
   // ---- the right-side menu: search, circuits, regions (Isaac 2026-12-11)
