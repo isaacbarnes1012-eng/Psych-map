@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "3b58eb4fafdc";
+  const BUILD = "4d1108693e5e";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3370,15 +3370,14 @@ start();
   #labTabs button.on { background: var(--accent); color: var(--onAccent, #0b0a1a); }
   #labTop { position: absolute; top: calc(52px + env(safe-area-inset-top)); left: 0; right: 0; padding: 8px 12px 0; display: flex;
     flex-direction: column; gap: 6px; pointer-events: none; z-index: 2; }
-  /* deselect all (Isaac 2026-12-18): a red X at the top right, just below the Structures button, the size of the app's
-     small round "i" button (22px). Shown only while something is selected. It sits at the right end of the hint line, so
+  /* "Clear all" (Isaac 2026-12-19; first a red X, the words say it better): a small red button at the top right, just
+     below the Structures button. Shown only while something is selected. It sits at the right end of the hint line, so
      with a menu open it moves to just below the menu instead of covering it. */
   #labFoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
-  #labClear { position: relative; flex: none; width: 22px; height: 22px; visibility: hidden; pointer-events: auto;
-    border-radius: 50%; border: 1.5px solid #ff6b6b; background: var(--bg); color: #ff6b6b; box-sizing: border-box;
-    padding: 0; display: flex; align-items: center; justify-content: center; }
-  #labClear svg { display: block; width: 10px; height: 10px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; fill: none; }   /* drawn, not a letter, so it sits exactly in the middle */
-  #labClear::after { content: ""; position: absolute; inset: -11px; }   /* bigger tap area, same look */
+  #labClear { position: relative; flex: none; height: 22px; visibility: hidden; pointer-events: auto; white-space: nowrap;
+    border-radius: 999px; border: 1.5px solid #ff6b6b; background: var(--bg); color: #ff6b6b; box-sizing: border-box;
+    padding: 0 9px; font-size: 0.75rem; font-weight: 600; line-height: 1; display: flex; align-items: center; justify-content: center; }
+  #labClear::after { content: ""; position: absolute; inset: -11px -6px; }   /* bigger tap area, same look */
   #labClear.show { visibility: visible; }
   /* drop-down menu (Isaac 2026-12-18): Views and Structures each drop rounded boxes from the top bar, styled like the side
      menu. Structures has two boxes: the three layer buttons on one line, then the circuit options in a second box below.
@@ -3551,7 +3550,7 @@ start();
     <div class="lpanel" data-p="views"><div class="lbox"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50"><button id="labMid" type="button" title="Back to the middle">↺ middle</button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="92" aria-label="Slice opacity"><output id="labOpacV">92%</output></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="35" aria-label="Brain opacity"><output id="labBrainOpV">35%</output></label></div></div>
     <div class="lpanel" data-p="structs"><div class="lbox"><div class="lrow" id="labLayers"></div></div><div class="lbox lcircBox"><div class="lrow lcirc" id="labCircA"></div><div class="lrow lcirc" id="labCircB"></div><div class="lrow lcirc" id="labCircC"><i>Chemical systems</i></div></div></div>
     </div>
-    <div id="labFoot"><div id="labHint"></div><button id="labClear" type="button" aria-label="Deselect all" title="Deselect all"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2 8 8M8 2 2 8"/></svg></button></div></div>
+    <div id="labFoot"><div id="labHint"></div><button id="labClear" type="button">Clear all</button></div></div>
   <div id="labCard" hidden><b id="labName"></b><em id="labBA"></em><span id="labActs"></span></div>
   <div id="labCtx" aria-live="polite"></div>
   <button id="labBack" class="sideArrow" aria-label="Back to the research library">‹</button>
@@ -6846,7 +6845,7 @@ start();
   // ---- view state
   // [yaw, pitch, cut, chip label, plain hint]. cut = [axis, keep up to, region margin]: everything past the plane is removed.
   const VIEWS = {
-    whole: [Math.PI / 2 + 0.3, 0.05, null, "3D", "Drag to turn"],   // opens from the left side, front of the brain facing left and turned toward the viewer, like the brain logo (Isaac 2026-12-16; was the right side). The camera turns; the brain is not mirrored.
+    whole: [Math.PI / 2 + 0.3, 0.05, null, "3D", ""],   // opens from the left side, front of the brain facing left and turned toward the viewer, like the brain logo (Isaac 2026-12-16; was the right side). The camera turns; the brain is not mirrored.
     lateral: [Math.PI / 2, 0.05, null, "Lateral", "From the side (left)"],
     anterior: [Math.PI, 0.05, null, "Anterior", "From the front"],
     posterior: [0.0001, 0.05, null, "Posterior", "From the back"],
