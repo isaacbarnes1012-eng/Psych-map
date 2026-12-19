@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "0ec3e75380ab";
+  const BUILD = "33f66d473a41";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3371,25 +3371,31 @@ start();
   #labTop { position: absolute; top: calc(52px + env(safe-area-inset-top)); left: 0; right: 0; padding: 8px 12px 0; display: flex;
     flex-direction: column; gap: 6px; pointer-events: none; z-index: 2; }
   /* deselect all (Isaac 2026-12-18): a red X at the top right, just below the Structures button, the size of the app's
-     small round "i" button (22px). Shown only while something is selected. */
-  #labClear { position: absolute; top: calc(60px + env(safe-area-inset-top)); right: 12px; z-index: 3; width: 22px; height: 22px;
+     small round "i" button (22px). Shown only while something is selected. It sits at the right end of the hint line, so
+     with a menu open it moves to just below the menu instead of covering it. */
+  #labFoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
+  #labClear { position: relative; flex: none; width: 22px; height: 22px; visibility: hidden; pointer-events: auto;
     border-radius: 50%; border: 1.5px solid #ff6b6b; background: var(--bg); color: #ff6b6b; box-sizing: border-box;
-    padding: 0; display: none; align-items: center; justify-content: center; }
+    padding: 0; display: flex; align-items: center; justify-content: center; }
   #labClear svg { display: block; width: 10px; height: 10px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; fill: none; }   /* drawn, not a letter, so it sits exactly in the middle */
   #labClear::after { content: ""; position: absolute; inset: -11px; }   /* bigger tap area, same look */
-  #labClear.show { display: flex; }
-  #lab.hasClear #labTop { padding-right: 44px; }
-  /* drop-down menu (Isaac 2026-12-18): Views and Structures each drop a panel from the top bar, styled like the side menu.
-     It is never taller than the gap above the brain (--dropMax, set in resize); longer content scrolls inside it. */
-  #labDrop { display: none; pointer-events: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-    box-shadow: 0 8px 24px rgba(0,0,0,.4); padding: 10px; max-height: var(--dropMax, 170px); overflow-y: auto; box-sizing: border-box;
-    overscroll-behavior: contain; animation: labDrop .18s ease; transform-origin: top; }
-  #labDrop.open { display: block; }
+  #labClear.show { visibility: visible; }
+  /* drop-down menu (Isaac 2026-12-18): Views and Structures each drop rounded boxes from the top bar, styled like the side
+     menu. Structures has two boxes: the three layer buttons on one line, then the circuit options in a second box below.
+     Together they are never taller than the gap above the brain (--dropMax, set in resize); a long box scrolls inside. */
+  #labDrop { display: none; flex-direction: column; min-height: 0; max-height: var(--dropMax, 170px); animation: labDrop .18s ease; transform-origin: top; }
+  #labDrop.open { display: flex; }
   @keyframes labDrop { from { opacity: 0; transform: translateY(-8px) scaleY(.96); } }
   @media (prefers-reduced-motion: reduce) { #labDrop { animation: none; } }
+  .lbox { pointer-events: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; flex: none; }
+  .lbox.lcircBox { display: none; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  #lab.circOn .lbox.lcircBox { display: flex; }
   #labDrop .lrow { flex-wrap: wrap; overflow: visible; gap: 6px; }
+  #labDrop #labLayers { flex-wrap: nowrap; }
+  #labDrop #labLayers .lchip { flex: 1 1 auto; padding: 6px 4px; font-size: min(0.75rem, 3vw); white-space: nowrap; text-align: center; }
   #labDrop .lchip { background: var(--bg); }
-  .lpanel { display: none; flex-direction: column; gap: 8px; }
+  .lpanel { display: none; flex-direction: column; gap: 6px; min-height: 0; }
   .lpanel.open { display: flex; }
   .lrow { display: flex; gap: 5px; align-items: center; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
   .lrow::-webkit-scrollbar { display: none; }
@@ -3540,13 +3546,12 @@ start();
   <canvas id="labCanvas"></canvas>
   <div id="labBar"><button id="labMenuBtn" aria-label="Regions and circuits">☰</button><div id="labCrumb">Brain lab</div>
     <div id="labTabs" role="group" aria-label="Controls"><button data-p="views" aria-expanded="false">Views</button><button data-p="structs" aria-expanded="false">Structures</button></div></div>
-  <button id="labClear" type="button" aria-label="Deselect all" title="Deselect all"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2 8 8M8 2 2 8"/></svg></button>
   <div id="labTop">
     <div id="labDrop">
-    <div class="lpanel" data-p="views"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50"><button id="labMid" type="button" title="Back to the middle">↺ middle</button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="92" aria-label="Slice opacity"><output id="labOpacV">92%</output></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="35" aria-label="Brain opacity"><output id="labBrainOpV">35%</output></label></div>
-    <div class="lpanel" data-p="structs"><div class="lrow" id="labLayers"></div><div class="lrow lcirc" id="labCircA"><i>Circuits</i></div><div class="lrow lcirc" id="labCircB"><i>Networks</i></div><div class="lrow lcirc" id="labCircC"><i>Chemical systems</i></div></div>
+    <div class="lpanel" data-p="views"><div class="lbox"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50"><button id="labMid" type="button" title="Back to the middle">↺ middle</button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="92" aria-label="Slice opacity"><output id="labOpacV">92%</output></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="35" aria-label="Brain opacity"><output id="labBrainOpV">35%</output></label></div></div>
+    <div class="lpanel" data-p="structs"><div class="lbox"><div class="lrow" id="labLayers"></div></div><div class="lbox lcircBox"><div class="lrow lcirc" id="labCircA"></div><div class="lrow lcirc" id="labCircB"><i>Networks</i></div><div class="lrow lcirc" id="labCircC"><i>Chemical systems</i></div></div></div>
     </div>
-    <div id="labHint"></div></div>
+    <div id="labFoot"><div id="labHint"></div><button id="labClear" type="button" aria-label="Deselect all" title="Deselect all"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2 8 8M8 2 2 8"/></svg></button></div></div>
   <div id="labCard" hidden><b id="labName"></b><em id="labBA"></em><span id="labActs"></span></div>
   <div id="labCtx" aria-live="polite"></div>
   <button id="labBack" class="sideArrow" aria-label="Back to the research library">‹</button>
@@ -7424,7 +7429,7 @@ start();
   }
   document.getElementById("labClear").onclick = clearAll;
   function syncMenu() {
-    { const any = !!(sel || selG || selGrp || cond || circ.size); document.getElementById("labClear").classList.toggle("show", any); document.getElementById("lab").classList.toggle("hasClear", any); }
+    document.getElementById("labClear").classList.toggle("show", !!(sel || selG || selGrp || cond || circ.size));
     setTimeout(ctxUI, 0);
     for (const {b} of rows) if (b) {
       const [k, id] = b.dataset.k.split(":");
