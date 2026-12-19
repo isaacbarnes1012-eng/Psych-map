@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "7436fc327f05";
+  const BUILD = "0455429b8a4b";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -455,6 +455,25 @@
   <symbol id="fi-measure" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-40 12 12)"><rect x="1.8" y="8.3" width="20.4" height="7.4" rx="1.4"/><path d="M5.5 8.3v2.6M8.6 8.3v1.7M11.7 8.3v2.6M14.8 8.3v1.7M17.9 8.3v2.6"/></g></symbol>
   <symbol id="fi-helps" viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="8" width="20.4" height="8" rx="4"/><path d="M8.6 8v8M15.4 8v8"/></g><g fill="currentColor"><circle cx="10.6" cy="10.6" r=".75"/><circle cx="13.4" cy="10.6" r=".75"/><circle cx="10.6" cy="13.4" r=".75"/><circle cx="13.4" cy="13.4" r=".75"/></g></g></symbol>
   <symbol id="fi-bb" viewBox="0 0 24 24"><use href="#ic-brain" transform="scale(.72)"/><path fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" d="M18.2 22l-3.4-3.3a2.1 2.1 0 0 1 3-3l.4.4.4-.4a2.1 2.1 0 0 1 3 3z"/></symbol>
+  <!-- Toolbox icons, one per tool (Isaac picked each, 2026-12-19). Drawn fresh in the chapter-icon line style. -->
+  <symbol id="ti-breathe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v6.8M12 10.3c0 1-.9 1.6-1.9 2M12 10.3c0 1 .9 1.6 1.9 2"/><path d="M9.9 8.4c-.4-.9-1.1-1.2-1.9-.8C5.6 8.9 4 13 4 16.8c0 2.5 1.6 3.6 3.6 3.2 1.6-.3 2.4-1.2 2.4-3.1V9.2c0-.3 0-.6-.1-.8z"/><path d="M14.1 8.4c.4-.9 1.1-1.2 1.9-.8C18.4 8.9 20 13 20 16.8c0 2.5-1.6 3.6-3.6 3.2-1.6-.3-2.4-1.2-2.4-3.1V9.2c0-.3 0-.6.1-.8z"/></g></symbol>
+  <symbol id="ti-pmr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V6a1.25 1.25 0 0 1 2.5 0v5.6M10.5 11.6V4.8a1.25 1.25 0 0 1 2.5 0v6.8M13 11.6V5.6a1.25 1.25 0 0 1 2.5 0v6.6M15.5 12.2V8.2a1.25 1.25 0 0 1 2.5 0v5.6c0 4.1-2.5 7-6.2 7-2.4 0-3.9-1-5.2-3l-2.4-3.7a1.3 1.3 0 0 1 2-1.6L8 14.3"/></g></symbol>
+  <symbol id="ti-grounding" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 20h19.6"/><path transform="translate(4.5 20) scale(0.74) translate(-2.7 -20)" stroke-width="2.43" d="M10.4 8.2V20M7.4 8.2v4c0 1-.7 1.7-1.7 2-1.8.5-3 1.9-3 3.4 0 1.3.8 2.2 1.9 2.2M7.4 8.2h3"/><path transform="translate(13.0 20) scale(0.74) translate(-2.7 -20)" stroke-width="2.43" d="M10.4 8.2V20M7.4 8.2v4c0 1-.7 1.7-1.7 2-1.8.5-3 1.9-3 3.4 0 1.3.8 2.2 1.9 2.2M7.4 8.2h3"/></g></symbol>
+  <symbol id="ti-thought" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.6 15.4a3.5 3.5 0 0 1-.7-6.9 4.3 4.3 0 0 1 8.2-1.3 3.6 3.6 0 0 1 2.9 7 3 3 0 0 1-2.7 1.2z"/><path d="M9.6 10.4h5M9.6 12.7h3"/><circle cx="6.3" cy="18.4" r="1.1"/><circle cx="4.2" cy="20.8" r=".55"/></g></symbol>
+  <symbol id="ti-activate" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 9.6h16M8.5 3.5v3.6M15.5 3.5v3.6M9 15.1l2 2 4-4"/></g></symbol>
+  <symbol id="ti-sleep" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18.6 14.6A7.6 7.6 0 1 1 9.6 4.6a6 6 0 0 0 9 10z"/></g><path fill="currentColor" d="M17.4 2.6l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+  <symbol id="ti-safety" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.6-3 8.2-7 9.8-4-1.6-7-5.2-7-9.8V5.8z"/></g></symbol>
+  <symbol id="ti-nsdr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(1.4 12) scale(0.5) translate(-3.2 -12.5)" stroke-width="3.6" d="M3.5 11.5c2.3-2.6 5.2-3.9 8.5-3.9s6.2 1.3 8.5 3.9c-2.3 3.2-5.2 4.8-8.5 4.8s-6.2-1.6-8.5-4.8zM6.3 14.9l-1.3 2M12 16.3v2.4M17.7 14.9l1.3 2"/><path transform="translate(13.4 12) scale(0.5) translate(-3.2 -12.5)" stroke-width="3.6" d="M3.5 11.5c2.3-2.6 5.2-3.9 8.5-3.9s6.2 1.3 8.5 3.9c-2.3 3.2-5.2 4.8-8.5 4.8s-6.2-1.6-8.5-4.8zM6.3 14.9l-1.3 2M12 16.3v2.4M17.7 14.9l1.3 2"/></g></symbol>
+  <symbol id="ti-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 13.8v-1.4a6.8 6.8 0 0 1 13.6 0v1.4"/><rect x="3.4" y="13.8" width="3.6" height="6.4" rx="1.6"/><rect x="17" y="13.8" width="3.6" height="6.4" rx="1.6"/></g></symbol>
+  <symbol id="ti-habit" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.7" cy="12" r="3.9"/><circle cx="12" cy="12" r="3.9"/><circle cx="18.3" cy="12" r="3.9"/></g></symbol>
+  <symbol id="ti-mood" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M7.2 15.2l3.3-3.9 3 2.4 4-5.2"/><circle cx="17.7" cy="8.2" r="1.1" fill="currentColor"/></g></symbol>
+  <symbol id="ti-problem" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5h3.4a1.9 1.9 0 1 1 3.8 0h3.4v3.4a1.9 1.9 0 1 1 0 3.8v3.8h-3.4a1.9 1.9 0 1 0-3.8 0H5v-3.4a1.9 1.9 0 1 0 0-3.8z"/></g></symbol>
+  <symbol id="ti-worry" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6.6"/><path d="M10 10.4V14l2.5 1.6"/><path d="M16.7 8.4a1.8 1.8 0 0 1 .2-3.6 2.6 2.6 0 0 1 4.9.5 1.6 1.6 0 0 1-.5 3.1z"/></g></symbol>
+  <symbol id="ti-ladder" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v18M16 3v18M8 6h8M8 10h8M8 14h8M8 18h8"/></g></symbol>
+  <symbol id="ti-mindful" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8C12.6 6.2 15.1 8.4 15.1 11.6a3.1 3.1 0 0 1-6.2 0C8.9 8.4 11.4 6.2 12 3.8z"/><ellipse cx="12" cy="18.6" rx="3.9" ry="1.5"/><path d="M18.0 15.72A9.2 3.4 0 1 1 6.0 15.72"/></g></symbol>
+  <symbol id="ti-checkin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.8h14a2 2 0 0 1 2 2v8.4a2 2 0 0 1-2 2h-7.6l-4.2 3.4v-3.4H5a2 2 0 0 1-2-2V6.8a2 2 0 0 1 2-2z"/><path d="M9 12.2a3.5 3.5 0 0 0 6 0"/><circle cx="9.4" cy="9.3" r=".6" fill="currentColor"/><circle cx="14.6" cy="9.3" r=".6" fill="currentColor"/></g></symbol>
+  <symbol id="ti-selfcomp" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path transform="translate(-3.2 2.4) scale(.86)" stroke-width="2.1" d="M12 20s-7-4.3-7-9.2A3.8 3.8 0 0 1 12 8.6a3.8 3.8 0 0 1 7 2.2C19 15.7 12 20 12 20z"/><path transform="translate(9.6 -1.8) scale(.5)" stroke-width="3.6" d="M12 20s-7-4.3-7-9.2A3.8 3.8 0 0 1 12 8.6a3.8 3.8 0 0 1 7 2.2C19 15.7 12 20 12 20z"/></g></symbol>
+  <symbol id="ti-future" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10.2V21M9 21h6M12 3v2M5.5 5h11l2.6 2.6-2.6 2.6h-11z"/></g></symbol>
 </defs></svg>
 
 <script>// https://d3js.org/d3-hierarchy/ v3.1.3 Copyright 2010-2026 Mike Bostock
@@ -7965,6 +7984,13 @@ start();
   .ttile { border: 0; border-radius: 18px; padding: 14px 12px; min-height: 96px; text-align: left; color: #fff; font: inherit; cursor: pointer;
     display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
   .ttile b { font-size: 1rem; line-height: 1.2; }
+  .ttile { position: relative; padding-top: 62px; }
+  .tic { position: absolute; left: 12px; top: 12px; width: 42px; height: 42px; border-radius: 21px; background: rgba(255,255,255,.6); color: #1d1b33; display: flex; align-items: center; justify-content: center; }
+  .tic svg { width: 30px; height: 30px; }
+  .tic.big { position: static; width: 48px; height: 48px; border-radius: 14px; flex: none; }
+  .tic.big svg { width: 34px; height: 34px; }
+  .thead2 { display: flex; align-items: center; gap: 12px; margin: 2px 0 6px; }
+  .thead2 h2 { margin: 0 !important; }
   .ttile .gp { align-self: flex-start; font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.22); margin-top: 8px; }
   .ttile .nb { font-size: 0.75rem; opacity: .9; }
   .pill { display: inline-block; font-size: 0.75rem; padding: 3px 10px; border-radius: 999px; margin: 0 6px 6px 0; border: 1px solid var(--line); color: var(--text); }
@@ -8629,9 +8655,11 @@ return exports; })();
     r.oninput = () => { b.textContent = r.value; onv(+r.value); };
     return H("div", {class: "fld"}, H("label", {}, label), H("div", {class: "rate"}, r, b));
   }
+  // each tool's own icon (Isaac 2026-12-19), in a light round chip like the Library's chapter icons
+  function toolIcon(t, cls = "tic") { const d = H("span", {class: cls, "aria-hidden": "true"}); d.innerHTML = `<svg viewBox="0 0 24 24"><use href="#ti-${t.id}"/></svg>`; return d; }
   function toolTile(t, showGroup = true) {
     const k = TOOLS.kinds[t.kind] || {color: "#777"};
-    const b = H("button", {class: "ttile", onclick: () => openTool(t.id)}, H("b", {}, t.name),
+    const b = H("button", {class: "ttile", onclick: () => openTool(t.id)}, toolIcon(t), H("b", {}, t.name),
       H("span", {}, showGroup ? H("span", {class: "gp"}, TOOLS.groups[t.group].name) : null, t.beta_ready === false ? H("div", {class: "nb"}, "Not beta-ready") : null));
     b.style.background = k.color; return b;
   }
@@ -8667,8 +8695,9 @@ return exports; })();
   function openTool(id) { openLearn("tools", {tool: id}); }
   function renderTool(w, t, st) {
     w.append(H("button", {class: "lback", onclick: () => history_back()}, "‹ Toolbox"));
-    w.append(H("h2", {style: "margin:2px 0 6px"}, t.name));
     const k = TOOLS.kinds[t.kind], g = TOOLS.groups[t.group];
+    const ti = toolIcon(t, "tic big"); ti.style.background = k.color;
+    w.append(H("div", {class: "thead2"}, ti, H("h2", {style: "margin:2px 0 6px"}, t.name)));
     const kp = H("span", {class: "pill"}, k.name); kp.style.borderColor = k.color; kp.style.color = k.color;
     w.append(H("div", {}, kp, H("span", {class: "pill"}, g.name)));
     if (t.beta_ready === false) w.append(H("div", {class: "banner nb"}, H("b", {}, "Not beta-ready. "), t.id === "safety" ? "Isaac is writing this plan's wording, and Skylar and Dr. Stevens review it before the beta." : "A clinician reviews this tool before the beta."));
