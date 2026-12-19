@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "03661a130bf6";
+  const BUILD = "214132d36a7a";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3394,7 +3394,7 @@ start();
   #labLock.nudge { animation: labNudge .3s ease; }
   @keyframes labNudge { 25% { transform: translateX(-2px) rotate(-8deg); } 75% { transform: translateX(2px) rotate(8deg); } }
   @media (prefers-reduced-motion: reduce) { #labLock.nudge { animation: none; } }
-  #lab.lockRight #labLock { order: 2; } #lab.lockRight #labClear { order: 3; }
+  #labLock { order: 2; } #labClear { order: 3; }   /* Isaac picked this placement: the padlock just left of Clear all */
   /* drop-down menu (Isaac 2026-12-18): Views and Structures each drop rounded boxes from the top bar, styled like the side
      menu. Structures has two boxes: the three layer buttons on one line, then the circuit options in a second box below.
      Together they are never taller than the gap above the brain (--dropMax, set in resize); a long box scrolls inside. */
