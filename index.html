@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "74159ab574b2";
+  const BUILD = "366f9ccfceb3";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -333,6 +333,91 @@
   #intro .pick span { color: var(--muted); font-size: 0.875rem; }
   svg.trip .lbl:not(.tripOn) { opacity: 0 !important; transition: opacity .2s; }
   svg.trip .lbl.tripOn { opacity: 1 !important; }
+  /* ---- Library bookshelf (Isaac 2026-12-17/18): replaces the circle map for Conditions, in General and Student ---- */
+  #shelf { position: fixed; top: calc(52px + env(safe-area-inset-top)); left: 0; right: 0; bottom: calc(55px + var(--sab)); overflow: hidden; z-index: 1;
+    --sc-case: #2a2752; --sc-back: #15142b; --sc-in: #1c1a39; --sc-ledge1: #3b3772; --sc-ledge2: #221f47; --sc-sh: rgba(0,0,0,.28);
+    --pg: #1d1b38; --pg-ink: #ecebf3; --pg-muted: #aaa6c9; --pg-edge: #2d2a52; --pg-line: #34315e; }
+  html.light #shelf { --sc-case: #c9badf; --sc-back: #efe8f8; --sc-in: #e3daf3; --sc-ledge1: #ddd3f0; --sc-ledge2: #ad9bd8; --sc-sh: rgba(84,64,150,.13);
+    --pg: #fffaf0; --pg-ink: #1d1b33; --pg-muted: #7d7464; --pg-edge: #eadfca; --pg-line: #eadfca; }
+  #shelf[hidden] { display: none; }
+  #map.shelved { visibility: hidden; pointer-events: none; }
+  #shelves { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 16px; }
+  .case { margin: 14px auto 8px; max-width: 560px; width: calc(100% - 28px); background: var(--sc-case); border-radius: 16px; padding: 12px 12px 14px; }
+  .shelf { position: relative; height: 180px; padding: 0 14px; margin-bottom: 26px; display: flex; align-items: flex-end; justify-content: center; gap: 5px;
+    background: var(--sc-back); border-radius: 6px 6px 0 0; box-shadow: inset 9px 0 0 var(--sc-in), inset -9px 0 0 var(--sc-in), inset 0 16px 0 var(--sc-in); }
+  .shelf:last-child { margin-bottom: 14px; }
+  .ledge { position: absolute; left: -12px; right: -12px; bottom: -16px; height: 16px; background: linear-gradient(var(--sc-ledge1) 0 5px, var(--sc-ledge2) 5px); z-index: 2; }
+  .spine { border-radius: 7px 7px 3px 3px; position: relative; cursor: pointer; transition: transform .25s, opacity .25s; box-shadow: 6px 0 0 var(--sc-sh);
+    overflow: hidden; border: 0; padding: 0; font: inherit; color: #1d1b33; }
+  .spine:active { transform: translateY(-8px); }
+  .spine:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .spine .eg { position: absolute; top: 0; bottom: 0; width: 5px; }
+  .spine .bd { position: absolute; left: 0; right: 0; height: 4px; }
+  .spine .lab { position: absolute; left: 6px; right: 6px; top: 22px; bottom: 32px; display: flex; align-items: center; justify-content: center; }
+  .spine .nm { white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); font-family: var(--fb); font-weight: 800; line-height: 1.05; text-align: center; }
+  .spine .dot { position: absolute; left: 50%; bottom: 21px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; }
+  .spine .dot.gold { background: #f2b81f !important; box-shadow: 0 0 0 2px rgba(242,184,31,.35); }
+  #bkveil { position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 0%, transparent); pointer-events: none; transition: background .3s; z-index: 2; }
+  #bkveil.on { background: color-mix(in srgb, var(--bg) 86%, transparent); pointer-events: auto; }
+  #bk { position: absolute; left: 50%; transform: translateX(-50%); width: min(calc(100% - 28px), 520px); top: 60px; bottom: 12px; z-index: 3; display: none; perspective: 1400px; }
+  #bk .top { position: absolute; left: -2px; right: -2px; top: -54px; height: 48px; display: flex; align-items: center; gap: 10px; }
+  #bk .x { width: 40px; height: 40px; border-radius: 20px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 1.125rem; display: flex; align-items: center; justify-content: center; }
+  .leaf { position: absolute; inset: 0; border-radius: 6px 18px 18px 6px; background: var(--pg); color: var(--pg-ink); box-shadow: 0 6px 22px rgba(0,0,0,.25);
+    overflow: hidden; transform-origin: left center; backface-visibility: hidden; }
+  .leaf .gut { position: absolute; left: 0; top: 0; bottom: 0; width: 14px; }
+  .leaf .edges { position: absolute; right: 0; top: 10px; bottom: 10px; width: 6px; border-left: 1px solid var(--pg-edge); box-shadow: inset -2px 0 0 var(--pg), inset -4px 0 0 var(--pg-edge); }
+  .leaf .pg { position: absolute; left: 30px; right: 18px; top: 18px; bottom: 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .leaf.flip { animation: bkflip .42s ease-in forwards; }
+  @keyframes bkflip { to { transform: rotateY(-100deg); opacity: .4; } }
+  @media (prefers-reduced-motion: reduce) { .leaf.flip { animation: none; opacity: 0; } .spine { transition: none; } }
+  .leaf.cover { color: #1d1b33; }
+  .leaf.cover::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 16px; background: rgba(0,0,0,.14); }
+  .leaf.cover .pg { left: 32px; }
+  .ctitle { font-family: var(--ft); font-weight: var(--ftw); font-size: 1.875rem; line-height: 1.1; }
+  .csub { opacity: .8; font-size: 0.8125rem; margin: 6px 0 18px; }
+  .btab { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; padding: 13px 16px; border-radius: 16px; border: 0;
+    background: rgba(255,255,255,.9); color: #1d1b33; font: inherit; font-weight: 700; font-size: 1rem; text-align: left; }
+  .btab .n { font-size: 0.75rem; color: #6c6556; font-weight: 500; white-space: nowrap; }
+  .bcrisis { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 0.875rem; font-weight: 700; color: #8a2a20; text-decoration: underline; }
+  .bkick { font-size: 0.75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--pg-muted); }
+  .leaf h2 { font-family: var(--ft); font-weight: var(--ftw); font-size: 1.625rem; margin: 6px 0 10px; line-height: 1.15; color: var(--pg-ink); }
+  .brow { display: flex; align-items: center; gap: 8px; min-height: 26px; padding-right: 92px; }
+  .brow .bkick { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .bback { width: 26px; height: 26px; border-radius: 13px; border: 1.5px solid #b9add9; color: var(--accent); background: transparent; display: inline-flex; align-items: center; justify-content: center; padding: 0; flex: none; }
+  .bback::after { content: ""; position: absolute; width: 44px; height: 44px; }
+  .bportals { position: absolute; right: 14px; top: 14px; display: flex; gap: 8px; z-index: 3; }
+  .bportal { width: 40px; height: 40px; border-radius: 20px; background: #8b7cf6; color: #0b0a1a; border: 0; display: flex; align-items: center; justify-content: center; padding: 0; }
+  .bportal.tools { background: #2fa99a; }
+  .bportal svg { width: 24px; height: 24px; }
+  .blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+  .blk { position: relative; border-radius: 22px; padding: 64px 14px 12px; min-height: 98px; border: 0; font: inherit; text-align: left; display: flex; flex-direction: column; justify-content: flex-end; transition: transform .15s; color: #1d1b33; }
+  .blk:active { transform: scale(.97); }
+  .blk.wide { grid-column: span 2; min-height: 84px; padding: 12px 14px 12px 74px; justify-content: center; }
+  .blk.done { box-shadow: inset 0 0 0 3px #f2b81f; }
+  .blk b { font-size: 1rem; line-height: 1.15; }
+  .blk span { font-size: 0.75rem; color: #5d566e; margin-top: 3px; }
+  .blk .ic, .rp .ic { position: absolute; width: 44px; height: 44px; border-radius: 22px; background: rgba(255,255,255,.55); display: flex; align-items: center; justify-content: center; }
+  .blk:not(.wide) .ic { right: 12px; top: 12px; }
+  .blk.wide .ic { left: 16px; top: 50%; transform: translateY(-50%); }
+  .blk .ic svg { width: 26px; height: 26px; }
+  .rg { font-weight: 800; font-size: 0.9375rem; color: var(--pg-ink); margin: 12px 0 6px; }
+  .rps { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rp { position: relative; display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 11px 5px 36px; border: 0; font: inherit; font-size: 0.8125rem; font-weight: 700; color: #1d1b33; min-height: 36px; }
+  .rp .ic { left: 5px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; }
+  .rp .ic svg { width: 16px; height: 16px; }
+  .rp.done { box-shadow: inset 0 0 0 2px #f2b81f; }
+  .gcard { border: 1px solid var(--pg-line); border-radius: 14px; padding: 10px 12px; margin: 0 0 10px; }
+  .gcard .glab { font-weight: 800; color: var(--accent); font-size: 0.8125rem; margin-bottom: 6px; }
+  .leaf .paper { margin-left: 0; margin-right: 0; }
+  .seeall { display: block; margin: 16px auto 6px; background: none; border: 0; font: inherit; color: var(--accent); font-weight: 700; font-size: 0.875rem; border-bottom: 1.5px solid currentColor; padding: 2px 0; }
+  .fbar { display: inline-block; width: 40px; height: 6px; border-radius: 3px; margin-bottom: 12px; }
+  .btab.done { box-shadow: inset 0 0 0 2.5px #f2b81f; }
+  .leaf .pg h2 { padding-right: 92px; }
+  .leaf .brow + h2 { margin-top: 8px; }
+  .gcard .gt { font-weight: 700; font-size: 0.9375rem; line-height: 1.3; }
+  .gcard .gby { color: var(--pg-muted); font-size: 0.8125rem; margin-top: 4px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .gcard .gread { display: inline-block; margin-top: 8px; font-weight: 700; color: var(--accent); font-size: 0.875rem; }
+  .leaf .portal { margin: 6px 0; }
 </style>
 </head>
 <body>
@@ -344,6 +429,7 @@
   <div id="devLvl" class="lens2" role="group" aria-label="Level (dev)"><button data-v="general" title="General">G</button><button data-v="student" title="Student">S</button></div>
 </header>
 <div id="map"><div id="neb" aria-hidden="true"></div><div id="pic" aria-hidden="true"></div><svg id="svg" role="img" aria-label="Map of psychology"></svg></div>
+<div id="shelf" hidden><div id="shelves" role="region" aria-label="Library bookshelf"></div><div id="bkveil"></div><div id="bk" role="dialog" aria-label="Open book"></div></div>
 <div class="legend" style="display:none"><span class="dk">unread</span><span class="lt">unread</span><span class="bar"></span><span class="g"></span><span>all read</span></div>
 <div id="toast"></div>
 <div id="scrim"></div>
@@ -363,6 +449,12 @@
     <path d="M15.5 4.5l4 4L8 20H4v-4z"/><path d="M13 7l4 4"/></g></symbol>
   <symbol id="ic-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
     <path d="M12 6.5C10.4 5.3 8 4.8 4 5v13c4-.2 6.4.3 8 1.5 1.6-1.2 4-1.7 8-1.5V5c-4-.2-6.4.3-8 1.5z"/><path d="M12 6.5v13"/></g></symbol>
+  <!-- Library chapter icons (Isaac's picks, 2026-12-18): question mark, restroom-sign person, ruler, bandaid, brain logo + heart. Drawn fresh. -->
+  <symbol id="fi-what" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.6 8.8a3.5 3.5 0 1 1 4.9 3.2c-.9.4-1.5 1.2-1.5 2.2v.9"/><circle cx="12" cy="18.6" r=".6" fill="currentColor"/></g></symbol>
+  <symbol id="fi-who" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.3" r="2.2"/><path d="M8.2 15.2v-5a2.2 2.2 0 0 1 2.2-2.2h3.2a2.2 2.2 0 0 1 2.2 2.2v5"/><path d="M10.6 15v6.5M13.4 15v6.5"/></g></symbol>
+  <symbol id="fi-measure" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-40 12 12)"><rect x="1.8" y="8.3" width="20.4" height="7.4" rx="1.4"/><path d="M5.5 8.3v2.6M8.6 8.3v1.7M11.7 8.3v2.6M14.8 8.3v1.7M17.9 8.3v2.6"/></g></symbol>
+  <symbol id="fi-helps" viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="8" width="20.4" height="8" rx="4"/><path d="M8.6 8v8M15.4 8v8"/></g><g fill="currentColor"><circle cx="10.6" cy="10.6" r=".75"/><circle cx="13.4" cy="10.6" r=".75"/><circle cx="10.6" cy="13.4" r=".75"/><circle cx="13.4" cy="13.4" r=".75"/></g></g></symbol>
+  <symbol id="fi-bb" viewBox="0 0 24 24"><use href="#ic-brain" transform="scale(.72)"/><path fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" d="M18.2 22l-3.4-3.3a2.1 2.1 0 0 1 3-3l.4.4.4-.4a2.1 2.1 0 0 1 3 3z"/></symbol>
 </defs></svg>
 
 <script>// https://d3js.org/d3-hierarchy/ v3.1.3 Copyright 2010-2026 Mike Bostock
@@ -2441,6 +2533,7 @@ function hideOtherFields() {
     for (const el of [n.label, n.pdots]) el.classList.toggle("out", out);
   }
   for (const l of pic.children) l.classList.toggle("fout", !!f && l !== f.picLayer);   // whole pictures fade
+  shelfSync();   // the bookshelf Library (Conditions lens)
 }
 function zoom(n) {
   focus = n;
@@ -2464,6 +2557,10 @@ function travel(n, after) {
   // Isaac 2026-12-11: a jump elsewhere in the map is one smooth flight (out a little, then deeper in), a short
   // stop on the place itself, and only then the list opens, so you can see where you've been taken.
   if (travel.busy) clearTimeout(travel.busy);
+  if (shelfOn()) {   // bookshelf: open the right book at the right page, then the list
+    closeSheet(); bookGo(n); if (n.data.kind === "sub") openSheet(n);
+    if (after) travel.busy = setTimeout(after, 60); return;
+  }
   closeSheet(); svg.classList.remove("trip");
   // during the flight only the destination's name shows, so you can see what you're flying into (Isaac)
   const via = n.parent || n;
@@ -2495,6 +2592,7 @@ function portalJump(o) {
   travel(o.parent, () => { if (o.shine) shimmer(o); });
 }
 function goBack() {
+  if (shelfOn()) { if (sheetNode) closeSheet(); else if (bkState.area) bookBack(); return; }   // bookshelf: back closes the list, then turns back a page
   if (focus === root) return;
   zoom(focus.parent);
 }
@@ -3223,20 +3321,22 @@ function helpPanel() {
 }
 
 // ---- tutorial (a short walkthrough)
-const TOUR_G = [
-  ["Tap a group", "Each big circle is a group of conditions, like Anxiety or Trauma. Tap one to zoom in. Back (top left) goes up a level.", () => zoom(root)],
-  ["Then a condition", "Inside a group, tap a condition. Its small tiles open the Brain Lab (brain) and things to try (wrench). Inside, each circle opens a reading list.", null]];
+const TOUR_G = [   // the bookshelf Library (2026-12-18)
+  ["Pick a book", "Each book on the shelf is a group of conditions, like Anxiety or Trauma. Tap one to take it off the shelf. \u2715 puts it back.", null],
+  ["Then a condition", "The cover lists the conditions inside. Tap one to turn to its page, then tap a chapter, like What helps, to open it. The round buttons at the top open the Brain Lab (brain) and Exercises (wrench).", null]];
+const TOUR_READ = ["Read and mark", "Open a paper with its link, then tap Mark as read. The circle glows brighter, and turns gold when every paper is read.", null];
+const TOUR_READ_SHELF = ["Read and mark", "Open a paper with its link, then tap Mark as read. A chapter gets a gold edge when every paper in it is read, and a book gets a gold dot when all of it is.", null];
 const TOUR_S = [
   ["Tap a field", "Each big circle is a field of psychology. Tap one to zoom in. Back (top left) goes up a level.", () => zoom(root)],
   ["Then a topic, then a subtopic", "Inside a field, tap a topic, then a subtopic. A subtopic opens its reading list.", null]];
 let TOUR = [
   ...TOUR_S,
-  ["Read and mark", "Open a paper with its link, then tap Mark as read. The circle glows brighter, and turns gold when every paper is read.", null],
+  TOUR_READ,
   ...(LEARNING ? [["Optional exercises", "Under each paper: write a prediction before reading, then try the learning exercise afterwards. Nothing is graded.", null]] : []),
   ["The menu", "☰ (top left) has search for topics, papers and resources, resources for where you are, your progress, settings and help.", null]];
 let tourStep = 0;
 function showTour(i) {
-  if (i === 0) TOUR.splice(0, 2, ...(isGeneral() ? TOUR_G : TOUR_S));
+  if (i === 0) TOUR.splice(0, 3, ...(isProblems() ? TOUR_G : TOUR_S), isProblems() ? TOUR_READ_SHELF : TOUR_READ);
   tourStep = i;
   const t = document.getElementById("tour"), c = t.querySelector(".card");
   if (i >= TOUR.length) { t.classList.remove("on"); try { localStorage.setItem("psyphd.tour.v1", "done"); } catch (e) {} return; }
@@ -3332,6 +3432,213 @@ function seeInConditions(id) {   // the Brain lab's "back to the list": fly to a
   const o = nodes.find(x => x.data.kind === "sub" && x.data.data.id === id && !x.data.data.portal_from);
   if (o) travel(o); else toast("That list isn't on the map any more.");
 }
+// ------------------------------------------------------------------ Library bookshelf (Isaac 2026-12-17/18)
+// In the Conditions lens (General always, Student when Conditions is picked) the Library is a bookshelf instead of the
+// circle map. Books = chapters, upright spines, A to Z by the name on the spine; thickness = number of conditions in
+// the book; in Student the height follows the chapter's PubMed count. A book opens to its cover (one tab per
+// condition), a tab turns to the condition's title page (chapter blocks with icons), a block opens the reading list.
+// The Fields lens keeps the circle map.
+const shelfEl = document.getElementById("shelf"), shelvesEl = document.getElementById("shelves"), bkEl = document.getElementById("bk"), bkVeil = document.getElementById("bkveil");
+const FCOL = {"What it is": "#ffd9a8", "Who it affects": "#c8e9c4", "How it's measured": "#cfe0ff", "What helps": "#e6d4ff", "Brain and body": "#ffd0d6"};
+const FORDER = ["What it is", "Who it affects", "How it's measured", "What helps", "Brain and body"];
+const FICON = {"What it is": "fi-what", "Who it affects": "fi-who", "How it's measured": "fi-measure", "What helps": "fi-helps", "Brain and body": "fi-bb"};
+const SPINE_INK = "#1d1b33";
+const bkState = {area: null, from: null, page: null, topic: null, sub: null};
+let shelfKey = "", shelfRoot = null;
+const shelfOn = () => isProblems() && !!root;
+function mixHex(h, k) { const t = k < 0 ? 0 : 255; k = Math.abs(k); return "#" + [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16); return Math.round(v + (t - v) * k).toString(16).padStart(2, "0"); }).join(""); }
+const facetName = s => { const n = s.data.name; return n.includes(": ") ? n.slice(n.lastIndexOf(": ") + 2) : n; };
+const facetGroup = s => { const n = s.data.name; return n.includes(": ") ? n.slice(0, n.lastIndexOf(": ")) : null; };
+const facetOrd = (a, b) => FORDER.indexOf(facetName(a)) - FORDER.indexOf(facetName(b));
+// long words split onto two lines at a fixed point (Isaac: "neuro" / "developmental")
+const spineNice = s => s.replace("Neurodevelopmental", "Neuro\u00addevelopmental").replace("Neurocognitive", "Neuro\u00adcognitive")
+  .replace("Schizophrenia", "Schizo\u00adphrenia").replace("Obsessive-compulsive", "Obsessive-\u200bcompulsive");
+const spineLabel = a => isGeneral() ? (a.data.short || a.data.name).replace(/\n/g, "") : a.data.name.replace(" and related", "").replace("-related", "");
+const svgUse = (id, px) => `<svg viewBox="0 0 24 24" width="${px}" height="${px}" aria-hidden="true"><use href="#${id}"/></svg>`;
+
+function shelfSync(force) {
+  const on = shelfOn();
+  shelfEl.hidden = !on; mapEl.classList.toggle("shelved", on);
+  if (!on) { if (bkState.area) closeBook(true); return; }
+  const rpx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const key = [settings.level, settings.theme, shelvesEl.clientWidth, rpx].join("|");
+  if (root !== shelfRoot && bkState.area) closeBook(true);
+  if (force || key !== shelfKey || root !== shelfRoot) { shelfKey = key; shelfRoot = root; drawShelf(); }
+  else shelfDots();
+  if (bkState.area) refreshBookPage();
+}
+function shelfDots() {
+  for (const sp of shelvesEl.querySelectorAll(".spine")) { const a = sp._area, done = stats(a).f >= 1; sp.querySelector(".dot").classList.toggle("gold", done); }
+}
+function drawShelf() {
+  shelvesEl.textContent = "";
+  const cs = el("div", {class: "case"}); shelvesEl.append(cs);
+  const probe = el("div", {class: "shelf"}); cs.append(probe); const W = probe.clientWidth - 28; probe.remove();
+  const areas = root.children.filter(a => a.data.active), maxp = Math.max(1, ...areas.map(a => a.data.pubmed || 0));
+  areas.sort((a, b) => spineLabel(a).localeCompare(spineLabel(b)));
+  const bw = a => 30 + 5.5 * (a.children || []).length;
+  const tot = areas.reduce((s, a) => s + bw(a) + 5, 0), tgt = tot / Math.max(1, Math.ceil(tot / Math.max(W, 100)));
+  let row = null, w = 0;
+  for (const a of areas) {
+    const c = a.data.color, bd = mixHex(c, -.2), f = Math.sqrt((a.data.pubmed || 0) / maxp);
+    const bh = isGeneral() ? 152 + Math.round(12 * f) : 124 + Math.round(40 * f);
+    if (!row || w + (bw(a) + 5) / 2 > tgt) { row = el("div", {class: "shelf"}, el("div", {class: "ledge"})); cs.append(row); w = 0; }
+    const part = (cls, css) => { const d = el("div", {class: cls}); d.style.cssText = css; return d; };
+    const sp = el("button", {class: "spine", "aria-label": a.data.name + (stats(a).f >= 1 ? " (all read)" : ""), onclick: () => openBook(a, sp)},
+      part("eg", `left:0;background:${mixHex(c, -.1)}`), part("eg", `right:0;width:3px;background:${mixHex(c, .22)}`),
+      part("bd", `top:10px;background:${bd}`), part("bd", `top:17px;height:2px;background:${bd}`),
+      el("div", {class: "lab", "aria-hidden": "true"}, el("div", {class: "nm"}, spineNice(spineLabel(a)))),
+      part("dot" + (stats(a).f >= 1 ? " gold" : ""), `background:${bd}`),
+      part("bd", `bottom:15px;height:2px;background:${bd}`), part("bd", `bottom:8px;background:${bd}`));
+    sp._area = a; sp.style.width = bw(a) + "px"; sp.style.height = bh + "px"; sp.style.background = c; sp.style.color = SPINE_INK;
+    row.insertBefore(sp, row.lastChild); w += bw(a) + 5;
+  }
+  // every shelf filled edge to edge (Isaac 2026-12-18)
+  for (const r of cs.querySelectorAll(".shelf")) {
+    const sps = [...r.querySelectorAll(".spine")], sum = sps.reduce((s, e) => s + parseFloat(e.style.width), 0), k = (W - 5 * (sps.length - 1)) / sum;
+    for (const e of sps) e.style.width = (parseFloat(e.style.width) * k) + "px";
+  }
+  fitSpines();
+}
+// Names fill the spine: the bigger of one line or two, capped (22px one line, 20px two; Isaac 2026-12-18).
+// The caps follow the reader's text size, like the rest of the app's text.
+function fitSpines() {
+  const k = Math.min(1.6, Math.max(0.85, (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16));
+  for (const n of shelvesEl.querySelectorAll(".spine .nm")) {
+    const lab = n.parentNode, sp = lab.parentNode;
+    const ok = () => n.scrollHeight <= lab.clientHeight - 4 && n.offsetWidth <= lab.clientWidth - 2;
+    const fit = (hi, lo) => { n.style.maxHeight = (lab.clientHeight - 4) + "px"; let f = hi; n.style.fontSize = f + "px"; while (!ok() && f > lo) n.style.fontSize = --f + "px"; return ok(); };
+    n.style.whiteSpace = "nowrap"; const a = fit(Math.round(22 * k), 16) ? parseInt(n.style.fontSize) : 0;
+    n.style.whiteSpace = "normal"; const b = fit(Math.round(20 * k), 13) ? parseInt(n.style.fontSize) : 0;
+    if (a || b) { if (a >= b) { n.style.whiteSpace = "nowrap"; fit(a, a); } else fit(b, b); continue; }
+    n.style.whiteSpace = "nowrap"; if (fit(15, 12)) continue;
+    n.style.whiteSpace = "normal"; lab.style.top = "24px"; lab.style.bottom = "24px"; sp.querySelector(".dot").style.display = "none"; fit(13, 10);
+  }
+}
+
+// ---- the open book
+function bkLeaf(col, kids, cover) {
+  const lf = el("div", {class: "leaf" + (cover ? " cover" : "")});
+  if (cover) lf.style.background = col; else { const g = el("div", {class: "gut"}); g.style.background = col; lf.append(g); }
+  lf.append(el("div", {class: "edges"}), el("div", {class: "pg"}, ...kids));
+  return lf;
+}
+function bkShow(node, animate) {
+  const old = bkEl.querySelector(".leaf");
+  if (old && animate) { old.style.zIndex = 2; bkEl.insertBefore(node, old); old.classList.add("flip"); setTimeout(() => old.remove(), 420); }
+  else { for (const l of bkEl.querySelectorAll(".leaf")) l.remove(); bkEl.append(node); }
+}
+function bkPage(page, topic, sub, animate) {
+  Object.assign(bkState, {page, topic: topic || null, sub: sub || null});
+  bkShow(page === "cover" ? coverLeaf() : page === "title" ? titleLeaf(topic) : genLeaf(sub), animate);
+}
+function refreshBookPage() {
+  const lf = bkEl.querySelector(".leaf:not(.flip)"); if (!lf) return;
+  const pg = lf.querySelector(".pg"), top = pg ? pg.scrollTop : 0;
+  const s = bkState, nl = s.page === "cover" ? coverLeaf() : s.page === "title" ? titleLeaf(s.topic) : genLeaf(s.sub);
+  lf.replaceWith(nl); const np = nl.querySelector(".pg"); if (np) np.scrollTop = top;
+}
+function openBook(a, sp, page, topic, sub) {
+  closeSheet();
+  Object.assign(bkState, {area: a, from: sp});
+  bkEl.textContent = ""; bkEl.style.display = "block"; bkVeil.classList.add("on");
+  const x = el("button", {class: "x", "aria-label": "Close book", onclick: () => closeBook()}, "\u2715");
+  bkEl.append(el("div", {class: "top"}, x));
+  bkPage(page || "cover", topic, sub, false);
+  const lf = bkEl.querySelector(".leaf");
+  if (sp && !matchMedia("(prefers-reduced-motion: reduce)").matches) {   // the book grows out of its spine
+    const r = sp.getBoundingClientRect(), b = bkEl.getBoundingClientRect();
+    lf.style.transition = "none"; lf.style.transformOrigin = "top left";
+    lf.style.transform = `translate(${r.left - b.left}px, ${r.top - b.top}px) scale(${r.width / b.width}, ${r.height / b.height})`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { lf.style.transition = "transform .45s cubic-bezier(.2,.8,.2,1)"; lf.style.transform = "none"; }));
+  }
+  if (sp) sp.style.opacity = .15;
+  setTimeout(() => x.focus({preventScroll: true}), 50);
+}
+function closeBook(now) {
+  const sp = bkState.from, lf = bkEl.querySelector(".leaf");
+  bkState.area = null; bkVeil.classList.remove("on");
+  const done = () => { bkEl.style.display = "none"; bkEl.textContent = ""; if (sp) { sp.style.opacity = ""; if (!now) sp.focus({preventScroll: true}); } };
+  if (now || !lf || !sp || !sp.isConnected || matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+  const r = sp.getBoundingClientRect(), b = bkEl.getBoundingClientRect();
+  lf.style.transformOrigin = "top left"; lf.style.transition = "transform .35s ease-in";
+  lf.style.transform = `translate(${r.left - b.left}px, ${r.top - b.top}px) scale(${r.width / b.width}, ${r.height / b.height})`;
+  const t = bkEl.querySelector(".top"); if (t) t.style.opacity = 0;
+  setTimeout(done, 350);
+}
+bkVeil.onclick = () => closeBook();
+function bookBack() {   // one step back inside the book; from the cover, close it
+  const s = bkState;
+  if (s.page === "gen") bkPage("title", s.topic, null, true);
+  else if (s.page === "title") bkPage("cover", null, null, true);
+  else closeBook();
+}
+const mainSubs = t => (t.children || []).filter(s => !facetGroup(s)).sort(facetOrd);
+function coverLeaf() {
+  const a = bkState.area, subs = (a.children || []).flatMap(t => t.children || []).filter(s => !s.data.data.portal_from);
+  const np = subs.reduce((s, x) => s + x.data.data.papers.length, 0), nt = (a.children || []).length;
+  return bkLeaf(a.data.color, [
+    el("div", {class: "ctitle"}, a.data.name),
+    el("div", {class: "csub"}, `${nt} topic${nt === 1 ? "" : "s"} \u00b7 ${np} papers`),
+    ...(a.children || []).map((t, j) => { const done = stats(t).f >= 1;
+      return el("button", {class: "btab" + (done ? " done" : ""), onclick: () => bkPage("title", t, null, true)}, t.data.name, el("span", {class: "n"}, `${done ? "\u2713 " : ""}p.${j + 2} \u203a`)); }),
+    isGeneral() ? el("button", {class: "bcrisis", onclick: () => { openMenu(); fillMenu("res"); }}, "Need help now? Crisis lines") : null], true);
+}
+function titleLeaf(t) {
+  const a = bkState.area, j = a.children.indexOf(t), subs = mainSubs(t), groups = {};
+  for (const s of (t.children || []).filter(facetGroup)) (groups[facetGroup(s)] = groups[facetGroup(s)] || []).push(s);
+  const icon = (nm, px) => { const d = el("span", {class: "ic", "aria-hidden": "true"}); d.innerHTML = svgUse(FICON[nm] || "fi-what", px); return d; };
+  const go = s => isGeneral() ? bkPage("gen", t, s, true) : openSheet(s);
+  const line = s => { const st = stats(s); return st.done ? `${st.done} / ${st.total} read` : `${st.total} papers`; };
+  const blocks = el("div", {class: "blocks"}, ...subs.map((s, k) => { const nm = facetName(s), wide = subs.length % 2 === 1 && k === 0, done = stats(s).f >= 1;
+    const b = el("button", {class: "blk" + (wide ? " wide" : "") + (done ? " done" : ""), onclick: () => go(s)}, icon(nm, 26), el("b", {}, nm), el("span", {}, line(s)));
+    b.style.background = FCOL[nm] || "#e8e2f4"; return b; }));
+  const rel = Object.keys(groups).length ? el("div", {}, el("div", {class: "bkick", style: "margin:18px 0 4px"}, "Related"),
+    ...Object.entries(groups).map(([g, list]) => el("div", {}, el("div", {class: "rg"}, g),
+      el("div", {class: "rps"}, ...list.sort(facetOrd).map(s => { const nm = facetName(s);
+        const p = el("button", {class: "rp" + (stats(s).f >= 1 ? " done" : ""), "aria-label": `${g}: ${nm}`, onclick: () => go(s)}, icon(nm, 16), nm);
+        p.style.background = FCOL[nm] || "#e8e2f4"; return p; }))))) : null;
+  const back = el("button", {class: "bback", "aria-label": "Back to the cover", onclick: () => bkPage("cover", null, null, true)}); back.innerHTML = BACK_ICON;
+  const lf = bkLeaf(a.data.color, [
+    el("div", {class: "brow"}, back, el("span", {class: "bkick"}, `p.${j + 2} \u00b7 ${spineLabel(a)}`)),
+    el("h2", {}, t.data.name),
+    el("div", {class: "bkick", style: "margin-bottom:8px"}, "Tap a chapter to turn to it"), blocks, rel]);
+  // round portal bubbles at the top right (Isaac 2026-12-18): Brain lab, and Tools where there are some
+  const pr = el("div", {class: "bportals"}), bc = brainOfTopic(t);
+  if (bc) { const b = el("button", {class: "bportal", "aria-label": "See it in the Brain Lab", onclick: () => { closeBook(true); window.brainLab && window.brainLab.showCondition(bc, t.data.name); }}); b.innerHTML = svgUse("ic-brain", 24); pr.append(b); }
+  if (toolsFor(t.data.pid).length) { const b = el("button", {class: "bportal tools", "aria-label": "Exercises for " + t.data.name, onclick: () => openTools(t.data.pid, t.data.name)}); b.innerHTML = svgUse("ic-wrench", 22); pr.append(b); }
+  if (pr.firstChild) lf.append(pr);
+  return lf;
+}
+// General: a chapter opens to a short page that puts one free overview first; every paper is one tap away (Isaac 2026-12-18).
+function genLeaf(s) {
+  const a = bkState.area, t = bkState.topic, nm = facetName(s), st = s.data.data;
+  const free = p => p.pmc_oa || (p.link && p.link.free);
+  const rv = st.papers.find(p => p.kind === "review" && free(p)) || null;
+  const back = el("button", {class: "bback", "aria-label": "Back to " + t.data.name, onclick: () => bkPage("title", t, null, true)}); back.innerHTML = BACK_ICON;
+  const bar = el("div", {class: "fbar"}); bar.style.background = FCOL[nm] || "#e8e2f4";
+  const url = rv && /^https:\/\//.test(rv.link.url) ? rv.link.url : null;
+  const bc = brainCondOf(s), tools = /-helps$/.test(st.id || "") && toolsFor(t.data.pid).length;
+  return bkLeaf(a.data.color, [
+    el("div", {class: "brow"}, back, el("span", {class: "bkick"}, facetGroup(s) || t.data.name)),
+    el("h2", {}, nm), bar,
+    rv ? el("div", {class: "gcard"}, el("div", {class: "glab"}, "The science, in one overview"),
+      el("div", {class: "gt"}, rv.title), el("div", {class: "gby"}, `${rv.authors} (${rv.year})${rv.journal ? " \u00b7 " + rv.journal : ""}`, el("span", {class: "tag free"}, "Free")),
+      url ? el("a", {class: "gread", href: url, target: "_blank", rel: "noopener"}, "Read it \u2197") : null) : null,
+    bc ? portalBtn("brain", "See it in the Brain Lab", "Areas named in a quoted review", () => { closeBook(true); window.brainLab && window.brainLab.showCondition(bc, t.data.name); }) : null,
+    tools ? portalBtn("tools", "Exercises", "Exercises for " + t.data.name, () => openTools(t.data.pid, t.data.name)) : null,
+    el("button", {class: "seeall", onclick: () => openSheet(s)}, `See all ${st.papers.length} research papers \u203a`)]);
+}
+// a jump from search, bookmarks or the Brain lab lands on the right page of the right book
+function bookGo(n) {
+  const a = n.ancestors().find(x => x.depth === 1), t = n.depth >= 2 ? n.ancestors().find(x => x.depth === 2) : null;
+  if (!a) return;
+  if (bkState.area !== a) { if (bkState.area) closeBook(true); const sp = [...shelvesEl.querySelectorAll(".spine")].find(e => e._area === a); openBook(a, sp, t ? "title" : "cover", t); }
+  else if (t && (bkState.topic !== t || bkState.page !== "title")) bkPage("title", t, null, true);
+  else if (!t && bkState.page !== "cover") bkPage("cover", null, null, true);
+}
+addEventListener("resize", () => { if (shelfOn()) shelfSync(); });
+if (document.fonts) document.fonts.ready.then(() => { if (shelfOn()) shelfSync(true); }).catch(() => {});
 function start() {
   if (!FIELDS_DATA) { document.body.textContent = "No map data built in."; return; }
   if (isGeneral() && PROB_DATA) settings.lens = "problems";
