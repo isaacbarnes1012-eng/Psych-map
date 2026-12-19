@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "4d1108693e5e";
+  const BUILD = "a889aa5d5d23";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3411,9 +3411,13 @@ start();
   #labOpac.show { display: flex; }
   #labOpac input { width: 150px; accent-color: var(--accent); }
   #labOpac output { width: 32px; font-variant-numeric: tabular-nums; }
-  #labDepth input { width: 180px; accent-color: var(--accent); }
-  #labMid { border: 0; background: transparent; color: var(--muted); font-size: 0.75rem; padding: 2px 4px; opacity: .7; }
-  #labMid:disabled { opacity: .25; }
+  #labDepth input { width: 150px; accent-color: var(--accent); }
+  /* small reset icon beside each slider's percentage (Isaac 2026-12-19; was a "middle" word button on Depth only) */
+  .lreset { border: 0; background: transparent; color: var(--muted); padding: 3px; margin-left: -4px; opacity: .8; display: flex; flex: none; }
+  .lreset svg { display: block; width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  .lreset:disabled { opacity: .25; }
+  #labDepth span { width: 34px; }
+  #labDepth output { width: 32px; font-variant-numeric: tabular-nums; }
   #labHint { font-size: 0.75rem; color: var(--muted); min-height: 14px; padding-left: 2px; }
   #labTop b { font-size: 1rem; margin-right: 6px; pointer-events: auto; }
   .lchip { pointer-events: auto; border: 1px solid var(--line); background: var(--panel); color: var(--muted);
@@ -3547,7 +3551,7 @@ start();
     <div id="labTabs" role="group" aria-label="Controls"><button data-p="views" aria-expanded="false">Views</button><button data-p="structs" aria-expanded="false">Structures</button></div></div>
   <div id="labTop">
     <div id="labDrop">
-    <div class="lpanel" data-p="views"><div class="lbox"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50"><button id="labMid" type="button" title="Back to the middle">↺ middle</button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="92" aria-label="Slice opacity"><output id="labOpacV">92%</output></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="35" aria-label="Brain opacity"><output id="labBrainOpV">35%</output></label></div></div>
+    <div class="lpanel" data-p="views"><div class="lbox"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50" aria-label="Slice depth"><output id="labDepthV">50%</output><button id="labMid" class="lreset" type="button" aria-label="Back to the middle" title="Back to the middle"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5"/><path d="M2.6 2.4v2.9h2.9"/></svg></button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="92" aria-label="Slice opacity"><output id="labOpacV">92%</output><button id="labOpacR" class="lreset" type="button" aria-label="Back to 92%" title="Back to 92%"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5"/><path d="M2.6 2.4v2.9h2.9"/></svg></button></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="35" aria-label="Brain opacity"><output id="labBrainOpV">35%</output><button id="labBrainOpR" class="lreset" type="button" aria-label="Back to 35%" title="Back to 35%"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5"/><path d="M2.6 2.4v2.9h2.9"/></svg></button></label></div></div>
     <div class="lpanel" data-p="structs"><div class="lbox"><div class="lrow" id="labLayers"></div></div><div class="lbox lcircBox"><div class="lrow lcirc" id="labCircA"></div><div class="lrow lcirc" id="labCircB"></div><div class="lrow lcirc" id="labCircC"><i>Chemical systems</i></div></div></div>
     </div>
     <div id="labFoot"><div id="labHint"></div><button id="labClear" type="button">Clear all</button></div></div>
@@ -7215,16 +7219,19 @@ start();
   // slice opacity (Skylar's beta feedback, Dec 15): how solid the cut face is, from faint glass (10%) to fully solid;
   // it was fixed at 92%. The choice stays for the visit.
   const oBox = document.getElementById("labOpac"), oIn = document.getElementById("labOpacity"), oOut = document.getElementById("labOpacV");
-  oIn.oninput = () => { SL.op = oIn.value / 100; oOut.textContent = oIn.value + "%"; };
+  const oR = document.getElementById("labOpacR"), bR = document.getElementById("labBrainOpR");
+  oIn.oninput = () => { SL.op = oIn.value / 100; oOut.textContent = oIn.value + "%"; oR.disabled = oIn.value == 92; };
+  oR.onclick = e => { e.preventDefault(); oIn.value = 92; oIn.oninput(); }; oR.disabled = true;
   const bBox = document.getElementById("labBop"), bIn = document.getElementById("labBrainOp"), bOut = document.getElementById("labBrainOpV");
-  bIn.oninput = () => { BR.op = bIn.value / 100; bOut.textContent = bIn.value + "%"; };
+  bIn.oninput = () => { BR.op = bIn.value / 100; bOut.textContent = bIn.value + "%"; bR.disabled = bIn.value == 35; };
+  bR.onclick = e => { e.preventDefault(); bIn.value = 35; bIn.oninput(); }; bR.disabled = true;
   function depthUI() {
     dBox.classList.toggle("show", !!cut); oBox.classList.toggle("show", !!cut); bBox.classList.toggle("show", !!cut);
     if (cut) { slider.value = 50; slider.oninput(); }   // each slice starts in the middle
     resize();
   }
   const mid = document.getElementById("labMid");
-  slider.oninput = () => { if (!cut) return; SL.moving = true; clearTimeout(SL.mt); SL.mt = setTimeout(() => { SL.moving = false; }, 180); const [lo, hi] = SPAN[cut[0]]; cut[1] = lo + (hi - lo) * slider.value / 100; mid.disabled = slider.value == 50; };
+  slider.oninput = () => { if (!cut) return; SL.moving = true; clearTimeout(SL.mt); SL.mt = setTimeout(() => { SL.moving = false; }, 180); const [lo, hi] = SPAN[cut[0]]; cut[1] = lo + (hi - lo) * slider.value / 100; mid.disabled = slider.value == 50; document.getElementById("labDepthV").textContent = slider.value + "%"; };
   mid.onclick = e => { e.preventDefault(); slider.value = 50; slider.oninput(); };   // small reset: cut back to the middle
   function nearAngle(from, to) { while (to - from > Math.PI) to -= 2 * Math.PI; while (from - to > Math.PI) to += 2 * Math.PI; return to; }
   const cname = c => c.name + (c.net ? " network" : c.sys ? " system" : " circuit");
