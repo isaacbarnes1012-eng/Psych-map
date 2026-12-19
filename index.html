@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "a889aa5d5d23";
+  const BUILD = "03661a130bf6";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3379,6 +3379,22 @@ start();
     padding: 0 9px; font-size: 0.75rem; font-weight: 600; line-height: 1; display: flex; align-items: center; justify-content: center; }
   #labClear::after { content: ""; position: absolute; inset: -11px -6px; }   /* bigger tap area, same look */
   #labClear.show { visibility: visible; }
+  /* lock (Isaac 2026-12-19): a small round padlock on the same line. Locked = the brain cannot be turned, moved or zoomed by
+     dragging; taps still select parts and the view buttons still work. Dragging while locked makes the padlock wiggle. */
+  #labHint { flex: 1; }
+  #labLock { position: relative; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--muted); background: var(--bg);
+    color: var(--muted); box-sizing: border-box; padding: 0; display: flex; align-items: center; justify-content: center; pointer-events: auto; }
+  #lab #labLock, #lab #labClear { margin: 0 !important; }   /* host pages style buttons; these two must stay on one line */
+  #labLock svg { display: block; width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  #labLock::after { content: ""; position: absolute; inset: -11px -6px; }
+  #labLock .shut { display: none; }
+  #labLock.on { background: var(--accent); border-color: var(--accent); color: var(--onAccent, #0b0a1a); }
+  #labLock.on .shut { display: inline; } #labLock.on .open { display: none; }
+  #labLock.on rect { fill: currentColor; }
+  #labLock.nudge { animation: labNudge .3s ease; }
+  @keyframes labNudge { 25% { transform: translateX(-2px) rotate(-8deg); } 75% { transform: translateX(2px) rotate(8deg); } }
+  @media (prefers-reduced-motion: reduce) { #labLock.nudge { animation: none; } }
+  #lab.lockRight #labLock { order: 2; } #lab.lockRight #labClear { order: 3; }
   /* drop-down menu (Isaac 2026-12-18): Views and Structures each drop rounded boxes from the top bar, styled like the side
      menu. Structures has two boxes: the three layer buttons on one line, then the circuit options in a second box below.
      Together they are never taller than the gap above the brain (--dropMax, set in resize); a long box scrolls inside. */
@@ -3388,7 +3404,17 @@ start();
   @media (prefers-reduced-motion: reduce) { #labDrop { animation: none; } }
   .lbox { pointer-events: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.4);
     padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; flex: none; }
-  .lbox.lcircBox { display: none; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .lbox.lcircBox { display: none; flex: 0 1 auto; min-height: 0; position: relative; overflow: hidden; }
+  .lscroll { display: flex; flex-direction: column; gap: 6px; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; scroll-snap-type: y proximity; }
+  .lscroll .lchip { scroll-snap-align: start; }
+  .lscroll::-webkit-scrollbar { display: none; }
+  /* small scroll bar on the right edge of the list (Isaac 2026-12-19): shows there is more below, and can be dragged.
+     Drawn by the lab, because phones hide their own scroll bars. Lab colours: track = line colour, thumb = lavender. */
+  .lbar { display: none; position: absolute; top: 12px; bottom: 12px; right: 5px; width: 4px; border-radius: 2px; background: var(--line); touch-action: none; }
+  .lbar::after { content: ""; position: absolute; inset: 0 -8px; }
+  .lbar b { position: absolute; left: 0; top: 0; width: 100%; height: 30%; margin: 0 !important; border-radius: 2px; background: var(--accent); }
+  .lcircBox.scrolls .lbar { display: block; }
+  .lcircBox.scrolls .lscroll { padding-right: 10px; }
   #lab.listCirc .lbox.lcircBox, #lab.listNet .lbox.lcircBox { display: flex; }
   #labDrop .lrow { flex-wrap: wrap; overflow: visible; gap: 6px; }
   #labDrop #labLayers { flex-wrap: nowrap; }
@@ -3552,9 +3578,9 @@ start();
   <div id="labTop">
     <div id="labDrop">
     <div class="lpanel" data-p="views"><div class="lbox"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50" aria-label="Slice depth"><output id="labDepthV">50%</output><button id="labMid" class="lreset" type="button" aria-label="Back to the middle" title="Back to the middle"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5"/><path d="M2.6 2.4v2.9h2.9"/></svg></button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="92" aria-label="Slice opacity"><output id="labOpacV">92%</output><button id="labOpacR" class="lreset" type="button" aria-label="Back to 92%" title="Back to 92%"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5"/><path d="M2.6 2.4v2.9h2.9"/></svg></button></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="35" aria-label="Brain opacity"><output id="labBrainOpV">35%</output><button id="labBrainOpR" class="lreset" type="button" aria-label="Back to 35%" title="Back to 35%"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5"/><path d="M2.6 2.4v2.9h2.9"/></svg></button></label></div></div>
-    <div class="lpanel" data-p="structs"><div class="lbox"><div class="lrow" id="labLayers"></div></div><div class="lbox lcircBox"><div class="lrow lcirc" id="labCircA"></div><div class="lrow lcirc" id="labCircB"></div><div class="lrow lcirc" id="labCircC"><i>Chemical systems</i></div></div></div>
+    <div class="lpanel" data-p="structs"><div class="lbox"><div class="lrow" id="labLayers"></div></div><div class="lbox lcircBox"><div class="lscroll" id="labCircScroll"><div class="lrow lcirc" id="labCircA"></div><div class="lrow lcirc" id="labCircB"></div><div class="lrow lcirc" id="labCircC" aria-label="Chemical systems"></div></div><div class="lbar" id="labCircBar" aria-hidden="true"><b></b></div></div></div>
     </div>
-    <div id="labFoot"><div id="labHint"></div><button id="labClear" type="button">Clear all</button></div></div>
+    <div id="labFoot"><button id="labLock" type="button" aria-pressed="false" aria-label="Lock the brain in place" title="Lock the brain in place"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.6" y="7.2" width="8.8" height="6.2" rx="1.4"/><path class="shut" d="M5.6 7.2V5.4a2.4 2.4 0 0 1 4.8 0v1.8"/><path class="open" d="M5.6 7.2V5.4a2.4 2.4 0 0 1 4.6-1"/></svg></button><div id="labHint"></div><button id="labClear" type="button">Clear all</button></div></div>
   <div id="labCard" hidden><b id="labName"></b><em id="labBA"></em><span id="labActs"></span></div>
   <div id="labCtx" aria-live="polite"></div>
   <button id="labBack" class="sideArrow" aria-label="Back to the research library">‹</button>
@@ -6884,6 +6910,7 @@ start();
     LBL.top = topH;
     S = Math.min(W * 0.36, H * 0.23); CX = W / 2; CY = Math.max(H * (window.OUTSIDE_COPY ? 0.46 : 0.43), topH + 70 + S * 0.95);   // a little above the middle; outside copy (Home Screen) a bit lower (Isaac 2026-12-13)
     lab.style.setProperty("--dropMax", Math.max(96, Math.round(CY - S * 0.8 - document.getElementById("labBar").offsetHeight - 8 - 26)) + "px");   // the drop-down stops above the brain
+    setTimeout(barUI, 0);
     document.getElementById("labCard").style.top = (document.getElementById("labTop").offsetHeight + 6) + "px";
   }
   const light = () => false;   // the lab stays dark in both modes: the x-ray glow needs a dark background (2026-12-12)
@@ -7069,6 +7096,11 @@ start();
   // ---- interaction: drag to rotate, tap a region (or the cortex) to name it
   let drag = null;
   // Pinch to zoom and two-finger drag to move the view, 3D view only (Isaac 2026-12-12). A pinch never counts as a tap.
+  let locked = false; const lockBtn = document.getElementById("labLock");
+  function setLock(on) { locked = !!on; lockBtn.classList.toggle("on", locked); lockBtn.setAttribute("aria-pressed", locked);
+    const t = locked ? "Unlock the brain" : "Lock the brain in place"; lockBtn.title = t; lockBtn.setAttribute("aria-label", t); }
+  lockBtn.onclick = () => setLock(!locked);
+  const nudge = () => { lockBtn.classList.remove("nudge"); void lockBtn.offsetWidth; lockBtn.classList.add("nudge"); };
   const touches = new Map(); let pinch = null, gestured = false;
   const two = () => { const [a, b] = [...touches.values()]; return {d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2}; };
   function panBy(dx, dy) {   // move the camera so the brain follows the fingers
@@ -7085,17 +7117,19 @@ start();
   cv.addEventListener("pointermove", e => {
     if (!touches.has(e.pointerId)) return; touches.set(e.pointerId, {x: e.clientX, y: e.clientY});
     if (!pinch || touches.size < 2) return;
+    if (locked) { if (!pinch.nudged) { pinch.nudged = true; nudge(); } return; }
     const t = two();
     Z = Zto = Math.max(0.6, Math.min(1.9, pinch.Z * t.d / Math.max(20, pinch.d)));
     panBy(t.x - pinch.x, t.y - pinch.y); pinch.x = t.x; pinch.y = t.y;   // two-finger drag moves the view (Isaac 2026-12-12)
   });
   const lift = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
   cv.addEventListener("pointercancel", lift);
-  cv.addEventListener("wheel", e => { if (curView !== "whole") return; e.preventDefault(); Z = Zto = Math.max(0.6, Math.min(1.9, Z * Math.exp(-e.deltaY * 0.0015))); }, {passive: false});
+  cv.addEventListener("wheel", e => { if (curView !== "whole") return; e.preventDefault(); if (locked) return; Z = Zto = Math.max(0.6, Math.min(1.9, Z * Math.exp(-e.deltaY * 0.0015))); }, {passive: false});
   cv.addEventListener("pointermove", e => {
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (Math.abs(dx) + Math.abs(dy) > 5) drag.moved = true;
+    if (Math.abs(dx) + Math.abs(dy) > (locked ? 12 : 5)) { if (locked && !drag.moved) nudge(); drag.moved = true; }
+    if (locked) return;   // locked: the brain stays put; a tap still selects
     yaw = drag.yaw + dx * 0.005; pitch = Math.max(-1.4, Math.min(1.55, drag.pitch + dy * 0.005));
   });
   let lastTap = null;
@@ -7208,7 +7242,7 @@ start();
   const tabs = document.querySelectorAll("#labTabs button");
   function openTab(p) {   // p = "views" / "structs", or null to close
     tabs.forEach(x => { x.classList.toggle("on", x.dataset.p === p); x.setAttribute("aria-expanded", x.dataset.p === p); });
-    document.getElementById("labDrop").classList.toggle("open", !!p);
+    document.getElementById("labDrop").classList.toggle("open", !!p); setTimeout(barUI, 0);
     top.querySelectorAll(".lpanel").forEach(x => x.classList.toggle("open", x.dataset.p === p));
   }
   tabs.forEach(t => t.onclick = () => openTab(t.classList.contains("on") ? null : t.dataset.p));
@@ -7256,7 +7290,25 @@ start();
   // open one closes it and switches its selections off.
   const LAYERS = [["cortex", "Lobes & areas"], ["deep", "Deep structures"], ["circ", "Circuits", "circ"], ["circ", "Networks", "net"]];
   const lbox = document.getElementById("labLayers"), ckind = c => c.net ? "net" : "circ", anyOf = k => CIRCUITS.some(c => circ.has(c.id) && ckind(c) === k);
+  const cScroll = document.getElementById("labCircScroll"), cBar = document.getElementById("labCircBar"), cThumb = cBar.firstChild;
+  function barUI() {   // size and place the small scroll bar; hidden when the whole list fits
+    const chip = [...cScroll.querySelectorAll(".lchip")].find(x => x.offsetHeight);   // three rows at a time, never a row peeking out (Isaac 2026-12-19)
+    if (chip) cScroll.style.maxHeight = (chip.offsetHeight * 3 + 12) + "px";
+    const box = cScroll.parentNode, more = cScroll.scrollHeight - cScroll.clientHeight;
+    box.classList.toggle("scrolls", more > 2);
+    if (more <= 2) return;
+    const h = Math.max(0.2, cScroll.clientHeight / cScroll.scrollHeight);
+    cThumb.style.height = (h * 100) + "%"; cThumb.style.top = ((1 - h) * 100 * cScroll.scrollTop / more) + "%";
+  }
+  cScroll.addEventListener("scroll", barUI, {passive: true});
+  { let grab = null;   // drag the bar to scroll
+    const to = e => { const r = cBar.getBoundingClientRect(), more = cScroll.scrollHeight - cScroll.clientHeight, th = cThumb.offsetHeight;
+      cScroll.scrollTop = more * Math.max(0, Math.min(1, (e.clientY - r.top - th / 2) / Math.max(1, r.height - th))); };
+    cBar.addEventListener("pointerdown", e => { grab = e.pointerId; cBar.setPointerCapture(grab); to(e); e.preventDefault(); });
+    cBar.addEventListener("pointermove", e => { if (grab === e.pointerId) to(e); });
+    const end = e => { if (grab === e.pointerId) grab = null; }; cBar.addEventListener("pointerup", end); cBar.addEventListener("pointercancel", end); }
   function syncLayerBtns() {
+    setTimeout(barUI, 0);
     lbox.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.c ? clist === b.dataset.c || anyOf(b.dataset.c) : layer[b.dataset.l]));
     lab.classList.toggle("listCirc", clist === "circ"); lab.classList.toggle("listNet", clist === "net");
   }
@@ -7524,7 +7576,7 @@ start();
     if (d.to === "library" && dx > 0) setMode("library");
   }, {passive: true});
   window.addEventListener("resize", () => { if (lab.classList.contains("open")) resize(); });
-  window.brainLab = {labelState: () => ({settled: !!LBL.fixed, names: LBL.fixed ? LBL.fixed.length : 0, stillMs: Math.round(performance.now() - LBL.moved)}), zoomIn: () => doZoom(), showCondition, clearCondition, clearAll, stepOut, setLayer, layers: () => ({...layer}), setMode, pick, pickGyrus, selectGroup, zoomTo, state: () => ({zoomed, selGrp, sel, selG, Z}), debugLabels: () => debugLabels(), pickAt: (x, y) => pickMesh(x, y), toggle: id => chipOf[id].click(), view: k => [...top.querySelectorAll(".lchip")].find(b => b.dataset.v === k).click()};
+  window.brainLab = {labelState: () => ({settled: !!LBL.fixed, names: LBL.fixed ? LBL.fixed.length : 0, stillMs: Math.round(performance.now() - LBL.moved)}), zoomIn: () => doZoom(), showCondition, clearCondition, clearAll, setLock, locked: () => locked, stepOut, setLayer, layers: () => ({...layer}), setMode, pick, pickGyrus, selectGroup, zoomTo, state: () => ({zoomed, selGrp, sel, selG, Z}), debugLabels: () => debugLabels(), pickAt: (x, y) => pickMesh(x, y), toggle: id => chipOf[id].click(), view: k => [...top.querySelectorAll(".lchip")].find(b => b.dataset.v === k).click()};
 })();
 </script>
 
