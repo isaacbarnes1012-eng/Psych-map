@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "214132d36a7a";
+  const BUILD = "25f98ec1e37d";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3374,11 +3374,11 @@ start();
      below the Structures button. Shown only while something is selected. It sits at the right end of the hint line, so
      with a menu open it moves to just below the menu instead of covering it. */
   #labFoot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
-  #labClear { position: relative; flex: none; height: 22px; visibility: hidden; pointer-events: auto; white-space: nowrap;
+  #labClear { position: relative; flex: none; height: 22px; pointer-events: auto; white-space: nowrap;
     border-radius: 999px; border: 1.5px solid #ff6b6b; background: var(--bg); color: #ff6b6b; box-sizing: border-box;
-    padding: 0 9px; font-size: 0.75rem; font-weight: 600; line-height: 1; display: flex; align-items: center; justify-content: center; }
+    padding: 0 9px; font-size: 0.75rem; font-weight: 600; line-height: 1; display: none; align-items: center; justify-content: center; }
   #labClear::after { content: ""; position: absolute; inset: -11px -6px; }   /* bigger tap area, same look */
-  #labClear.show { visibility: visible; }
+  #labClear.show { display: flex; }
   /* lock (Isaac 2026-12-19): a small round padlock on the same line. Locked = the brain cannot be turned, moved or zoomed by
      dragging; taps still select parts and the view buttons still work. Dragging while locked makes the padlock wiggle. */
   #labHint { flex: 1; }
@@ -3440,7 +3440,10 @@ start();
   #labDepth input { width: 150px; accent-color: var(--accent); }
   /* small reset icon beside each slider's percentage (Isaac 2026-12-19; was a "middle" word button on Depth only) */
   .lreset { border: 0; background: transparent; color: var(--muted); padding: 3px; margin-left: -4px; opacity: .8; display: flex; flex: none; }
-  .lreset svg { display: block; width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  /* our own drawing (Isaac 2026-12-19): a thick counter-clockwise arc with a solid arrowhead at the top left */
+  .lreset svg { display: block; width: 16px; height: 16px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  .lreset .arc { stroke-width: 2.4; }
+  .lreset .head { fill: currentColor; stroke-width: 1.2; }
   .lreset:disabled { opacity: .25; }
   #labDepth span { width: 34px; }
   #labDepth output { width: 32px; font-variant-numeric: tabular-nums; }
@@ -3577,7 +3580,7 @@ start();
     <div id="labTabs" role="group" aria-label="Controls"><button data-p="views" aria-expanded="false">Views</button><button data-p="structs" aria-expanded="false">Structures</button></div></div>
   <div id="labTop">
     <div id="labDrop">
-    <div class="lpanel" data-p="views"><div class="lbox"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50" aria-label="Slice depth"><output id="labDepthV">50%</output><button id="labMid" class="lreset" type="button" aria-label="Back to the middle" title="Back to the middle"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5"/><path d="M2.6 2.4v2.9h2.9"/></svg></button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="92" aria-label="Slice opacity"><output id="labOpacV">92%</output><button id="labOpacR" class="lreset" type="button" aria-label="Back to 92%" title="Back to 92%"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5"/><path d="M2.6 2.4v2.9h2.9"/></svg></button></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="35" aria-label="Brain opacity"><output id="labBrainOpV">35%</output><button id="labBrainOpR" class="lreset" type="button" aria-label="Back to 35%" title="Back to 35%"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5"/><path d="M2.6 2.4v2.9h2.9"/></svg></button></label></div></div>
+    <div class="lpanel" data-p="views"><div class="lbox"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50" aria-label="Slice depth"><output id="labDepthV">50%</output><button id="labMid" class="lreset" type="button" aria-label="Back to the middle" title="Back to the middle"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.5 6.4 7.1 6.75 4.45 2.9z"/></svg></button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="92" aria-label="Slice opacity"><output id="labOpacV">92%</output><button id="labOpacR" class="lreset" type="button" aria-label="Back to 92%" title="Back to 92%"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.5 6.4 7.1 6.75 4.45 2.9z"/></svg></button></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="35" aria-label="Brain opacity"><output id="labBrainOpV">35%</output><button id="labBrainOpR" class="lreset" type="button" aria-label="Back to 35%" title="Back to 35%"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.5 6.4 7.1 6.75 4.45 2.9z"/></svg></button></label></div></div>
     <div class="lpanel" data-p="structs"><div class="lbox"><div class="lrow" id="labLayers"></div></div><div class="lbox lcircBox"><div class="lscroll" id="labCircScroll"><div class="lrow lcirc" id="labCircA"></div><div class="lrow lcirc" id="labCircB"></div><div class="lrow lcirc" id="labCircC" aria-label="Chemical systems"></div></div><div class="lbar" id="labCircBar" aria-hidden="true"><b></b></div></div></div>
     </div>
     <div id="labFoot"><button id="labLock" type="button" aria-pressed="false" aria-label="Lock the brain in place" title="Lock the brain in place"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.6" y="7.2" width="8.8" height="6.2" rx="1.4"/><path class="shut" d="M5.6 7.2V5.4a2.4 2.4 0 0 1 4.8 0v1.8"/><path class="open" d="M5.6 7.2V5.4a2.4 2.4 0 0 1 4.6-1"/></svg></button><div id="labHint"></div><button id="labClear" type="button">Clear all</button></div></div>
