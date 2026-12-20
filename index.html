@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "195f025b9531";
+  const BUILD = "1b2395210b4c";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -4167,37 +4167,39 @@ start();
     R("heart", "Heart (body)", [[-12, 22, -335]], 45, null, {body: true, from: "dvc", far: true, tieAt: [[11, 15.1, -261.4]]}),
     R("gut", "Stomach and gut (body)", [[-42, 18, -432]], 40, null, {body: true, from: "dvc", far: true, tieAt: [[-25.5, 18, -366]]}),
     // Cranial nerves (atlas 1.4.12, Isaac 2026-12-20): their own layer and button in Structures; shapes come from deep.json
-    R("cn1", "Olfactory nerve (I)", both(11, 40, -26), 4, null),
-    R("cn2", "Optic nerve (II)", both(7, 10, -20.5), 4, null),
-    R("cn3", "Oculomotor nerve (III)", both(6, -9, -19), 3, null),
-    R("cn4", "Trochlear nerve (IV)", both(15, -31, -16), 3, null),
-    R("cn5", "Trigeminal nerve (V)", both(25, -7, -35), 5, null),
-    R("cn6", "Abducens nerve (VI)", both(5, -15, -41), 3, null),
-    R("cn7", "Facial nerve (VII)", both(17, -26, -43.5), 3, null),
-    R("cn8", "Vestibulocochlear nerve (VIII)", both(17, -33, -45.7), 3, null),
-    R("cn9", "Glossopharyngeal nerve (IX)", both(13, -34, -55.7), 3, null),
-    R("cn10", "Vagus nerve (X)", both(14, -37, -61), 3, null),
-    R("cn11", "Accessory nerve (XI)", both(12, -42, -67), 3, null),
-    R("cn12", "Hypoglossal nerve (XII)", both(8, -28, -61.5), 3, null),
+    R("cn1", "Olfactory nerve (I)", both(11, 49, -26.3), 4, null),
+    R("cn2", "Optic nerve (II)", both(13, 18, -25), 4, null),
+    R("cn3", "Oculomotor nerve (III)", both(9, -3, -21.5), 3, null),
+    R("cn4", "Trochlear nerve (IV)", both(17, -25, -18), 3, null),
+    R("cn5", "Trigeminal nerve (V)", both(25.5, -6, -34.8), 5, null),
+    R("cn6", "Abducens nerve (VI)", both(6.5, -9, -38.5), 3, null),
+    R("cn7", "Facial nerve (VII)", both(24, -26.5, -43), 3, null),
+    R("cn8", "Vestibulocochlear nerve (VIII)", both(24, -34, -45.5), 3, null),
+    R("cn9", "Glossopharyngeal nerve (IX)", both(20, -32, -58.5), 3, null),
+    R("cn10", "Vagus nerve (X)", both(21, -36.5, -65), 3, null),
+    R("cn11", "Accessory nerve (XI)", both(20, -41, -66), 3, null),
+    R("cn12", "Hypoglossal nerve (XII)", both(11, -23, -64), 3, null),
+    // Where the cranial nerves go (Isaac 2026-12-20: a picked nerve works exactly like a circuit). These stops show only
+    // while a nerve's pathway is on (`cnt`: no layer of their own). Rough textbook spots in the head and neck, NOT from a scan.
+    R("t_nose", "Nasal cavity", both(5, 54, -44), 4, null, {cnt: true}),
+    R("t_eom", "Eye muscles", both(30, 44, -30), 4, null, {cnt: true}),
+    R("t_so", "Superior oblique muscle", both(22, 52, -28), 4, null, {cnt: true}),
+    R("t_lr", "Lateral rectus muscle", both(42, 50, -38), 4, null, {cnt: true}),
+    R("t_v1", "Ophthalmic division (V1)", both(26, 78, -8), 4, null, {cnt: true}),
+    R("t_v2", "Maxillary division (V2)", both(38, 62, -58), 4, null, {cnt: true}),
+    R("t_v3", "Mandibular division (V3)", both(40, 40, -96), 4, null, {cnt: true}),
+    R("t_par", "Parotid gland", both(58, 8, -66), 5, null, {cnt: true}),
+    R("t_tonf", "Tongue, front two-thirds", [[0, 68, -80]], 5, null, {cnt: true}),
+    R("t_lac", "Lacrimal gland", both(44, 60, -26), 4, null, {cnt: true}),
+    R("t_ear", "Inner ear", both(38, -32, -44), 4, null, {cnt: true}),
+    R("t_tonb", "Tongue, back third", [[0, 24, -90]], 5, null, {cnt: true}),
+    R("t_thr", "Throat", [[0, 6, -102]], 5, null, {cnt: true}),
+    R("t_lar", "Recurrent laryngeal nerve", [[0, 10, -128]], 5, null, {cnt: true}),
+    R("t_abd", "Toward the chest and abdomen", both(18, -8, -165), 5, null, {cnt: true}),
+    R("t_scm", "Sternocleidomastoid and trapezius", both(46, -40, -135), 5, null, {cnt: true}),
+    R("t_tonm", "Tongue muscles", [[0, 46, -84]], 5, null, {cnt: true}),
   ];
   const byId = Object.fromEntries(REGIONS.map(r => [r.id, r]));
-  // Where each cranial nerve goes (MNI mm, left side; mirrored for the right): from = the cut end of its root stub,
-  // to = [name, spot] for each place it serves. Spots are rough textbook places in the head and neck, NOT from a scan.
-  // The names are plain place names taken from the nerve's quoted source (Romano 2019; Breit 2018 for the vagus).
-  const CN_TO = {
-    cn1: {from: [11, 49, -26.3], to: [["Nasal cavity", [5, 54, -44]]]},
-    cn2: {from: [13, 18, -25], to: [["Eyeball", [31, 47, -37]]]},
-    cn3: {from: [9, -3, -21.5], to: [["Eye muscles", [29, 50, -32]]]},
-    cn4: {from: [17, -25, -18], to: [["Superior oblique muscle", [23, 54, -27]]]},
-    cn5: {from: [25.5, -6, -34.8], to: [["Ophthalmic (V1)", [26, 78, -8], [24.6, 2, -30.2]], ["Maxillary (V2)", [38, 62, -58], [30, 2, -37.8]], ["Mandibular (V3)", [40, 40, -96], [30, -6.8, -46.5]]]},   // each division leaves from its own prong
-    cn6: {from: [6.5, -9, -38.5], to: [["Lateral rectus muscle", [41, 52, -38]]]},
-    cn7: {from: [24, -26.5, -43], to: [["Parotid gland", [58, 8, -66]], ["Tongue (front)", [6, 70, -78]], ["Lacrimal gland", [44, 60, -26]]]},
-    cn8: {from: [24, -34, -45.5], to: [["Cochlea", [36, -30, -44]], ["Balance organ", [42, -40, -42]]]},
-    cn9: {from: [20, -32, -58.5], to: [["Tongue (back)", [10, 22, -90]], ["Throat", [14, 4, -100]]]},
-    cn10: {from: [21, -36.5, -65], to: [["Voice box", [9, 8, -128]], ["To heart and gut", [16, -4, -165]]]},
-    cn11: {from: [20, -41, -66], to: [["Sternocleidomastoid", [48, -22, -128]], ["Trapezius muscle", [44, -62, -150]]]},
-    cn12: {from: [11, -23, -64], to: [["Tongue muscles", [8, 44, -84]]]},
-  };
 
   // Circuits: edges [from, to, two-way?]. "inh" edges are drawn dashed (feedback that turns the system down).
   const CIRCUITS = [
@@ -4249,6 +4251,22 @@ start();
      edges: [["lc", "pfc"], ["lc", "hip"], ["lc", "amy"], ["lc", "acc"], ["pfc", "lc"], ["lc", "sc"], ["sc", "adr"]]},
     {id: "ach", sys: true, name: "Acetylcholine", color: "#d99bff", link: null, cap: "Basal forebrain sends acetylcholine to the cortex, hippocampus and amygdala",
      edges: [["bf", "pfc"], ["bf", "hip"], ["bf", "amy"]]},
+    // Cranial nerves (atlas 1.4.12, Isaac 2026-12-20): each nerve is a pathway from its root to the places it serves and
+    // looks and works exactly like a circuit (glow, pulses, steps on the card). `cn: true` keeps them out of Systems:
+    // their chips sit in the Structures list under the Cranial nerves button. An arrow runs the way the quoted step says
+    // (toward the brain for smell, sight, hearing and taste; out to a muscle or gland). Every step is quoted (functions.json).
+    {id: "n1", cn: "cn1", name: "Olfactory (I)", color: "#ffd166", link: null, cap: "Cranial nerve I", edges: [["t_nose", "cn1"]]},
+    {id: "n2", cn: "cn2", name: "Optic (II)", color: "#b37cff", link: null, cap: "Cranial nerve II", edges: [["eye", "cn2"]]},
+    {id: "n3", cn: "cn3", name: "Oculomotor (III)", color: "#4f9dff", link: null, cap: "Cranial nerve III", edges: [["cn3", "t_eom"]]},
+    {id: "n4", cn: "cn4", name: "Trochlear (IV)", color: "#7ee081", link: null, cap: "Cranial nerve IV", edges: [["cn4", "t_so"]]},
+    {id: "n5", cn: "cn5", name: "Trigeminal (V)", color: "#2fd4c4", link: null, cap: "Cranial nerve V", edges: [["cn5", "t_v1"], ["cn5", "t_v2"], ["cn5", "t_v3"]]},
+    {id: "n6", cn: "cn6", name: "Abducens (VI)", color: "#ff9f40", link: null, cap: "Cranial nerve VI", edges: [["cn6", "t_lr"]]},
+    {id: "n7", cn: "cn7", name: "Facial (VII)", color: "#ff7eb6", link: null, cap: "Cranial nerve VII", edges: [["cn7", "t_par"], ["t_tonf", "cn7"], ["cn7", "t_lac"]]},
+    {id: "n8", cn: "cn8", name: "Vestibulocochlear (VIII)", color: "#ffb347", link: null, cap: "Cranial nerve VIII", edges: [["t_ear", "cn8"]]},
+    {id: "n9", cn: "cn9", name: "Glossopharyngeal (IX)", color: "#9ad0ff", link: null, cap: "Cranial nerve IX", edges: [["t_tonb", "cn9"], ["t_thr", "cn9"]]},
+    {id: "n10", cn: "cn10", name: "Vagus (X)", color: "#c8e86b", link: null, cap: "Cranial nerve X", edges: [["cn10", "t_lar"], ["cn10", "t_abd"]]},   // its reach to the heart and gut is the Vagus circuit in Systems (those organs sit far below, at life size)
+    {id: "n11", cn: "cn11", name: "Accessory (XI)", color: "#ff6b6b", link: null, cap: "Cranial nerve XI", edges: [["cn11", "t_scm"]]},
+    {id: "n12", cn: "cn12", name: "Hypoglossal (XII)", color: "#d99bff", link: null, cap: "Cranial nerve XII", edges: [["cn12", "t_tonm"]]},
   ];
 
   // ---- the cortex: a real brain shape (ICBM 2009 template, made by learn/brain.py into brain.json), drawn with
@@ -5988,6 +6006,150 @@ start();
     "src": "breit",
     "quote": "[The vagus nerve's] activation leads to the release of acetylcholine (ACh) at the synaptic junction with secreting cells, intrinsic nervous fibers, and smooth muscles …"
    }
+  },
+  "n1": {
+   "src": "romano",
+   "quote": "The olfactory nerve is a sensitive nerve that conveys olfactory stimuli from the nasal cavity to the brain …",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "The olfactory nerve is a sensitive nerve that conveys olfactory stimuli from the nasal cavity to the brain …"
+    }
+   ]
+  },
+  "n2": {
+   "src": "mlpoptic",
+   "quote": "The optic nerve is a bundle of more than 1 million nerve fibers that carry visual messages.",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "Optic nerve emerges from the posterior pole of the ocular globe."
+    }
+   ]
+  },
+  "n3": {
+   "src": "romano",
+   "quote": "The oculomotor nerve has a somatic motor function of most ocular estrinsic muscles (inferior, superior, middle rectus, inferior oblique, and levator palpebrae superior muscles) and a parasympathetic function (ciliaris and sphincter pupillae muscles) …",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "The oculomotor nerve has a somatic motor function of most ocular estrinsic muscles (inferior, superior, middle rectus, inferior oblique, and levator palpebrae superior muscles) and a parasympathetic function (ciliaris and sphincter pupillae muscles) …"
+    }
+   ]
+  },
+  "n4": {
+   "src": "romano",
+   "quote": "The trochlear nerve innervates only the superior oblique muscle.",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "The trochlear nerve innervates only the superior oblique muscle."
+    }
+   ]
+  },
+  "n5": {
+   "src": "romano",
+   "quote": "The trigeminal nerve is the largest cranial nerve, composed of sensory and motor roots …",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "The ophthalmic division exits the skull via the superior orbital fissure (with the III, IV, VI cranial nerves and the superior ophthalmic vein)."
+    },
+    {
+     "src": "romano",
+     "quote": "The maxillary division exits the skull through the foramen rotundum and crosses the pterygopalatine fossa."
+    },
+    {
+     "src": "romano",
+     "quote": "The mandibular division (V3) exits the skull via the foramen ovale and passes in the infratemporal fossa, where it divides into some branches (meningeal branch, medial and lateral pterygoid nerves, masseteric nerve, deep temporal nerve, buccal nerve, auriculotemporal nerve, lingual nerve, and inferior alveolar nerve) …"
+    }
+   ]
+  },
+  "n6": {
+   "src": "romano",
+   "quote": "Finally, [the abducens nerve] enters the orbit via the superior orbital fissure to innervate the lateral rectus muscle …",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "Finally, [the abducens nerve] enters the orbit via the superior orbital fissure to innervate the lateral rectus muscle …"
+    }
+   ]
+  },
+  "n7": {
+   "src": "romano",
+   "quote": "The facial nerve is a mixed nerve and consists of two portions: the proper VII nerve (whit motor function) and the intermediate nerve (with sensory and parasympathetic motor fibers) …",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "The nerve exits the skull base at the stylomastoid foramen and reaches the parotid gland …"
+    },
+    {
+     "src": "romano",
+     "quote": "The afferent sensory fibers that originate from receptors of the first two-thirds of the tongue arrive at the geniculate ganglion, via the chorda tympani."
+    },
+    {
+     "src": "romano",
+     "quote": "At the geniculate ganglion, the great petrosal nerve provides parasympathetic fibers for the lacrimal gland and the mucosa of mouth, nose, and pharynx …"
+    }
+   ]
+  },
+  "n8": {
+   "src": "romano",
+   "quote": "The vestibulocochlear nerve is formed by two nerves: the cochlear nerve that transmits sound and originates in the cochlear membrane, and the vestibular nerve (divided in superior and inferior) that controls balance and originates from the ciliary sensory cells in the membranous labyrinth …",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "The vestibulocochlear nerve is formed by two nerves: the cochlear nerve that transmits sound and originates in the cochlear membrane, and the vestibular nerve (divided in superior and inferior) that controls balance and originates from the ciliary sensory cells in the membranous labyrinth …"
+    }
+   ]
+  },
+  "n9": {
+   "src": "romano",
+   "quote": "The glossopharyngeal nerve is a mixed sensory, motor, and secretory nerve.",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "Its lingual branch ends in the posterior sublingual space, to innervate the posterior third of the tongue (taste and sensory)."
+    },
+    {
+     "src": "romano",
+     "quote": "Other nervous branches of the extracranial segment of IX nerve are pharyngeal (sensation from posterior oropharynx and soft palate), sinus nerve (parasympathetic supply to carotid body and sinus), stylopharyngeus (motor innervation to the stylopharyngeus muscle), and tympanic branch or Jacobson nerve (sensory information from the middle ear) …"
+    }
+   ]
+  },
+  "n10": {
+   "src": "breit",
+   "quote": "[The vagus nerve] establishes one of the connections between the brain and the gastrointestinal tract and sends information about the state of the inner organs to the brain via afferent fibers.",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "Successively, [the vagus nerve] descends vertically in the retrostyloid space together with the carotid artery, to join the upper mediastinum where it gives off the recurrent laryngeal nerve."
+    },
+    {
+     "src": "romano",
+     "quote": "Successively, the vagus nerve enters the abdominal cavity through the esophageal hiatus …"
+    }
+   ]
+  },
+  "n11": {
+   "src": "romano",
+   "quote": "The accessory nerve has both cranial and spinal roots …",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "… spinal roots descend laterally to the internal carotid artery and internal jugular vein, and achieve the sternocleidomastoid and trapezius muscle …"
+    }
+   ]
+  },
+  "n12": {
+   "src": "romano",
+   "quote": "[The hypoglossal nerve] exits the skull trough the hypoglossal canal and then runs medial to the glossopharyngeal, vagus, and accessory nerves, deeply to the digastric muscle, to innervate a large part of extrinsic and intrinsic tongue muscles …",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "[The hypoglossal nerve] exits the skull trough the hypoglossal canal and then runs medial to the glossopharyngeal, vagus, and accessory nerves, deeply to the digastric muscle, to innervate a large part of extrinsic and intrinsic tongue muscles …"
+    }
+   ]
   }
  }
 };
@@ -7531,7 +7693,7 @@ start();
   // layers (Isaac 2026-12-11): Lobes & areas / Deep structures / Circuits & networks, each on or off, one always on.
   // A layer that is off is not drawn at all (the cortex stays as a faint ghost), except parts lit by a chosen circuit.
   const layer = {cortex: true, deep: false, circ: false, body: false, cn: false};
-  const kindOf = k => (GYRI[k] || (byId[k] && byId[k].mesh)) ? "cortex" : GRP.body.parts.includes(k) ? "body" : GRP.cn.parts.includes(k) ? "cn" : "deep";
+  const kindOf = k => (GYRI[k] || (byId[k] && byId[k].mesh)) ? "cortex" : GRP.body.parts.includes(k) ? "body" : GRP.cn.parts.includes(k) ? "cn" : byId[k] && byId[k].cnt ? "cnt" : "deep";
   const grpOn = g => layer[GRP[g].layer || "cortex"];
   const partOn = k => layer[kindOf(k)] || !!onCircuit(k) || !!litGyri()[k];
   const partsOf = g => GRP[g].parts.filter(partOn);
@@ -7549,6 +7711,7 @@ start();
     const lit = litGyri();
     if (!layer.cortex) for (let i = 0; i < BR.nv; i++) T[4 * i + 3] = -2;   // ghost outline only (the dark brain is intended, Isaac 2026-12-20)
     // (circuits light only their own areas, not whole lobes: Isaac 2026-12-11 wanted only the involved parts to show)
+    if (layer.cn) for (const k of ["mid", "pons", "med"]) paint(k, "#ffffff", 0.55);   // the brainstem shows pale like the roots, so they are seen leaving it (Isaac 2026-12-20)
     for (const k in lit) paint(k, lit[k], 0.85);
     if (zoomed) for (const k of GRP[zoomed].parts) if (!lit[k] && FUNC.parts[k]) paint(k, catOf(k)[1], 0.6);   // zoomed in: each area in its function's colour
     if (selGrp) for (const k of GRP[selGrp].parts) paint(k, "#ffe9a8", 0.75);
@@ -7780,25 +7943,6 @@ start();
       ctx.strokeStyle = hexA(col, 0.18); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.quadraticCurveTo(M.x, M.y, B.x, B.y); ctx.stroke();
       ctx.strokeStyle = hexA(col, 0.8); ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
       }
-    }
-    // cranial nerves (Isaac 2026-12-20): the solid shapes are only the roots; a picked nerve shows where it goes as thin
-    // circuit-style lines from the end of its root to each place it serves, each named at its far end
-    if (CN_TO[sel] && partOn(sel) && curView === "whole") {
-      const T = CN_TO[sel], lf2 = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
-      ctx.save(); ctx.lineCap = "round"; ctx.textAlign = "center";
-      const placed = [];
-      for (const sx of [-1, 1]) for (const [name, to, f0] of T.to) {
-        const fr = f0 || T.from, pa = M(sx * fr[0], fr[1], fr[2]), pb = M(sx * to[0], to[1], to[2]);
-        const A = proj(pa), B = proj(pb), Mi = proj([(pa[0] + pb[0]) / 2 + sx * 0.03, (pa[1] + pb[1]) / 2 + 0.03, (pa[2] + pb[2]) / 2]);
-        ctx.strokeStyle = hexA("#ffe9a8", 0.18); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.quadraticCurveTo(Mi.x, Mi.y, B.x, B.y); ctx.stroke();
-        ctx.strokeStyle = hexA("#ffe9a8", 0.85); ctx.lineWidth = 1.6; ctx.stroke();
-        ctx.fillStyle = "#ffe9a8"; ctx.beginPath(); ctx.arc(B.x, B.y, 3, 0, 7); ctx.fill();
-        if (sx === -1) { ctx.font = `600 ${(11 * lf2).toFixed(1)}px ${getComputedStyle(document.documentElement).getPropertyValue("--fb").trim() || "system-ui, sans-serif"}`; ctx.strokeStyle = "rgba(0,0,0,.75)"; ctx.lineWidth = 3; 
-          const w = ctx.measureText(name).width / 2 + 4, hh = 13 * lf2, x = Math.max(w + 4, Math.min(W - w - 4, B.x)); let y = Math.max((LBL.top || 0) + hh + 2, Math.min(H - 6, B.y - 8));
-          for (let n = 0; n < 6 && placed.some(o => Math.abs(o.x - x) < o.w + w && Math.abs(o.y - y) < hh); n++) y += hh;   // names never sit on each other
-          placed.push({x, y, w}); ctx.strokeText(name, x, y); ctx.fillText(name, x, y); }
-      }
-      ctx.restore();
     }
     // circuits: glowing curved pathways with pulses travelling along them
     const time = (t || 0) / 1000;
@@ -8147,7 +8291,7 @@ start();
   slider.oninput = () => { if (!cut) return; SL.moving = true; clearTimeout(SL.mt); SL.mt = setTimeout(() => { SL.moving = false; }, 180); const [lo, hi] = SPAN[cut[0]]; cut[1] = lo + (hi - lo) * slider.value / 100; mid.disabled = slider.value == 50; fillOf(slider); document.getElementById("labDepthV").textContent = slider.value + "%"; };
   mid.onclick = e => { e.preventDefault(); slider.value = 50; slider.oninput(); };   // small reset: cut back to the middle
   function nearAngle(from, to) { while (to - from > Math.PI) to -= 2 * Math.PI; while (from - to > Math.PI) to += 2 * Math.PI; return to; }
-  const cname = c => c.name + (c.net ? " network" : c.sys ? " system" : " circuit");
+  const cname = c => c.cn ? byId[c.cn].name : c.name + (c.net ? " network" : c.sys ? " system" : " circuit");
   const cbox = document.getElementById("labCirc"), cap = document.getElementById("labCap"), chipOf = {};
   for (const c of CIRCUITS) {
     const b = document.createElement("button"); b.className = "lchip"; b.textContent = c.name;
@@ -8156,12 +8300,12 @@ start();
       b.classList.toggle("on", circ.has(c.id)); b.style.color = circ.has(c.id) ? c.color : "";
       const last = CIRCUITS.filter(x => circ.has(x.id)).pop();
       cap.textContent = last ? last.cap : "";
-      if (circ.has(c.id) && !layer.circ) setLayer("circ", true);
+      if (circ.has(c.id) && !c.cn && !layer.circ) setLayer("circ", true);
       if (circ.has(c.id)) { card(cname(c), c.link); cardFor = {c: c.id}; }
       else if (cardName === cname(c)) { if (last) { card(cname(last), last.link); cardFor = {c: last.id}; } else card(); }   // switched off: its tab goes too
       syncMenu(); retint(); syncLayerBtns();
     };
-    document.getElementById(c.net ? "labCircB" : c.sys ? "labCircC" : "labCircA").appendChild(b); chipOf[c.id] = b;
+    document.getElementById(c.cn ? "labStrD" : c.net ? "labCircB" : c.sys ? "labCircC" : "labCircA").appendChild(b); chipOf[c.id] = b;
   }
   // the three layer buttons
   // Layer buttons. "Circuits" and "Networks" are two buttons over the one circuits layer (Isaac 2026-12-19): each shows its
@@ -8172,13 +8316,12 @@ start();
   // leaves each menu room to grow.
   const LAYERS = [["cortex", "Lobes & areas"], ["deep", "Deep structures"], ["body", "Body links"], ["cn", "Cranial nerves"], ["circ", "Circuits", "circ"], ["circ", "Networks", "net"], ["circ", "Chemicals", "chem", "Chemical systems"]];
   const KINDS = ["circ", "net", "chem"];
-  const lbox = document.getElementById("labLayers"), sysBox = document.getElementById("labSys"), layerBtns = () => [...lbox.querySelectorAll("button"), ...sysBox.querySelectorAll("button")], ckind = c => c.net ? "net" : c.sys ? "chem" : "circ", anyOf = k => CIRCUITS.some(c => circ.has(c.id) && ckind(c) === k);
+  const lbox = document.getElementById("labLayers"), sysBox = document.getElementById("labSys"), layerBtns = () => [...lbox.querySelectorAll("button"), ...sysBox.querySelectorAll("button")], ckind = c => c.cn ? "cn" : c.net ? "net" : c.sys ? "chem" : "circ", anyOf = k => CIRCUITS.some(c => circ.has(c.id) && ckind(c) === k);
   // pick lists in Structures: lobes (each selects the whole lobe), deep structures and body links (each selects the part)
   let slist = null, cnTurned = false; const strChips = [];
   for (const [lid, box, items] of [["cortex", "labStrA", TREE.filter(g => !g.layer).map(g => ["g", g.id, g.name.replace(" lobe", "")])],
                                    ["deep", "labStrB", GRP.deep.parts.map(k => ["p", k, short(byId[k].name).replace(/ \(.*\)$/, "")])],
-                                   ["body", "labStrC", GRP.body.parts.map(k => ["p", k, short(byId[k].name)])],
-                                   ["cn", "labStrD", GRP.cn.parts.map(k => ["p", k, byId[k].name.replace(" nerve", "")])]]) {
+                                   ["body", "labStrC", GRP.body.parts.map(k => ["p", k, short(byId[k].name)])]]) {   // (the Cranial nerves list, #labStrD, holds the nerve pathways' own chips, like a Systems list)
     for (const [kind, id, name] of items) {
       const b = document.createElement("button"); b.className = "lchip"; b.textContent = name; b.type = "button";
       const isOn = () => kind === "g" ? selGrp === id : sel === id;
@@ -8222,7 +8365,7 @@ start();
     }
     if (id === "circ" && !on) clist = null;
     lab.classList.toggle("circOn", layer.circ);
-    if (id === "circ" && !on) { for (const c of CIRCUITS) if (circ.has(c.id)) chipOf[c.id].click(); }
+    if ((id === "circ" || id === "cn") && !on) { for (const c of CIRCUITS) if (circ.has(c.id) && !c.cn === (id === "circ")) chipOf[c.id].click(); }
     if (zoomed && !grpOn(zoomed)) zoomTo(null);
     if (selGrp && !grpOn(selGrp)) clearSel();
     if ((selG && !partOn(selG)) || (sel && !partOn(sel))) clearSel();
@@ -8245,7 +8388,7 @@ start();
     rows.push({h});
   }
   head("Circuits");
-  for (const c of CIRCUITS.filter(c => !c.net)) row("c", c.id, c.name, "", c.color, "circuit " + c.cap);
+  for (const c of CIRCUITS.filter(c => !c.net && !c.cn)) row("c", c.id, c.name, "", c.color, "circuit " + c.cap);
   head("Networks");
   for (const c of CIRCUITS.filter(c => c.net)) row("c", c.id, c.name, "", c.color, "network " + c.cap);
   for (const g of TREE) {
