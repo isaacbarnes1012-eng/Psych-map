@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "f8e42cb6db86";
+  const BUILD = "3c27a1cc0c17";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3869,7 +3869,8 @@ start();
   #labDrop .lchip { background: var(--bg); }
   .lpanel { display: none; flex-direction: column; gap: 6px; min-height: 0; }
   .lpanel.open { display: flex; }
-  .lpanel[data-p="structs"] { max-height: var(--dropMax, 170px); }   /* only the long lists are capped; the Views box is always whole, so it never spills onto the lock row */
+  /* no height cap on the panels (Isaac 2026-12-20): on his phone the cap squeezed the list to one row with the next one
+     peeking. The list itself is two rows tall (barUI), so the menu stays short and both rows always show whole. */
   .lrow { display: flex; gap: 5px; align-items: center; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
   .lrow::-webkit-scrollbar { display: none; }
   .lrow .lchip { flex: none; padding: 5px 8px; font-size: 0.75rem; }
@@ -7280,7 +7281,7 @@ start();
     // borders between areas only inside the group you zoomed into (Isaac 2026-12-12: seams elsewhere looked ugly)
     if (layer.cortex && zoomed) for (let i = 0; i < BR.nv; i++) if (BR.border[i] && GRP[zoomed].parts.includes(LABELS[BR.lab[i]])) { T[4 * i + 3] = 0.3; }
     const lit = litGyri();
-    if (!layer.cortex) for (let i = 0; i < BR.nv; i++) T[4 * i + 3] = -2;   // ghost outline only
+    if (!layer.cortex) for (let i = 0; i < BR.nv; i++) T[4 * i + 3] = -2;   // ghost outline only (the dark brain is intended, Isaac 2026-12-20)
     // (circuits light only their own areas, not whole lobes: Isaac 2026-12-11 wanted only the involved parts to show)
     for (const k in lit) paint(k, lit[k], 0.85);
     if (zoomed) for (const k of GRP[zoomed].parts) if (!lit[k] && FUNC.parts[k]) paint(k, catOf(k)[1], 0.6);   // zoomed in: each area in its function's colour
@@ -7851,8 +7852,8 @@ start();
   const lbox = document.getElementById("labLayers"), ckind = c => c.net ? "net" : "circ", anyOf = k => CIRCUITS.some(c => circ.has(c.id) && ckind(c) === k);
   const cScroll = document.getElementById("labCircScroll"), cBar = document.getElementById("labCircBar"), cThumb = cBar.firstChild;
   function barUI() {   // size and place the small scroll bar; hidden when the whole list fits
-    const chip = [...cScroll.querySelectorAll(".lchip")].find(x => x.offsetHeight);   // three rows at a time, never a row peeking out (Isaac 2026-12-19)
-    if (chip) cScroll.style.maxHeight = (chip.offsetHeight * 3 + 12) + "px";
+    const chip = [...cScroll.querySelectorAll(".lchip")].find(x => x.offsetHeight);   // two full rows at a time, never a row peeking out (Isaac 2026-12-20; was three)
+    if (chip) cScroll.style.maxHeight = (chip.offsetHeight * 2 + 6) + "px";
     const box = cScroll.parentNode, more = cScroll.scrollHeight - cScroll.clientHeight;
     box.classList.toggle("scrolls", more > 2);
     if (more <= 2) return;
