@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "0455429b8a4b";
+  const BUILD = "8fdc6a3469e5";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -501,280 +501,346 @@ const isProblems = () => DATA === PROB_DATA && !!PROB_DATA;
 const BRAIN_CONDS = {
  "_about": "Brain maps for conditions (Isaac 2026-12-11). Each map comes from ONE quoted landmark review; up = the source says more active/higher function, down = less, named = named with no direction. :R / :L = only that side, as the source says.",
  "sources": {
-  "shin": {
-   "title": "Shin & Liberzon (2010), The neurocircuitry of fear, stress, and anxiety disorders, Neuropsychopharmacology",
-   "url": "https://doi.org/10.1038/npp.2009.83"
-  },
-  "moch": {
-   "title": "Mochcovitch et al. (2014), A systematic review of fMRI studies in generalized anxiety disorder, Journal of Affective Disorders",
-   "url": "https://doi.org/10.1016/j.jad.2014.06.041"
-  },
-  "dresler": {
-   "title": "Dresler et al. (2013), Revise the revised? New dimensions of the neuroanatomical hypothesis of panic disorder, Journal of Neural Transmission",
-   "url": "https://doi.org/10.1007/s00702-012-0811-1"
-  },
-  "drevets": {
-   "title": "Drevets, Price & Furey (2008), Brain structural and functional abnormalities in mood disorders, Brain Structure and Function",
-   "url": "https://doi.org/10.1007/s00429-008-0189-x"
-  },
-  "milad": {
-   "title": "Milad & Rauch (2012), Obsessive-compulsive disorder: beyond segregated cortico-striatal pathways, Trends in Cognitive Sciences",
-   "url": "https://doi.org/10.1016/j.tics.2011.11.003"
-  },
   "koob": {
    "title": "Koob & Volkow (2016), Neurobiology of addiction: a neurocircuitry analysis, Lancet Psychiatry",
-   "url": "https://doi.org/10.1016/s2215-0366(16)00104-8"
+   "url": "https://doi.org/10.1016/s2215-0366(16)00104-8",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "howes": {
    "title": "Howes & Kapur (2009), The dopamine hypothesis of schizophrenia: version III, Schizophrenia Bulletin",
-   "url": "https://doi.org/10.1093/schbul/sbp006"
+   "url": "https://doi.org/10.1093/schbul/sbp006",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "hart": {
    "title": "Hart et al. (2013), Meta-analysis of fMRI studies of inhibition and attention in ADHD, JAMA Psychiatry",
-   "url": "https://doi.org/10.1001/jamapsychiatry.2013.277"
+   "url": "https://doi.org/10.1001/jamapsychiatry.2013.277",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "autism": {
    "title": "Schultz (2005), Developmental deficits in social perception in autism: the role of the amygdala and fusiform face area, International Journal of Developmental Neuroscience",
-   "url": "https://doi.org/10.1016/j.ijdevneu.2004.12.012"
+   "url": "https://doi.org/10.1016/j.ijdevneu.2004.12.012",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "dyslexia": {
    "title": "Gabrieli (2009), Dyslexia: A New Synergy Between Education and Cognitive Neuroscience, Science",
-   "url": "https://doi.org/10.1126/science.1171999"
+   "url": "https://doi.org/10.1126/science.1171999",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "tic": {
    "title": "Polyanska et al. (2017), Centrality of prefrontal and motor preparation cortices to Tourette Syndrome revealed by meta-analysis of task-based neuroimaging studies, NeuroImage Clinical",
-   "url": "https://doi.org/10.1016/j.nicl.2017.08.004"
+   "url": "https://doi.org/10.1016/j.nicl.2017.08.004",
+   "license_note": "NOT cleared for commercial use: CC BY-NC-ND 4.0"
   },
   "stutter": {
    "title": "Brown et al. (2005), Stuttered and fluent speech production: An ALE meta‐analysis of functional neuroimaging studies, Human Brain Mapping",
-   "url": "https://doi.org/10.1002/hbm.20140"
+   "url": "https://doi.org/10.1002/hbm.20140",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "dcd": {
    "title": "Wilson et al. (2017), Cognitive and neuroimaging findings in developmental coordination disorder: new insights from a systematic review of recent research, Developmental Medicine & Child Neurology",
-   "url": "https://doi.org/10.1111/dmcn.13530"
+   "url": "https://doi.org/10.1111/dmcn.13530",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "catatonia": {
    "title": "Walther & Strik (2016), Catatonia, CNS Spectrums",
-   "url": "https://doi.org/10.1017/s1092852916000274"
+   "url": "https://doi.org/10.1017/s1092852916000274",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "bip": {
    "title": "Phillips & Swartz (2014), A Critical Appraisal of Neuroimaging Studies of Bipolar Disorder: Toward a New Conceptualization of Underlying Neural Circuitry and a Road Map for Future Research, American Journal of Psychiatry",
-   "url": "https://doi.org/10.1176/appi.ajp.2014.13081008"
+   "url": "https://doi.org/10.1176/appi.ajp.2014.13081008",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "perinatal": {
    "title": "Zhang et al. (2024), Bridging Neurobiological Insights and Clinical Biomarkers in Postpartum Depression: A Narrative Review, International Journal of Molecular Sciences",
-   "url": "https://doi.org/10.3390/ijms25168835"
+   "url": "https://doi.org/10.3390/ijms25168835",
+   "license": "CC BY 4.0"
   },
   "dysthymia": {
    "title": "Posner et al. (2013), Antidepressants Normalize the Default Mode Network in Patients With Dysthymia, JAMA Psychiatry",
-   "url": "https://doi.org/10.1001/jamapsychiatry.2013.455"
+   "url": "https://doi.org/10.1001/jamapsychiatry.2013.455",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "irrit": {
    "title": "Vidal‐Ribas et al. (2016), The Status of Irritability in Psychiatry: A Conceptual and Quantitative Review, Journal of the American Academy of Child & Adolescent Psychiatry",
-   "url": "https://doi.org/10.1016/j.jaac.2016.04.014"
+   "url": "https://doi.org/10.1016/j.jaac.2016.04.014",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "social": {
    "title": "Etkin & Wager (2007), Functional Neuroimaging of Anxiety: A Meta-Analysis of Emotional Processing in PTSD, Social Anxiety Disorder, and Specific Phobia, American Journal of Psychiatry",
-   "url": "https://doi.org/10.1176/appi.ajp.2007.07030504"
+   "url": "https://doi.org/10.1176/appi.ajp.2007.07030504",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "phobia": {
    "title": "Etkin & Wager (2007), Functional Neuroimaging of Anxiety: A Meta-Analysis of Emotional Processing in PTSD, Social Anxiety Disorder, and Specific Phobia, American Journal of Psychiatry",
-   "url": "https://doi.org/10.1176/appi.ajp.2007.07030504"
+   "url": "https://doi.org/10.1176/appi.ajp.2007.07030504",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "sepanx": {
    "title": "Redlich et al. (2014), Are you gonna leave me? Separation anxiety is associated with increased amygdala responsiveness and volume, Social Cognitive and Affective Neuroscience",
-   "url": "https://doi.org/10.1093/scan/nsu055"
+   "url": "https://doi.org/10.1093/scan/nsu055",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "hoard": {
    "title": "Saxena (2008), Neurobiology and Treatment of Compulsive Hoarding, CNS Spectrums",
-   "url": "https://doi.org/10.1017/s1092852900026912"
+   "url": "https://doi.org/10.1017/s1092852900026912",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "bdd": {
    "title": "Machremi et al. (2022), What scans see when patients see defects: neuroimaging findings in body dysmorphic disorder, Journal of Integrative Neuroscience",
-   "url": "https://doi.org/10.31083/j.jin2102045"
+   "url": "https://doi.org/10.31083/j.jin2102045",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "grief": {
    "title": "O'Connor (2012), Immunological and neuroimaging biomarkers of complicated grief, Dialogues in Clinical Neuroscience",
-   "url": "https://doi.org/10.31887/dcns.2012.14.2/mfoconnor"
+   "url": "https://doi.org/10.31887/dcns.2012.14.2/mfoconnor",
+   "license_note": "NOT cleared for commercial use: CC BY-NC-ND 3.0"
   },
   "rad": {
    "title": "Tottenham et al. (2009), Prolonged institutional rearing is associated with atypically large amygdala volume and difficulties in emotion regulation, Developmental Science",
-   "url": "https://doi.org/10.1111/j.1467-7687.2009.00852.x"
+   "url": "https://doi.org/10.1111/j.1467-7687.2009.00852.x",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "fnd": {
    "title": "Pick et al. (2018), Emotional processing in functional neurological disorder: a review, biopsychosocial model and research agenda, Journal of Neurology Neurosurgery & Psychiatry",
-   "url": "https://doi.org/10.1136/jnnp-2018-319201"
+   "url": "https://doi.org/10.1136/jnnp-2018-319201",
+   "license_note": "NOT cleared for commercial use: publisher copyright, \"No commercial re-use\""
   },
   "healthanx": {
    "title": "Mier et al. (2017), Neural correlates of an attentional bias to health-threatening stimuli in individuals with pathological health anxiety, Journal of Psychiatry and Neuroscience",
-   "url": "https://doi.org/10.1503/jpn.160081"
+   "url": "https://doi.org/10.1503/jpn.160081",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "an": {
    "title": "Zastrow et al. (2009), Neural Correlates of Impaired Cognitive-Behavioral Flexibility in Anorexia Nervosa, American Journal of Psychiatry",
-   "url": "https://doi.org/10.1176/appi.ajp.2008.08050775"
+   "url": "https://doi.org/10.1176/appi.ajp.2008.08050775",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "bn": {
    "title": "Donnelly et al. (2018), Neuroimaging in bulimia nervosa and binge eating disorder: a systematic review, Journal of Eating Disorders",
-   "url": "https://doi.org/10.1186/s40337-018-0187-1"
+   "url": "https://doi.org/10.1186/s40337-018-0187-1",
+   "license": "CC BY 4.0"
   },
   "bed": {
    "title": "Kessler et al. (2016), The neurobiological basis of binge-eating disorder, Neuroscience & Biobehavioral Reviews",
-   "url": "https://doi.org/10.1016/j.neubiorev.2016.01.013"
+   "url": "https://doi.org/10.1016/j.neubiorev.2016.01.013",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "arfid": {
    "title": "Donnelly et al. (2026), Neurobiological and cognitive correlates of avoidant restrictive food intake disorder (ARFID): a systematic review, Journal of Eating Disorders",
-   "url": "https://doi.org/10.1186/s40337-026-01710-x"
+   "url": "https://doi.org/10.1186/s40337-026-01710-x",
+   "license_note": "open access, licence NOT confirmed yet (PubMed has no licence record); do not treat as cleared"
   },
   "enuresis": {
    "title": "Lei et al. (2011), Spontaneous brain activity changes in children with primary monosymptomatic nocturnal enuresis: A resting‐state fMRI study, Neurourology and Urodynamics",
-   "url": "https://doi.org/10.1002/nau.21205"
+   "url": "https://doi.org/10.1002/nau.21205",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "insomnia": {
    "title": "Nofzinger et al. (2004), Functional Neuroimaging Evidence for Hyperarousal in Insomnia, American Journal of Psychiatry",
-   "url": "https://doi.org/10.1176/appi.ajp.161.11.2126"
+   "url": "https://doi.org/10.1176/appi.ajp.161.11.2126",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "apnea": {
    "title": "Macey et al. (2002), Brain Morphology Associated with Obstructive Sleep Apnea, American Journal of Respiratory and Critical Care Medicine",
-   "url": "https://doi.org/10.1164/rccm.200201-050oc"
+   "url": "https://doi.org/10.1164/rccm.200201-050oc",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "narco": {
    "title": "Scammell (2003), The neurobiology, diagnosis, and treatment of narcolepsy, Annals of Neurology",
-   "url": "https://doi.org/10.1002/ana.10444"
+   "url": "https://doi.org/10.1002/ana.10444",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "rls": {
    "title": "Ferré et al. (2018), New Insights into the Neurobiology of Restless Legs Syndrome, The Neuroscientist",
-   "url": "https://doi.org/10.1177/1073858418791763"
+   "url": "https://doi.org/10.1177/1073858418791763",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "nightmare": {
    "title": "Shen et al. (2016), Waking‐hour cerebral activations in nightmare disorder: A resting‐state functional magnetic resonance imaging study, Psychiatry and Clinical Neurosciences",
-   "url": "https://doi.org/10.1111/pcn.12455"
+   "url": "https://doi.org/10.1111/pcn.12455",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "circadian": {
    "title": "Moore (1997), CIRCADIAN RHYTHMS: Basic Neurobiology and Clinical Applications, Annual Review of Medicine",
-   "url": "https://doi.org/10.1146/annurev.med.48.1.253"
+   "url": "https://doi.org/10.1146/annurev.med.48.1.253",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "conduct": {
    "title": "Matthys et al. (2012), The neurobiology of oppositional defiant disorder and conduct disorder: Altered functioning in three mental domains, Development and Psychopathology",
-   "url": "https://doi.org/10.1017/s0954579412000272"
+   "url": "https://doi.org/10.1017/s0954579412000272",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "aggress": {
    "title": "Siever (2008), Neurobiology of Aggression and Violence, American Journal of Psychiatry",
-   "url": "https://doi.org/10.1176/appi.ajp.2008.07111774"
+   "url": "https://doi.org/10.1176/appi.ajp.2008.07111774",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "ied": {
    "title": "Seok & Cheong (2020), Gray Matter Deficits and Dysfunction in the Insula Among Individuals With Intermittent Explosive Disorder, Frontiers in Psychiatry",
-   "url": "https://doi.org/10.3389/fpsyt.2020.00439"
+   "url": "https://doi.org/10.3389/fpsyt.2020.00439",
+   "license": "CC BY"
   },
   "psychedelic": {
    "title": "Carhart-Harris et al. (2012), Neural correlates of the psychedelic state as determined by fMRI studies with psilocybin, Proceedings of the National Academy of Sciences",
-   "url": "https://doi.org/10.1073/pnas.1119598109"
+   "url": "https://doi.org/10.1073/pnas.1119598109",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "gambling": {
    "title": "Potenza et al. (2003), Gambling Urges in Pathological Gambling: A Functional Magnetic Resonance Imaging Study, Archives of General Psychiatry",
-   "url": "https://doi.org/10.1001/archpsyc.60.8.828"
+   "url": "https://doi.org/10.1001/archpsyc.60.8.828",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "internet": {
    "title": "Kuss et al. (2018), Neurobiological Correlates in Internet Gaming Disorder: A Systematic Literature Review, Frontiers in Psychiatry",
-   "url": "https://doi.org/10.3389/fpsyt.2018.00166"
+   "url": "https://doi.org/10.3389/fpsyt.2018.00166",
+   "license": "CC BY 4.0"
   },
   "dementia": {
    "title": "Greicius et al. (2004), Default-mode network activity distinguishes Alzheimer's disease from healthy aging: Evidence from functional MRI, Proceedings of the National Academy of Sciences",
-   "url": "https://doi.org/10.1073/pnas.0308627101"
+   "url": "https://doi.org/10.1073/pnas.0308627101",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "mci": {
    "title": "Jack et al. (1999), Prediction of AD with MRI-based hippocampal volume in mild cognitive impairment, Neurology",
-   "url": "https://doi.org/10.1212/wnl.52.7.1397"
+   "url": "https://doi.org/10.1212/wnl.52.7.1397",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "delirium": {
    "title": "Trzepacz (2000), Is there a final common neural pathway in delirium? Focus on acetylcholine and dopamine., PubMed",
-   "url": ""
+   "url": "",
+   "license_note": "no source link recorded; NOT cleared"
   },
   "tbi": {
    "title": "Eierud et al. (2014), Neuroimaging after mild traumatic brain injury: Review and meta-analysis, NeuroImage Clinical",
-   "url": "https://doi.org/10.1016/j.nicl.2013.12.009"
+   "url": "https://doi.org/10.1016/j.nicl.2013.12.009",
+   "license_note": "NOT cleared for commercial use: CC BY-NC-ND 3.0"
   },
   "bpd": {
    "title": "Silbersweig et al. (2007), Failure of Frontolimbic Inhibitory Function in the Context of Negative Emotion in Borderline Personality Disorder, American Journal of Psychiatry",
-   "url": "https://doi.org/10.1176/appi.ajp.2007.06010126"
+   "url": "https://doi.org/10.1176/appi.ajp.2007.06010126",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "psychopathy": {
    "title": "Blair (2008), The amygdala and ventromedial prefrontal cortex: functional contributions and dysfunction in psychopathy, Philosophical Transactions of the Royal Society B Biological Sciences",
-   "url": "https://doi.org/10.1098/rstb.2008.0027"
+   "url": "https://doi.org/10.1098/rstb.2008.0027",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "csb": {
    "title": "Voon et al. (2014), Neural Correlates of Sexual Cue Reactivity in Individuals with and without Compulsive Sexual Behaviours, PLoS ONE",
-   "url": "https://doi.org/10.1371/journal.pone.0102419"
+   "url": "https://doi.org/10.1371/journal.pone.0102419",
+   "license": "CC BY 4.0"
   },
   "suicide": {
    "title": "Schmaal et al. (2019), Imaging suicidal thoughts and behaviors: a comprehensive review of 2 decades of neuroimaging studies, Molecular Psychiatry",
-   "url": "https://doi.org/10.1038/s41380-019-0587-x"
+   "url": "https://doi.org/10.1038/s41380-019-0587-x",
+   "license": "CC BY 4.0"
   },
   "selfharm": {
    "title": "Groschwitz et al. (2016), Differential neural processing of social exclusion in adolescents with non-suicidal self-injury: An fMRI study, Psychiatry Research Neuroimaging",
-   "url": "https://doi.org/10.1016/j.pscychresns.2016.08.001"
+   "url": "https://doi.org/10.1016/j.pscychresns.2016.08.001",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "stress": {
    "title": "Hassamal (2023), Chronic stress, neuroinflammation, and depression: an overview of pathophysiological mechanisms and emerging anti-inflammatories, Frontiers in Psychiatry",
-   "url": "https://doi.org/10.3389/fpsyt.2023.1130989"
+   "url": "https://doi.org/10.3389/fpsyt.2023.1130989",
+   "license_note": "open access, licence NOT confirmed yet (PubMed has no licence record); do not treat as cleared"
   },
   "lonely": {
    "title": "Cacioppo et al. (2009), In the Eye of the Beholder: Individual Differences in Perceived Social Isolation Predict Regional Brain Activation to Social Stimuli, Journal of Cognitive Neuroscience",
-   "url": "https://doi.org/10.1162/jocn.2009.21007"
+   "url": "https://doi.org/10.1162/jocn.2009.21007",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "perfection": {
    "title": "Barke et al. (2017), To err is (perfectly) human: behavioural and neural correlates of error processing and perfectionism, Social Cognitive and Affective Neuroscience",
-   "url": "https://doi.org/10.1093/scan/nsx082"
+   "url": "https://doi.org/10.1093/scan/nsx082",
+   "license_note": "open access, licence NOT confirmed yet (PubMed has no licence record); do not treat as cleared"
   },
   "procrast": {
    "title": "Zhang et al. (2019), To do it now or later: The cognitive mechanisms and neural substrates underlying procrastination, Wiley Interdisciplinary Reviews Cognitive Science",
-   "url": "https://doi.org/10.1002/wcs.1492"
+   "url": "https://doi.org/10.1002/wcs.1492",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "pmdd": {
    "title": "Bixo et al. (2018), Effects of GABA active steroids in the female brain with a focus on the premenstrual dysphoric disorder, Journal of Neuroendocrinology",
-   "url": "https://doi.org/10.1111/jne.12553"
+   "url": "https://doi.org/10.1111/jne.12553",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "ttm": {
    "title": "Chamberlain et al. (2008), Grey matter abnormalities in trichotillomania: morphometric magnetic resonance imaging study, The British Journal of Psychiatry",
-   "url": "https://doi.org/10.1192/bjp.bp.107.048314"
+   "url": "https://doi.org/10.1192/bjp.bp.107.048314",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "deperson": {
    "title": "Lemche et al. (2007), Limbic and prefrontal responses to facial emotion expressions in depersonalization, Neuroreport",
-   "url": "https://doi.org/10.1097/wnr.0b013e328057deb3"
+   "url": "https://doi.org/10.1097/wnr.0b013e328057deb3",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "asd": {
    "title": "Reynaud et al. (2015), Acute stress disorder modifies cerebral activity of amygdala and prefrontal cortex, Cognitive Neuroscience",
-   "url": "https://doi.org/10.1080/17588928.2014.996212"
+   "url": "https://doi.org/10.1080/17588928.2014.996212",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "hsdd": {
    "title": "Bianchi-Demicheli et al. (2011), Neural Bases of Hypoactive Sexual Desire Disorder in Women: An Event-Related fMRI Study, The Journal of Sexual Medicine",
-   "url": "https://doi.org/10.1111/j.1743-6109.2011.02376.x"
+   "url": "https://doi.org/10.1111/j.1743-6109.2011.02376.x",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "rejection": {
    "title": "Mwilambwe-Tshilobo & Spreng (2020), Social exclusion reliably engages the default network: A meta-analysis of Cyberball, NeuroImage",
-   "url": "https://doi.org/10.1016/j.neuroimage.2020.117666"
+   "url": "https://doi.org/10.1016/j.neuroimage.2020.117666",
+   "license_note": "open access, licence NOT confirmed yet (PubMed has no licence record); do not treat as cleared"
   },
   "bodyimage": {
    "title": "Esposito et al. (2016), The role of body image and self‐perception in anorexia nervosa: the neuroimaging perspective, Journal of Neuropsychology",
-   "url": "https://doi.org/10.1111/jnp.12106"
+   "url": "https://doi.org/10.1111/jnp.12106",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "psy": {
    "title": "OpenStax Psychology 2e, 3.4 The Brain and Spinal Cord",
-   "url": "https://openstax.org/books/psychology-2e/pages/3-4-the-brain-and-spinal-cord"
+   "url": "https://openstax.org/books/psychology-2e/pages/3-4-the-brain-and-spinal-cord",
+   "license_note": "NOT cleared for commercial use: OpenStax, CC BY-NC-SA 4.0"
   },
   "gender": {
    "title": "Manzouri & Savic (2018), Possible Neurobiological Underpinnings of Homosexuality and Gender Dysphoria, Cerebral Cortex",
-   "url": "https://doi.org/10.1093/cercor/bhy090"
+   "url": "https://doi.org/10.1093/cercor/bhy090",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
+  },
+  "sartory": {
+   "title": "Sartory et al. (2013), In Search of the Trauma Memory: A Meta-Analysis of Functional Neuroimaging Studies of Symptom Provocation in Posttraumatic Stress Disorder (PTSD), PLoS ONE. CC BY 4.0",
+   "url": "https://doi.org/10.1371/journal.pone.0058150",
+   "license": "CC BY 4.0"
+  },
+  "straten": {
+   "title": "van der Straten, Denys & van Wingen (2017), Impact of treatment on resting cerebral blood flow and metabolism in obsessive compulsive disorder: a meta-analysis, Scientific Reports. CC BY 4.0",
+   "url": "https://doi.org/10.1038/s41598-017-17593-7",
+   "license": "CC BY 4.0"
+  },
+  "kimkim": {
+   "title": "Kim & Kim (2021), Altered Task-Evoked Corticolimbic Responsivity in Generalized Anxiety Disorder, International Journal of Molecular Sciences. CC BY 4.0",
+   "url": "https://doi.org/10.3390/ijms22073630",
+   "license": "CC BY 4.0"
+  },
+  "sundermann": {
+   "title": "Sundermann, Olde lütke Beverborg & Pfleiderer (2014), Toward literature-based feature selection for diagnostic classification: a meta-analysis of resting-state fMRI in depression, Frontiers in Human Neuroscience. CC BY 4.0",
+   "url": "https://doi.org/10.3389/fnhum.2014.00692",
+   "license": "CC BY 4.0"
+  },
+  "vollmer": {
+   "title": "Vollmer, Strawn & Sah (2015), Acid–base dysregulation and chemosensory mechanisms in panic disorder: a translational update, Translational Psychiatry. CC BY 4.0",
+   "url": "https://doi.org/10.1038/tp.2015.67",
+   "license": "CC BY 4.0"
   }
  },
  "maps": {
   "ptsd": {
-   "src": "shin",
-   "quote": "In general, these studies have reported relatively heightened amygdala activation in response to disorder-relevant stimuli in post-traumatic stress disorder, social phobia, and specific phobia. Activation in the insular cortex appears to be heightened in many of the anxiety disorders. Unlike other anxiety disorders, post-traumatic stress disorder is associated with diminished responsivity in the rostral anterior cingulate cortex and adjacent ventral medial prefrontal cortex.",
+   "src": "sartory",
+   "quote": "It is thought to be characterized by an exaggerated amygdalar and decreased medial prefrontal activation to which the elevated anxiety state and concomitant inadequate emotional regulation are attributed. … Compared to controls and the neutral condition, PTSD patients showed significant activation of the mid-line retrosplenial cortex and precuneus in response to trauma-related stimuli.",
    "parts": {
     "amy": "up",
-    "insula": "up",
-    "rostralanteriorcingulate": "down",
-    "medialorbitofrontal": "down"
+    "medialorbitofrontal": "down",
+    "isthmuscingulate": "up",
+    "precuneus": "up"
    },
    "circuits": [
     "fear"
@@ -783,27 +849,29 @@ const BRAIN_CONDS = {
    "kind": "review"
   },
   "gad": {
-   "src": "moch",
-   "quote": "… showing, prefrontal cortex (PFC) and anterior cingulate cortex (ACC) hypofunction and deficient top-down control system during emotion regulation tasks, despite conflicting techniques and results.",
+   "src": "kimkim",
+   "quote": "We find that select brain regions often regarded as a part of a corticolimbic circuit (e.g., amygdala, anterior cingulate cortex, prefrontal cortex) are consistently targeted for a priori hypothesis-driven analyses, which, in turn, shows varying degrees of abnormal BOLD responsivity in GAD. … Data-driven whole-brain analyses show the insula and the hippocampus, among other regions, to be affected by GAD, depending on the task used in each individual study.",
    "parts": {
-    "superiorfrontal": "down",
-    "rostralmiddlefrontal": "down",
-    "rostralanteriorcingulate": "down",
-    "caudalanteriorcingulate": "down"
+    "amy": "named",
+    "rostralanteriorcingulate": "named",
+    "caudalanteriorcingulate": "named",
+    "superiorfrontal": "named",
+    "rostralmiddlefrontal": "named",
+    "insula": "named",
+    "hip": "named"
    },
    "circuits": [],
    "label": "Generalized anxiety",
    "kind": "review"
   },
   "panic": {
-   "src": "dresler",
-   "quote": "… panic attacks result from a dysfunctional coordination of 'upstream' (cortical) and 'downstream' (brainstem) sensory information leading to heightened amygdala activity with subsequent behavioral, autonomic and neuroendocrine activation. … The assumption of a generally hyperactive amygdala in PD seems to apply more to state than trait characteristics of PD, and involvement of further areas in the fear circuit, such as anterior cingulate and insula, is suggested.",
+   "src": "vollmer",
+   "quote": "The amygdala, PAG and the hypothalamus can regulate behavioral and autonomic symptoms of panic, whereas respiratory symptoms may be regulated by brain stem regions such as the medullary raphe and the parabrachial nucleus (PBN) …",
    "parts": {
-    "amy": "up",
-    "bst": "named",
-    "rostralanteriorcingulate": "named",
-    "caudalanteriorcingulate": "named",
-    "insula": "named"
+    "amy": "named",
+    "hyp": "named",
+    "mid": "named",
+    "raphe": "named"
    },
    "circuits": [
     "fear"
@@ -812,29 +880,30 @@ const BRAIN_CONDS = {
    "kind": "review"
   },
   "mdd": {
-   "src": "drevets",
-   "quote": "These networks involve the medial prefrontal cortex (MPFC) and closely related areas in the medial and caudolateral orbital cortex (medial prefrontal network), amygdala, hippocampus, and ventromedial parts of the basal ganglia, where alterations in grey matter volume and neurophysiological activity are found in cases with recurrent depressive episodes.",
+   "src": "sundermann",
+   "quote": "The most distinct finding was hyperactivity/hyperconnectivity presumably reflecting the interaction of cortical midline structures (posterior default mode network components including the precuneus and neighboring posterior cingulate cortices associated with self-referential processing and the subgenual anterior cingulate and neighboring medial frontal cortices) with lateral prefrontal areas related to externally-directed cognition. … Other areas of hyperactivity/hyperconnectivity include the left lateral parietal cortex, right hippocampus and right cerebellum whereas hypoactivity/hypoconnectivity was observed mainly in the left temporal cortex, the insula, precuneus, superior frontal gyrus, lentiform nucleus and thalamus.",
    "parts": {
-    "medialorbitofrontal": "named",
-    "lateralorbitofrontal": "named",
-    "superiorfrontal": "named",
-    "amy": "named",
-    "hip": "named",
-    "nac": "named"
+    "posteriorcingulate": "up",
+    "rostralanteriorcingulate": "up",
+    "rostralmiddlefrontal": "named",
+    "precuneus": "named",
+    "insula": "down",
+    "superiorfrontal": "down",
+    "thal": "down",
+    "hip": "up:R"
    },
    "circuits": [],
    "label": "Depression",
    "kind": "review"
   },
   "ocd": {
-   "src": "milad",
-   "quote": "More recent neuroimaging evidence, however, points to critical involvement of the lateral and medial orbitofrontal cortices, the dorsal anterior cingulate cortex and amygdalo-cortical circuitry, in addition to cortico-striatal circuitry, in the pathophysiology of the disorder.",
+   "src": "straten",
+   "quote": "Neurobiological models of obsessive-compulsive disorder (OCD) posit that its clinical symptoms such as repetitive thoughts and behaviors are related to hyperactivity in the cortico–striato–thalamo–cortical (CSTC) circuit. … The meta-analysis revealed small reductions in activity in the caudate nucleus and orbitofrontal cortex after treatment with a serotonin reuptake inhibitor or cognitive behavioral therapy.",
    "parts": {
+    "str": "named",
+    "thal": "named",
     "lateralorbitofrontal": "named",
-    "medialorbitofrontal": "named",
-    "caudalanteriorcingulate": "named",
-    "amy": "named",
-    "str": "named"
+    "medialorbitofrontal": "named"
    },
    "circuits": [],
    "label": "OCD",
@@ -3726,7 +3795,7 @@ start();
   /* drop-down menu (Isaac 2026-12-18): Views and Structures each drop rounded boxes from the top bar, styled like the side
      menu. Structures has two boxes: the three layer buttons on one line, then the circuit options in a second box below.
      Together they are never taller than the gap above the brain (--dropMax, set in resize); a long box scrolls inside. */
-  #labDrop { display: none; flex-direction: column; min-height: 0; max-height: var(--dropMax, 170px); animation: labDrop .18s ease; transform-origin: top; }
+  #labDrop { display: none; flex-direction: column; min-height: 0; flex: none; animation: labDrop .18s ease; transform-origin: top; }
   #labDrop.open { display: flex; }
   @keyframes labDrop { from { opacity: 0; transform: translateY(-8px) scaleY(.96); } }
   @media (prefers-reduced-motion: reduce) { #labDrop { animation: none; } }
@@ -3750,6 +3819,7 @@ start();
   #labDrop .lchip { background: var(--bg); }
   .lpanel { display: none; flex-direction: column; gap: 6px; min-height: 0; }
   .lpanel.open { display: flex; }
+  .lpanel[data-p="structs"] { max-height: var(--dropMax, 170px); }   /* only the long lists are capped; the Views box is always whole, so it never spills onto the lock row */
   .lrow { display: flex; gap: 5px; align-items: center; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
   .lrow::-webkit-scrollbar { display: none; }
   .lrow .lchip { flex: none; padding: 5px 8px; font-size: 0.75rem; }
@@ -3758,14 +3828,18 @@ start();
   #labDepth.show { display: flex; }
   #labBop { display: none; align-items: center; gap: 8px; pointer-events: auto; font-size: 0.75rem; color: var(--muted); }
   #labBop.show { display: flex; }
-  #labBop input { width: 150px; accent-color: var(--accent); }
   #labBop output { width: 32px; font-variant-numeric: tabular-nums; }
   #labBop span, #labOpac span { width: 34px; }
   #labOpac { display: none; align-items: center; gap: 8px; pointer-events: auto; font-size: 0.75rem; color: var(--muted); }
   #labOpac.show { display: flex; }
-  #labOpac input { width: 150px; accent-color: var(--accent); }
   #labOpac output { width: 32px; font-variant-numeric: tabular-nums; }
-  #labDepth input { width: 150px; accent-color: var(--accent); }
+  /* sliders drawn by the lab (Isaac 2026-12-20): a phone's own sliders are taller, which pushed the box over the lock and
+     Clear all. One fixed height everywhere, lavender fill up to the thumb. */
+  #lab #labDrop input[type=range] { -webkit-appearance: none; appearance: none; width: 150px; height: 20px; margin: 0; padding: 0; background: transparent; flex: none; --p: 50%; }
+  #labDrop input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--p), var(--line) var(--p)); }
+  #labDrop input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--accent); }
+  #labDrop input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--p), var(--line) var(--p)); }
+  #labDrop input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--accent); }
   /* small reset icon beside each slider's percentage (Isaac 2026-12-19; was a "middle" word button on Depth only) */
   .lreset { border: 0; background: transparent; color: var(--muted); padding: 3px; margin-left: -4px; opacity: .8; display: flex; flex: none; }
   /* our own drawing (Isaac 2026-12-19): a thick counter-clockwise arc with a solid arrowhead at the top left */
@@ -3826,6 +3900,17 @@ start();
     overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 7px 9px; font-size: 0.75rem;
     box-shadow: 0 6px 20px rgba(0,0,0,.4); z-index: 3; }
   #labCtx.away { opacity: .45; }
+  /* hide button (Isaac 2026-12-20): the card slides left until only a small tab with the arrow peeks out; a tap brings it back */
+  #lab #labCtx, #labCtx { transition: transform .3s cubic-bezier(.3,.7,.2,1); }
+  #labCtx > * { transition: opacity .2s ease; }
+  /* "Hide info" is a word button in the same style as "Tap for more" (Isaac 2026-12-20). Tucked away, the card keeps
+     its height and only the arrow shows in the tab. */
+  #labCtx .hide { float: right; position: relative; margin: 0 0 2px 10px !important; padding: 0; border: 0; background: transparent; color: var(--accent); font: inherit; font-size: 0.75rem; white-space: nowrap; }
+  #labCtx .hide::after { content: ""; position: absolute; inset: -11px -8px; }
+  #labCtx.tucked { transform: translateX(calc(-100% + 28px)); cursor: pointer; overflow: hidden; }
+  #labCtx.tucked > :not(.hide) { opacity: 0; pointer-events: none; }
+  #labCtx.tucked .hide { margin-right: 1px !important; }
+  @media (prefers-reduced-motion: reduce) { #lab #labCtx, #labCtx { transition: none; } }
   #labCtx b.t { display: block; font-size: 0.9062rem; }
   #labCtx .desc { margin: 3px 0 0; }
   #labCtx .quote { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
@@ -3908,7 +3993,7 @@ start();
     <div id="labTabs" role="group" aria-label="Controls"><button data-p="views" aria-expanded="false">Views</button><button data-p="structs" aria-expanded="false">Structures</button></div></div>
   <div id="labTop">
     <div id="labDrop">
-    <div class="lpanel" data-p="views"><div class="lbox"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50" aria-label="Slice depth"><output id="labDepthV">50%</output><button id="labMid" class="lreset" type="button" aria-label="Back to the middle" title="Back to the middle"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="92" aria-label="Slice opacity"><output id="labOpacV">92%</output><button id="labOpacR" class="lreset" type="button" aria-label="Back to 92%" title="Back to 92%"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="35" aria-label="Brain opacity"><output id="labBrainOpV">35%</output><button id="labBrainOpR" class="lreset" type="button" aria-label="Back to 35%" title="Back to 35%"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label></div></div>
+    <div class="lpanel" data-p="views"><div class="lbox"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50" aria-label="Slice depth"><output id="labDepthV">50%</output><button id="labMid" class="lreset" type="button" aria-label="Back to the middle" title="Back to the middle"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="50" aria-label="Slice opacity"><output id="labOpacV">50%</output><button id="labOpacR" class="lreset" type="button" aria-label="Back to 50%" title="Back to 50%"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="50" aria-label="Brain opacity"><output id="labBrainOpV">50%</output><button id="labBrainOpR" class="lreset" type="button" aria-label="Back to 50%" title="Back to 50%"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label></div></div>
     <div class="lpanel" data-p="structs"><div class="lbox"><div class="lrow" id="labLayers"></div></div><div class="lbox lcircBox"><div class="lscroll" id="labCircScroll"><div class="lrow lcirc" id="labCircA"></div><div class="lrow lcirc" id="labCircB"></div><div class="lrow lcirc" id="labCircC" aria-label="Chemical systems"></div></div><div class="lbar" id="labCircBar" aria-hidden="true"><b></b></div></div></div>
     </div>
     <div id="labFoot"><button id="labLock" type="button" aria-pressed="false" aria-label="Lock the brain in place" title="Lock the brain in place"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.6" y="7.2" width="8.8" height="6.2" rx="1.4"/><path class="shut" d="M5.6 7.2V5.4a2.4 2.4 0 0 1 4.8 0v1.8"/><path class="open" d="M5.6 7.2V5.4a2.4 2.4 0 0 1 4.6-1"/></svg></button><div id="labHint"></div><button id="labClear" type="button">Clear all</button></div></div>
@@ -3976,7 +4061,7 @@ start();
     R("raphe", "Raphe nuclei (serotonin)", [[0, -31, -24]], 4, null),
     R("lc", "Locus coeruleus (noradrenaline)", both(6, -38, -24), 3, null),
     R("bf", "Basal forebrain (acetylcholine)", both(14, 0, -8), 4, null),
-    R("adr", "Adrenals (body)", [[0, -40, -92]], 6, "N-CORT", {body: true}),
+    R("adr", "Adrenals (body)", [[0, -40, -112]], 6, "N-CORT", {body: true, from: "pit"}),   // body link: floats below the brain, tied to `from` by one thin line
   ];
   const byId = Object.fromEntries(REGIONS.map(r => [r.id, r]));
 
@@ -4492,7 +4577,7 @@ start();
  }
 };
   const FUNC = {
- "note": "What each part does, quoted word for word from its source. Sources are moving off OpenStax (CC BY-NC-SA, non-commercial) to public-domain NIH pages (NINDS, NIDA, MedlinePlus) and CC BY papers, in batches (PsychMap card swap, batches 1 to 4 Dec 16 2026, checked word for word against each page or open full text). Cards still on OpenStax sources (ap, ap14, ap16m) are waiting for a later batch and must not be reused. 'of' names the structure the quote describes; '(general)' marks a lobe-level quote on a smaller part. Square brackets mark a word swapped in for a pronoun.",
+ "note": "What each part does, quoted word for word from its source. Sources are moving off OpenStax (CC BY-NC-SA, non-commercial) to public-domain NIH pages (NINDS, NIDA, MedlinePlus) and CC BY papers, in batches (PsychMap card swap, batches 1 to 4 Dec 16 2026, checked word for word against each page or open full text). Licence batch Dec 19 2026: every source now carries a license field, checked with the PubMed copyright tool (PMC records). One quote still sits on a source that is NOT cleared for commercial use and must be replaced before any paid use, and never reused: yeo (American Physiological Society copyright, no open licence; sensorimotor network intro). No OpenStax text is left in this file. 'of' names the structure the quote describes; '(general)' marks a lobe-level quote on a smaller part. Square brackets mark a word swapped in for a pronoun.",
  "cats": {
   "movement": [
    "Movement",
@@ -4548,81 +4633,80 @@ start();
   ]
  },
  "sources": {
-  "ap": {
-   "title": "OpenStax Anatomy and Physiology 2e, 13.2 The Central Nervous System",
-   "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/13-2-the-central-nervous-system"
-  },
-  "ap14": {
-   "title": "OpenStax Anatomy and Physiology 2e, 14.2 Central Processing",
-   "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/14-2-central-processing"
-  },
   "bubb": {
-   "title": "Bubb, Kinnavane & Aggleton (2017), Hippocampal-diencephalic-cingulate networks for memory and emotion, Brain and Neuroscience Advances",
-   "url": "https://doi.org/10.1177/2398212817723443"
+   "title": "Bubb, Kinnavane & Aggleton (2017), Hippocampal-diencephalic-cingulate networks for memory and emotion, Brain and Neuroscience Advances. CC BY 4.0",
+   "url": "https://doi.org/10.1177/2398212817723443",
+   "license": "CC BY 4.0"
   },
   "vossel": {
-   "title": "Vossel, Geng & Fink (2014), Dorsal and ventral attention systems, The Neuroscientist",
-   "url": "https://doi.org/10.1177/1073858413494269"
+   "title": "Vossel, Geng & Fink (2014), Dorsal and ventral attention systems, The Neuroscientist. CC BY 3.0",
+   "url": "https://doi.org/10.1177/1073858413494269",
+   "license": "CC BY 3.0"
   },
   "yeo": {
    "title": "Yeo et al. (2011), The organization of the human cerebral cortex estimated by intrinsic functional connectivity, Journal of Neurophysiology",
-   "url": "https://doi.org/10.1152/jn.00338.2011"
+   "url": "https://doi.org/10.1152/jn.00338.2011",
+   "license_note": "NOT cleared for commercial use; replace before any paid use"
   },
   "speranza": {
-   "title": "Speranza et al. (2021), Dopamine: the neuromodulator of long-term synaptic plasticity, reward and movement control, Cells",
-   "url": "https://doi.org/10.3390/cells10040735"
+   "title": "Speranza et al. (2021), Dopamine: the neuromodulator of long-term synaptic plasticity, reward and movement control, Cells. CC BY 4.0",
+   "url": "https://doi.org/10.3390/cells10040735",
+   "license": "CC BY 4.0"
   },
   "lebron": {
-   "title": "Lebron-Milad & Milad (2012), Sex differences, gonadal hormones and the fear extinction network, Biology of Mood & Anxiety Disorders",
-   "url": "https://doi.org/10.1186/2045-5380-2-3"
-  },
-  "ap16m": {
-   "title": "OpenStax Anatomy and Physiology 2e, 16.2 The Mental Status Exam",
-   "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/16-2-the-mental-status-exam"
+   "title": "Lebron-Milad & Milad (2012), Sex differences, gonadal hormones and the fear extinction network, Biology of Mood & Anxiety Disorders. CC BY 2.0",
+   "url": "https://doi.org/10.1186/2045-5380-2-3",
+   "license": "CC BY 2.0"
   },
   "peters": {
-   "title": "Peters, Dunlop & Downar (2016), Cortico-striatal-thalamic loop circuits of the salience network, Frontiers in Systems Neuroscience",
-   "url": "https://doi.org/10.3389/fnsys.2016.00104"
-  },
-  "olson": {
-   "title": "Olson, Plotzker & Ezzyat (2007), The enigmatic temporal pole: a review of findings on social and emotional processing, Brain",
-   "url": "https://doi.org/10.1093/brain/awm052"
+   "title": "Peters, Dunlop & Downar (2016), Cortico-striatal-thalamic loop circuits of the salience network, Frontiers in Systems Neuroscience. CC BY 4.0",
+   "url": "https://doi.org/10.3389/fnsys.2016.00104",
+   "license": "CC BY 4.0"
   },
   "vegazelaya": {
-   "title": "Vega-Zelaya & Pastor (2023), The network systems underlying emotions: the rational foundation of deep brain stimulation psychosurgery, Brain Sciences",
-   "url": "https://doi.org/10.3390/brainsci13060943"
+   "title": "Vega-Zelaya & Pastor (2023), The network systems underlying emotions: the rational foundation of deep brain stimulation psychosurgery, Brain Sciences. CC BY 4.0",
+   "url": "https://doi.org/10.3390/brainsci13060943",
+   "license": "CC BY 4.0"
   },
   "vanvelzen": {
-   "title": "van Velzen, Vriend, de Wit & van den Heuvel (2014), Response inhibition and interference control in obsessive-compulsive spectrum disorders, Frontiers in Human Neuroscience",
-   "url": "https://doi.org/10.3389/fnhum.2014.00419"
+   "title": "van Velzen, Vriend, de Wit & van den Heuvel (2014), Response inhibition and interference control in obsessive-compulsive spectrum disorders, Frontiers in Human Neuroscience. CC BY 3.0",
+   "url": "https://doi.org/10.3389/fnhum.2014.00419",
+   "license": "CC BY 3.0"
   },
   "tschentscher": {
-   "title": "Tschentscher et al. (2024), The clinical impact of real-time fMRI neurofeedback on emotion regulation: a systematic review, Brain Sciences",
-   "url": "https://doi.org/10.3390/brainsci14070700"
+   "title": "Tschentscher et al. (2024), The clinical impact of real-time fMRI neurofeedback on emotion regulation: a systematic review, Brain Sciences. CC BY 4.0",
+   "url": "https://doi.org/10.3390/brainsci14070700",
+   "license": "CC BY 4.0"
   },
   "lalumiere": {
-   "title": "LaLumiere (2014), Optogenetic dissection of amygdala functioning, Frontiers in Behavioral Neuroscience",
-   "url": "https://doi.org/10.3389/fnbeh.2014.00107"
+   "title": "LaLumiere (2014), Optogenetic dissection of amygdala functioning, Frontiers in Behavioral Neuroscience. CC BY 3.0",
+   "url": "https://doi.org/10.3389/fnbeh.2014.00107",
+   "license": "CC BY 3.0"
   },
   "espana": {
-   "title": "Castejón España, Yasoda-Mohan & Vanneste (2024), The locus coeruleus in chronic pain, International Journal of Molecular Sciences",
-   "url": "https://doi.org/10.3390/ijms25168636"
+   "title": "Castejón España, Yasoda-Mohan & Vanneste (2024), The locus coeruleus in chronic pain, International Journal of Molecular Sciences. CC BY 4.0",
+   "url": "https://doi.org/10.3390/ijms25168636",
+   "license": "CC BY 4.0"
   },
   "bombardi": {
-   "title": "Bombardi (2014), Neuronal localization of the 5-HT2 receptor family in the amygdaloid complex, Frontiers in Pharmacology",
-   "url": "https://doi.org/10.3389/fphar.2014.00068"
+   "title": "Bombardi (2014), Neuronal localization of the 5-HT2 receptor family in the amygdaloid complex, Frontiers in Pharmacology. CC BY 3.0",
+   "url": "https://doi.org/10.3389/fphar.2014.00068",
+   "license": "CC BY 3.0"
   },
   "miguelez": {
-   "title": "Miguelez et al. (2014), Interaction between the 5-HT system and the basal ganglia, Frontiers in Neural Circuits",
-   "url": "https://doi.org/10.3389/fncir.2014.00021"
+   "title": "Miguelez et al. (2014), Interaction between the 5-HT system and the basal ganglia, Frontiers in Neural Circuits. CC BY 3.0",
+   "url": "https://doi.org/10.3389/fncir.2014.00021",
+   "license": "CC BY 3.0"
   },
   "coplan": {
-   "title": "Coplan et al. (2014), A neurobiological hypothesis of treatment-resistant depression, Frontiers in Behavioral Neuroscience",
-   "url": "https://doi.org/10.3389/fnbeh.2014.00189"
+   "title": "Coplan et al. (2014), A neurobiological hypothesis of treatment-resistant depression, Frontiers in Behavioral Neuroscience. CC BY 3.0",
+   "url": "https://doi.org/10.3389/fnbeh.2014.00189",
+   "license": "CC BY 3.0"
   },
   "raver": {
-   "title": "Raver & Lin (2015), Basal forebrain motivational salience signal enhances cortical processing and decision speed, Frontiers in Behavioral Neuroscience",
-   "url": "https://doi.org/10.3389/fnbeh.2015.00277"
+   "title": "Raver & Lin (2015), Basal forebrain motivational salience signal enhances cortical processing and decision speed, Frontiers in Behavioral Neuroscience. CC BY 4.0",
+   "url": "https://doi.org/10.3389/fnbeh.2015.00277",
+   "license": "CC BY 4.0"
   },
   "kyb": {
    "title": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)",
@@ -4768,6 +4852,16 @@ start();
    "title": "Kosakowski et al. (2024), Cortical Face-Selective Responses Emerge Early in Human Infancy, eNeuro. CC BY 4.0",
    "url": "https://doi.org/10.1523/ENEURO.0117-24.2024",
    "license": "CC BY 4.0"
+  },
+  "sevinc": {
+   "title": "Sevinc & Spreng (2014), Contextual and Perceptual Brain Processes Underlying Moral Cognition: A Quantitative Meta-Analysis of Moral Reasoning and Moral Emotions, PLoS ONE. CC BY 4.0",
+   "url": "https://doi.org/10.1371/journal.pone.0087427",
+   "license": "CC BY 4.0"
+  },
+  "tomeh": {
+   "title": "Tomeh et al. (2022), Repetitive Transcranial Magnetic Stimulation of the Primary Motor Cortex beyond Motor Rehabilitation: A Review of the Current Evidence, Brain Sciences. CC BY 4.0",
+   "url": "https://doi.org/10.3390/brainsci12060761",
+   "license": "CC BY 4.0"
   }
  },
  "parts": {
@@ -4903,8 +4997,8 @@ start();
   "temporalpole": {
    "cat": "emotion",
    "of": "the temporal pole",
-   "src": "olson",
-   "quote": "We propose that the temporal pole binds complex, highly processed perceptual inputs to visceral emotional responses."
+   "src": "sevinc",
+   "quote": "The temporal pole is associated with the processing of personally relevant social information."
   },
   "fusiform": {
    "cat": "vision",
@@ -5138,8 +5232,9 @@ start();
    "of": "the cingulate cortex"
   },
   "deep": {
-   "src": "ap",
-   "quote": "Beneath the cerebral cortex are sets of nuclei known as subcortical nuclei that augment cortical processes."
+   "src": "kyb",
+   "quote": "Deep within the brain, hidden from view, lie structures that are the gatekeepers between the spinal cord and the cerebral hemispheres.",
+   "of": "the inner brain"
   },
   "body": {
    "src": "kyb",
@@ -5393,18 +5488,18 @@ start();
    "quote": "The results revealed local networks confined to sensory and motor cortices as well as distributed networks of association regions.",
    "steps": [
     {
-     "src": "ap16m",
-     "quote": "Motor commands from the precentral gyrus control the opposite side of the body, whereas sensory information processed by the postcentral gyrus is received from the opposite side of the body."
+     "src": "tomeh",
+     "quote": "The primary motor cortex (M1) consists of a population of neurons that play a crucial role in the voluntary regulation of movement …"
     }
    ]
   },
   "vis": {
-   "src": "yeo",
-   "quote": "Anatomical connectivity suggests that certain areas form local hierarchical relations such as within the visual system.",
+   "src": "kamkar",
+   "quote": "Vision scientists have shown that the early visual system, from retina to lateral geniculate nucleus (LGN) and then primary visual cortex, selectively processes the low-level features of the visual scene.",
    "steps": [
     {
-     "src": "ap14",
-     "quote": "There are two main regions that surround the primary cortex that are usually referred to as areas V2 and V3 (the primary visual cortex is area V1)."
+     "src": "kamkar",
+     "quote": "The low-level features such as color and luminance are encoded in the areas before cortical regions while the features such as orientation and spatial phase are detected in primary visual cortex."
     }
    ]
   },
@@ -5584,280 +5679,346 @@ start();
   const CONDS = {
  "_about": "Brain maps for conditions (Isaac 2026-12-11). Each map comes from ONE quoted landmark review; up = the source says more active/higher function, down = less, named = named with no direction. :R / :L = only that side, as the source says.",
  "sources": {
-  "shin": {
-   "title": "Shin & Liberzon (2010), The neurocircuitry of fear, stress, and anxiety disorders, Neuropsychopharmacology",
-   "url": "https://doi.org/10.1038/npp.2009.83"
-  },
-  "moch": {
-   "title": "Mochcovitch et al. (2014), A systematic review of fMRI studies in generalized anxiety disorder, Journal of Affective Disorders",
-   "url": "https://doi.org/10.1016/j.jad.2014.06.041"
-  },
-  "dresler": {
-   "title": "Dresler et al. (2013), Revise the revised? New dimensions of the neuroanatomical hypothesis of panic disorder, Journal of Neural Transmission",
-   "url": "https://doi.org/10.1007/s00702-012-0811-1"
-  },
-  "drevets": {
-   "title": "Drevets, Price & Furey (2008), Brain structural and functional abnormalities in mood disorders, Brain Structure and Function",
-   "url": "https://doi.org/10.1007/s00429-008-0189-x"
-  },
-  "milad": {
-   "title": "Milad & Rauch (2012), Obsessive-compulsive disorder: beyond segregated cortico-striatal pathways, Trends in Cognitive Sciences",
-   "url": "https://doi.org/10.1016/j.tics.2011.11.003"
-  },
   "koob": {
    "title": "Koob & Volkow (2016), Neurobiology of addiction: a neurocircuitry analysis, Lancet Psychiatry",
-   "url": "https://doi.org/10.1016/s2215-0366(16)00104-8"
+   "url": "https://doi.org/10.1016/s2215-0366(16)00104-8",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "howes": {
    "title": "Howes & Kapur (2009), The dopamine hypothesis of schizophrenia: version III, Schizophrenia Bulletin",
-   "url": "https://doi.org/10.1093/schbul/sbp006"
+   "url": "https://doi.org/10.1093/schbul/sbp006",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "hart": {
    "title": "Hart et al. (2013), Meta-analysis of fMRI studies of inhibition and attention in ADHD, JAMA Psychiatry",
-   "url": "https://doi.org/10.1001/jamapsychiatry.2013.277"
+   "url": "https://doi.org/10.1001/jamapsychiatry.2013.277",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "autism": {
    "title": "Schultz (2005), Developmental deficits in social perception in autism: the role of the amygdala and fusiform face area, International Journal of Developmental Neuroscience",
-   "url": "https://doi.org/10.1016/j.ijdevneu.2004.12.012"
+   "url": "https://doi.org/10.1016/j.ijdevneu.2004.12.012",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "dyslexia": {
    "title": "Gabrieli (2009), Dyslexia: A New Synergy Between Education and Cognitive Neuroscience, Science",
-   "url": "https://doi.org/10.1126/science.1171999"
+   "url": "https://doi.org/10.1126/science.1171999",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "tic": {
    "title": "Polyanska et al. (2017), Centrality of prefrontal and motor preparation cortices to Tourette Syndrome revealed by meta-analysis of task-based neuroimaging studies, NeuroImage Clinical",
-   "url": "https://doi.org/10.1016/j.nicl.2017.08.004"
+   "url": "https://doi.org/10.1016/j.nicl.2017.08.004",
+   "license_note": "NOT cleared for commercial use: CC BY-NC-ND 4.0"
   },
   "stutter": {
    "title": "Brown et al. (2005), Stuttered and fluent speech production: An ALE meta‐analysis of functional neuroimaging studies, Human Brain Mapping",
-   "url": "https://doi.org/10.1002/hbm.20140"
+   "url": "https://doi.org/10.1002/hbm.20140",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "dcd": {
    "title": "Wilson et al. (2017), Cognitive and neuroimaging findings in developmental coordination disorder: new insights from a systematic review of recent research, Developmental Medicine & Child Neurology",
-   "url": "https://doi.org/10.1111/dmcn.13530"
+   "url": "https://doi.org/10.1111/dmcn.13530",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "catatonia": {
    "title": "Walther & Strik (2016), Catatonia, CNS Spectrums",
-   "url": "https://doi.org/10.1017/s1092852916000274"
+   "url": "https://doi.org/10.1017/s1092852916000274",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "bip": {
    "title": "Phillips & Swartz (2014), A Critical Appraisal of Neuroimaging Studies of Bipolar Disorder: Toward a New Conceptualization of Underlying Neural Circuitry and a Road Map for Future Research, American Journal of Psychiatry",
-   "url": "https://doi.org/10.1176/appi.ajp.2014.13081008"
+   "url": "https://doi.org/10.1176/appi.ajp.2014.13081008",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "perinatal": {
    "title": "Zhang et al. (2024), Bridging Neurobiological Insights and Clinical Biomarkers in Postpartum Depression: A Narrative Review, International Journal of Molecular Sciences",
-   "url": "https://doi.org/10.3390/ijms25168835"
+   "url": "https://doi.org/10.3390/ijms25168835",
+   "license": "CC BY 4.0"
   },
   "dysthymia": {
    "title": "Posner et al. (2013), Antidepressants Normalize the Default Mode Network in Patients With Dysthymia, JAMA Psychiatry",
-   "url": "https://doi.org/10.1001/jamapsychiatry.2013.455"
+   "url": "https://doi.org/10.1001/jamapsychiatry.2013.455",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "irrit": {
    "title": "Vidal‐Ribas et al. (2016), The Status of Irritability in Psychiatry: A Conceptual and Quantitative Review, Journal of the American Academy of Child & Adolescent Psychiatry",
-   "url": "https://doi.org/10.1016/j.jaac.2016.04.014"
+   "url": "https://doi.org/10.1016/j.jaac.2016.04.014",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "social": {
    "title": "Etkin & Wager (2007), Functional Neuroimaging of Anxiety: A Meta-Analysis of Emotional Processing in PTSD, Social Anxiety Disorder, and Specific Phobia, American Journal of Psychiatry",
-   "url": "https://doi.org/10.1176/appi.ajp.2007.07030504"
+   "url": "https://doi.org/10.1176/appi.ajp.2007.07030504",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "phobia": {
    "title": "Etkin & Wager (2007), Functional Neuroimaging of Anxiety: A Meta-Analysis of Emotional Processing in PTSD, Social Anxiety Disorder, and Specific Phobia, American Journal of Psychiatry",
-   "url": "https://doi.org/10.1176/appi.ajp.2007.07030504"
+   "url": "https://doi.org/10.1176/appi.ajp.2007.07030504",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "sepanx": {
    "title": "Redlich et al. (2014), Are you gonna leave me? Separation anxiety is associated with increased amygdala responsiveness and volume, Social Cognitive and Affective Neuroscience",
-   "url": "https://doi.org/10.1093/scan/nsu055"
+   "url": "https://doi.org/10.1093/scan/nsu055",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "hoard": {
    "title": "Saxena (2008), Neurobiology and Treatment of Compulsive Hoarding, CNS Spectrums",
-   "url": "https://doi.org/10.1017/s1092852900026912"
+   "url": "https://doi.org/10.1017/s1092852900026912",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "bdd": {
    "title": "Machremi et al. (2022), What scans see when patients see defects: neuroimaging findings in body dysmorphic disorder, Journal of Integrative Neuroscience",
-   "url": "https://doi.org/10.31083/j.jin2102045"
+   "url": "https://doi.org/10.31083/j.jin2102045",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "grief": {
    "title": "O'Connor (2012), Immunological and neuroimaging biomarkers of complicated grief, Dialogues in Clinical Neuroscience",
-   "url": "https://doi.org/10.31887/dcns.2012.14.2/mfoconnor"
+   "url": "https://doi.org/10.31887/dcns.2012.14.2/mfoconnor",
+   "license_note": "NOT cleared for commercial use: CC BY-NC-ND 3.0"
   },
   "rad": {
    "title": "Tottenham et al. (2009), Prolonged institutional rearing is associated with atypically large amygdala volume and difficulties in emotion regulation, Developmental Science",
-   "url": "https://doi.org/10.1111/j.1467-7687.2009.00852.x"
+   "url": "https://doi.org/10.1111/j.1467-7687.2009.00852.x",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "fnd": {
    "title": "Pick et al. (2018), Emotional processing in functional neurological disorder: a review, biopsychosocial model and research agenda, Journal of Neurology Neurosurgery & Psychiatry",
-   "url": "https://doi.org/10.1136/jnnp-2018-319201"
+   "url": "https://doi.org/10.1136/jnnp-2018-319201",
+   "license_note": "NOT cleared for commercial use: publisher copyright, \"No commercial re-use\""
   },
   "healthanx": {
    "title": "Mier et al. (2017), Neural correlates of an attentional bias to health-threatening stimuli in individuals with pathological health anxiety, Journal of Psychiatry and Neuroscience",
-   "url": "https://doi.org/10.1503/jpn.160081"
+   "url": "https://doi.org/10.1503/jpn.160081",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "an": {
    "title": "Zastrow et al. (2009), Neural Correlates of Impaired Cognitive-Behavioral Flexibility in Anorexia Nervosa, American Journal of Psychiatry",
-   "url": "https://doi.org/10.1176/appi.ajp.2008.08050775"
+   "url": "https://doi.org/10.1176/appi.ajp.2008.08050775",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "bn": {
    "title": "Donnelly et al. (2018), Neuroimaging in bulimia nervosa and binge eating disorder: a systematic review, Journal of Eating Disorders",
-   "url": "https://doi.org/10.1186/s40337-018-0187-1"
+   "url": "https://doi.org/10.1186/s40337-018-0187-1",
+   "license": "CC BY 4.0"
   },
   "bed": {
    "title": "Kessler et al. (2016), The neurobiological basis of binge-eating disorder, Neuroscience & Biobehavioral Reviews",
-   "url": "https://doi.org/10.1016/j.neubiorev.2016.01.013"
+   "url": "https://doi.org/10.1016/j.neubiorev.2016.01.013",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "arfid": {
    "title": "Donnelly et al. (2026), Neurobiological and cognitive correlates of avoidant restrictive food intake disorder (ARFID): a systematic review, Journal of Eating Disorders",
-   "url": "https://doi.org/10.1186/s40337-026-01710-x"
+   "url": "https://doi.org/10.1186/s40337-026-01710-x",
+   "license_note": "open access, licence NOT confirmed yet (PubMed has no licence record); do not treat as cleared"
   },
   "enuresis": {
    "title": "Lei et al. (2011), Spontaneous brain activity changes in children with primary monosymptomatic nocturnal enuresis: A resting‐state fMRI study, Neurourology and Urodynamics",
-   "url": "https://doi.org/10.1002/nau.21205"
+   "url": "https://doi.org/10.1002/nau.21205",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "insomnia": {
    "title": "Nofzinger et al. (2004), Functional Neuroimaging Evidence for Hyperarousal in Insomnia, American Journal of Psychiatry",
-   "url": "https://doi.org/10.1176/appi.ajp.161.11.2126"
+   "url": "https://doi.org/10.1176/appi.ajp.161.11.2126",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "apnea": {
    "title": "Macey et al. (2002), Brain Morphology Associated with Obstructive Sleep Apnea, American Journal of Respiratory and Critical Care Medicine",
-   "url": "https://doi.org/10.1164/rccm.200201-050oc"
+   "url": "https://doi.org/10.1164/rccm.200201-050oc",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "narco": {
    "title": "Scammell (2003), The neurobiology, diagnosis, and treatment of narcolepsy, Annals of Neurology",
-   "url": "https://doi.org/10.1002/ana.10444"
+   "url": "https://doi.org/10.1002/ana.10444",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "rls": {
    "title": "Ferré et al. (2018), New Insights into the Neurobiology of Restless Legs Syndrome, The Neuroscientist",
-   "url": "https://doi.org/10.1177/1073858418791763"
+   "url": "https://doi.org/10.1177/1073858418791763",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "nightmare": {
    "title": "Shen et al. (2016), Waking‐hour cerebral activations in nightmare disorder: A resting‐state functional magnetic resonance imaging study, Psychiatry and Clinical Neurosciences",
-   "url": "https://doi.org/10.1111/pcn.12455"
+   "url": "https://doi.org/10.1111/pcn.12455",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "circadian": {
    "title": "Moore (1997), CIRCADIAN RHYTHMS: Basic Neurobiology and Clinical Applications, Annual Review of Medicine",
-   "url": "https://doi.org/10.1146/annurev.med.48.1.253"
+   "url": "https://doi.org/10.1146/annurev.med.48.1.253",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "conduct": {
    "title": "Matthys et al. (2012), The neurobiology of oppositional defiant disorder and conduct disorder: Altered functioning in three mental domains, Development and Psychopathology",
-   "url": "https://doi.org/10.1017/s0954579412000272"
+   "url": "https://doi.org/10.1017/s0954579412000272",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "aggress": {
    "title": "Siever (2008), Neurobiology of Aggression and Violence, American Journal of Psychiatry",
-   "url": "https://doi.org/10.1176/appi.ajp.2008.07111774"
+   "url": "https://doi.org/10.1176/appi.ajp.2008.07111774",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "ied": {
    "title": "Seok & Cheong (2020), Gray Matter Deficits and Dysfunction in the Insula Among Individuals With Intermittent Explosive Disorder, Frontiers in Psychiatry",
-   "url": "https://doi.org/10.3389/fpsyt.2020.00439"
+   "url": "https://doi.org/10.3389/fpsyt.2020.00439",
+   "license": "CC BY"
   },
   "psychedelic": {
    "title": "Carhart-Harris et al. (2012), Neural correlates of the psychedelic state as determined by fMRI studies with psilocybin, Proceedings of the National Academy of Sciences",
-   "url": "https://doi.org/10.1073/pnas.1119598109"
+   "url": "https://doi.org/10.1073/pnas.1119598109",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "gambling": {
    "title": "Potenza et al. (2003), Gambling Urges in Pathological Gambling: A Functional Magnetic Resonance Imaging Study, Archives of General Psychiatry",
-   "url": "https://doi.org/10.1001/archpsyc.60.8.828"
+   "url": "https://doi.org/10.1001/archpsyc.60.8.828",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "internet": {
    "title": "Kuss et al. (2018), Neurobiological Correlates in Internet Gaming Disorder: A Systematic Literature Review, Frontiers in Psychiatry",
-   "url": "https://doi.org/10.3389/fpsyt.2018.00166"
+   "url": "https://doi.org/10.3389/fpsyt.2018.00166",
+   "license": "CC BY 4.0"
   },
   "dementia": {
    "title": "Greicius et al. (2004), Default-mode network activity distinguishes Alzheimer's disease from healthy aging: Evidence from functional MRI, Proceedings of the National Academy of Sciences",
-   "url": "https://doi.org/10.1073/pnas.0308627101"
+   "url": "https://doi.org/10.1073/pnas.0308627101",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "mci": {
    "title": "Jack et al. (1999), Prediction of AD with MRI-based hippocampal volume in mild cognitive impairment, Neurology",
-   "url": "https://doi.org/10.1212/wnl.52.7.1397"
+   "url": "https://doi.org/10.1212/wnl.52.7.1397",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "delirium": {
    "title": "Trzepacz (2000), Is there a final common neural pathway in delirium? Focus on acetylcholine and dopamine., PubMed",
-   "url": ""
+   "url": "",
+   "license_note": "no source link recorded; NOT cleared"
   },
   "tbi": {
    "title": "Eierud et al. (2014), Neuroimaging after mild traumatic brain injury: Review and meta-analysis, NeuroImage Clinical",
-   "url": "https://doi.org/10.1016/j.nicl.2013.12.009"
+   "url": "https://doi.org/10.1016/j.nicl.2013.12.009",
+   "license_note": "NOT cleared for commercial use: CC BY-NC-ND 3.0"
   },
   "bpd": {
    "title": "Silbersweig et al. (2007), Failure of Frontolimbic Inhibitory Function in the Context of Negative Emotion in Borderline Personality Disorder, American Journal of Psychiatry",
-   "url": "https://doi.org/10.1176/appi.ajp.2007.06010126"
+   "url": "https://doi.org/10.1176/appi.ajp.2007.06010126",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "psychopathy": {
    "title": "Blair (2008), The amygdala and ventromedial prefrontal cortex: functional contributions and dysfunction in psychopathy, Philosophical Transactions of the Royal Society B Biological Sciences",
-   "url": "https://doi.org/10.1098/rstb.2008.0027"
+   "url": "https://doi.org/10.1098/rstb.2008.0027",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "csb": {
    "title": "Voon et al. (2014), Neural Correlates of Sexual Cue Reactivity in Individuals with and without Compulsive Sexual Behaviours, PLoS ONE",
-   "url": "https://doi.org/10.1371/journal.pone.0102419"
+   "url": "https://doi.org/10.1371/journal.pone.0102419",
+   "license": "CC BY 4.0"
   },
   "suicide": {
    "title": "Schmaal et al. (2019), Imaging suicidal thoughts and behaviors: a comprehensive review of 2 decades of neuroimaging studies, Molecular Psychiatry",
-   "url": "https://doi.org/10.1038/s41380-019-0587-x"
+   "url": "https://doi.org/10.1038/s41380-019-0587-x",
+   "license": "CC BY 4.0"
   },
   "selfharm": {
    "title": "Groschwitz et al. (2016), Differential neural processing of social exclusion in adolescents with non-suicidal self-injury: An fMRI study, Psychiatry Research Neuroimaging",
-   "url": "https://doi.org/10.1016/j.pscychresns.2016.08.001"
+   "url": "https://doi.org/10.1016/j.pscychresns.2016.08.001",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "stress": {
    "title": "Hassamal (2023), Chronic stress, neuroinflammation, and depression: an overview of pathophysiological mechanisms and emerging anti-inflammatories, Frontiers in Psychiatry",
-   "url": "https://doi.org/10.3389/fpsyt.2023.1130989"
+   "url": "https://doi.org/10.3389/fpsyt.2023.1130989",
+   "license_note": "open access, licence NOT confirmed yet (PubMed has no licence record); do not treat as cleared"
   },
   "lonely": {
    "title": "Cacioppo et al. (2009), In the Eye of the Beholder: Individual Differences in Perceived Social Isolation Predict Regional Brain Activation to Social Stimuli, Journal of Cognitive Neuroscience",
-   "url": "https://doi.org/10.1162/jocn.2009.21007"
+   "url": "https://doi.org/10.1162/jocn.2009.21007",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "perfection": {
    "title": "Barke et al. (2017), To err is (perfectly) human: behavioural and neural correlates of error processing and perfectionism, Social Cognitive and Affective Neuroscience",
-   "url": "https://doi.org/10.1093/scan/nsx082"
+   "url": "https://doi.org/10.1093/scan/nsx082",
+   "license_note": "open access, licence NOT confirmed yet (PubMed has no licence record); do not treat as cleared"
   },
   "procrast": {
    "title": "Zhang et al. (2019), To do it now or later: The cognitive mechanisms and neural substrates underlying procrastination, Wiley Interdisciplinary Reviews Cognitive Science",
-   "url": "https://doi.org/10.1002/wcs.1492"
+   "url": "https://doi.org/10.1002/wcs.1492",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "pmdd": {
    "title": "Bixo et al. (2018), Effects of GABA active steroids in the female brain with a focus on the premenstrual dysphoric disorder, Journal of Neuroendocrinology",
-   "url": "https://doi.org/10.1111/jne.12553"
+   "url": "https://doi.org/10.1111/jne.12553",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "ttm": {
    "title": "Chamberlain et al. (2008), Grey matter abnormalities in trichotillomania: morphometric magnetic resonance imaging study, The British Journal of Psychiatry",
-   "url": "https://doi.org/10.1192/bjp.bp.107.048314"
+   "url": "https://doi.org/10.1192/bjp.bp.107.048314",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "deperson": {
    "title": "Lemche et al. (2007), Limbic and prefrontal responses to facial emotion expressions in depersonalization, Neuroreport",
-   "url": "https://doi.org/10.1097/wnr.0b013e328057deb3"
+   "url": "https://doi.org/10.1097/wnr.0b013e328057deb3",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "asd": {
    "title": "Reynaud et al. (2015), Acute stress disorder modifies cerebral activity of amygdala and prefrontal cortex, Cognitive Neuroscience",
-   "url": "https://doi.org/10.1080/17588928.2014.996212"
+   "url": "https://doi.org/10.1080/17588928.2014.996212",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "hsdd": {
    "title": "Bianchi-Demicheli et al. (2011), Neural Bases of Hypoactive Sexual Desire Disorder in Women: An Event-Related fMRI Study, The Journal of Sexual Medicine",
-   "url": "https://doi.org/10.1111/j.1743-6109.2011.02376.x"
+   "url": "https://doi.org/10.1111/j.1743-6109.2011.02376.x",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "rejection": {
    "title": "Mwilambwe-Tshilobo & Spreng (2020), Social exclusion reliably engages the default network: A meta-analysis of Cyberball, NeuroImage",
-   "url": "https://doi.org/10.1016/j.neuroimage.2020.117666"
+   "url": "https://doi.org/10.1016/j.neuroimage.2020.117666",
+   "license_note": "open access, licence NOT confirmed yet (PubMed has no licence record); do not treat as cleared"
   },
   "bodyimage": {
    "title": "Esposito et al. (2016), The role of body image and self‐perception in anorexia nervosa: the neuroimaging perspective, Journal of Neuropsychology",
-   "url": "https://doi.org/10.1111/jnp.12106"
+   "url": "https://doi.org/10.1111/jnp.12106",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
   },
   "psy": {
    "title": "OpenStax Psychology 2e, 3.4 The Brain and Spinal Cord",
-   "url": "https://openstax.org/books/psychology-2e/pages/3-4-the-brain-and-spinal-cord"
+   "url": "https://openstax.org/books/psychology-2e/pages/3-4-the-brain-and-spinal-cord",
+   "license_note": "NOT cleared for commercial use: OpenStax, CC BY-NC-SA 4.0"
   },
   "gender": {
    "title": "Manzouri & Savic (2018), Possible Neurobiological Underpinnings of Homosexuality and Gender Dysphoria, Cerebral Cortex",
-   "url": "https://doi.org/10.1093/cercor/bhy090"
+   "url": "https://doi.org/10.1093/cercor/bhy090",
+   "license_note": "NOT cleared for commercial use: no open licence found (PubMed copyright check, Dec 19 2026)"
+  },
+  "sartory": {
+   "title": "Sartory et al. (2013), In Search of the Trauma Memory: A Meta-Analysis of Functional Neuroimaging Studies of Symptom Provocation in Posttraumatic Stress Disorder (PTSD), PLoS ONE. CC BY 4.0",
+   "url": "https://doi.org/10.1371/journal.pone.0058150",
+   "license": "CC BY 4.0"
+  },
+  "straten": {
+   "title": "van der Straten, Denys & van Wingen (2017), Impact of treatment on resting cerebral blood flow and metabolism in obsessive compulsive disorder: a meta-analysis, Scientific Reports. CC BY 4.0",
+   "url": "https://doi.org/10.1038/s41598-017-17593-7",
+   "license": "CC BY 4.0"
+  },
+  "kimkim": {
+   "title": "Kim & Kim (2021), Altered Task-Evoked Corticolimbic Responsivity in Generalized Anxiety Disorder, International Journal of Molecular Sciences. CC BY 4.0",
+   "url": "https://doi.org/10.3390/ijms22073630",
+   "license": "CC BY 4.0"
+  },
+  "sundermann": {
+   "title": "Sundermann, Olde lütke Beverborg & Pfleiderer (2014), Toward literature-based feature selection for diagnostic classification: a meta-analysis of resting-state fMRI in depression, Frontiers in Human Neuroscience. CC BY 4.0",
+   "url": "https://doi.org/10.3389/fnhum.2014.00692",
+   "license": "CC BY 4.0"
+  },
+  "vollmer": {
+   "title": "Vollmer, Strawn & Sah (2015), Acid–base dysregulation and chemosensory mechanisms in panic disorder: a translational update, Translational Psychiatry. CC BY 4.0",
+   "url": "https://doi.org/10.1038/tp.2015.67",
+   "license": "CC BY 4.0"
   }
  },
  "maps": {
   "ptsd": {
-   "src": "shin",
-   "quote": "In general, these studies have reported relatively heightened amygdala activation in response to disorder-relevant stimuli in post-traumatic stress disorder, social phobia, and specific phobia. Activation in the insular cortex appears to be heightened in many of the anxiety disorders. Unlike other anxiety disorders, post-traumatic stress disorder is associated with diminished responsivity in the rostral anterior cingulate cortex and adjacent ventral medial prefrontal cortex.",
+   "src": "sartory",
+   "quote": "It is thought to be characterized by an exaggerated amygdalar and decreased medial prefrontal activation to which the elevated anxiety state and concomitant inadequate emotional regulation are attributed. … Compared to controls and the neutral condition, PTSD patients showed significant activation of the mid-line retrosplenial cortex and precuneus in response to trauma-related stimuli.",
    "parts": {
     "amy": "up",
-    "insula": "up",
-    "rostralanteriorcingulate": "down",
-    "medialorbitofrontal": "down"
+    "medialorbitofrontal": "down",
+    "isthmuscingulate": "up",
+    "precuneus": "up"
    },
    "circuits": [
     "fear"
@@ -5866,27 +6027,29 @@ start();
    "kind": "review"
   },
   "gad": {
-   "src": "moch",
-   "quote": "… showing, prefrontal cortex (PFC) and anterior cingulate cortex (ACC) hypofunction and deficient top-down control system during emotion regulation tasks, despite conflicting techniques and results.",
+   "src": "kimkim",
+   "quote": "We find that select brain regions often regarded as a part of a corticolimbic circuit (e.g., amygdala, anterior cingulate cortex, prefrontal cortex) are consistently targeted for a priori hypothesis-driven analyses, which, in turn, shows varying degrees of abnormal BOLD responsivity in GAD. … Data-driven whole-brain analyses show the insula and the hippocampus, among other regions, to be affected by GAD, depending on the task used in each individual study.",
    "parts": {
-    "superiorfrontal": "down",
-    "rostralmiddlefrontal": "down",
-    "rostralanteriorcingulate": "down",
-    "caudalanteriorcingulate": "down"
+    "amy": "named",
+    "rostralanteriorcingulate": "named",
+    "caudalanteriorcingulate": "named",
+    "superiorfrontal": "named",
+    "rostralmiddlefrontal": "named",
+    "insula": "named",
+    "hip": "named"
    },
    "circuits": [],
    "label": "Generalized anxiety",
    "kind": "review"
   },
   "panic": {
-   "src": "dresler",
-   "quote": "… panic attacks result from a dysfunctional coordination of 'upstream' (cortical) and 'downstream' (brainstem) sensory information leading to heightened amygdala activity with subsequent behavioral, autonomic and neuroendocrine activation. … The assumption of a generally hyperactive amygdala in PD seems to apply more to state than trait characteristics of PD, and involvement of further areas in the fear circuit, such as anterior cingulate and insula, is suggested.",
+   "src": "vollmer",
+   "quote": "The amygdala, PAG and the hypothalamus can regulate behavioral and autonomic symptoms of panic, whereas respiratory symptoms may be regulated by brain stem regions such as the medullary raphe and the parabrachial nucleus (PBN) …",
    "parts": {
-    "amy": "up",
-    "bst": "named",
-    "rostralanteriorcingulate": "named",
-    "caudalanteriorcingulate": "named",
-    "insula": "named"
+    "amy": "named",
+    "hyp": "named",
+    "mid": "named",
+    "raphe": "named"
    },
    "circuits": [
     "fear"
@@ -5895,29 +6058,30 @@ start();
    "kind": "review"
   },
   "mdd": {
-   "src": "drevets",
-   "quote": "These networks involve the medial prefrontal cortex (MPFC) and closely related areas in the medial and caudolateral orbital cortex (medial prefrontal network), amygdala, hippocampus, and ventromedial parts of the basal ganglia, where alterations in grey matter volume and neurophysiological activity are found in cases with recurrent depressive episodes.",
+   "src": "sundermann",
+   "quote": "The most distinct finding was hyperactivity/hyperconnectivity presumably reflecting the interaction of cortical midline structures (posterior default mode network components including the precuneus and neighboring posterior cingulate cortices associated with self-referential processing and the subgenual anterior cingulate and neighboring medial frontal cortices) with lateral prefrontal areas related to externally-directed cognition. … Other areas of hyperactivity/hyperconnectivity include the left lateral parietal cortex, right hippocampus and right cerebellum whereas hypoactivity/hypoconnectivity was observed mainly in the left temporal cortex, the insula, precuneus, superior frontal gyrus, lentiform nucleus and thalamus.",
    "parts": {
-    "medialorbitofrontal": "named",
-    "lateralorbitofrontal": "named",
-    "superiorfrontal": "named",
-    "amy": "named",
-    "hip": "named",
-    "nac": "named"
+    "posteriorcingulate": "up",
+    "rostralanteriorcingulate": "up",
+    "rostralmiddlefrontal": "named",
+    "precuneus": "named",
+    "insula": "down",
+    "superiorfrontal": "down",
+    "thal": "down",
+    "hip": "up:R"
    },
    "circuits": [],
    "label": "Depression",
    "kind": "review"
   },
   "ocd": {
-   "src": "milad",
-   "quote": "More recent neuroimaging evidence, however, points to critical involvement of the lateral and medial orbitofrontal cortices, the dorsal anterior cingulate cortex and amygdalo-cortical circuitry, in addition to cortico-striatal circuitry, in the pathophysiology of the disorder.",
+   "src": "straten",
+   "quote": "Neurobiological models of obsessive-compulsive disorder (OCD) posit that its clinical symptoms such as repetitive thoughts and behaviors are related to hyperactivity in the cortico–striato–thalamo–cortical (CSTC) circuit. … The meta-analysis revealed small reductions in activity in the caudate nucleus and orbitofrontal cortex after treatment with a serotonin reuptake inhibitor or cognitive behavioral therapy.",
    "parts": {
+    "str": "named",
+    "thal": "named",
     "lateralorbitofrontal": "named",
-    "medialorbitofrontal": "named",
-    "caudalanteriorcingulate": "named",
-    "amy": "named",
-    "str": "named"
+    "medialorbitofrontal": "named"
    },
    "circuits": [],
    "label": "OCD",
@@ -7165,14 +7329,14 @@ start();
       if (glu.a_s >= 0) { if (o === BR.gl) { gl.enableVertexAttribArray(glu.a_s); gl.bindBuffer(gl.ARRAY_BUFFER, BR.glS); gl.vertexAttribPointer(glu.a_s, 2, gl.FLOAT, false, 0, 0); } else { gl.disableVertexAttribArray(glu.a_s); gl.vertexAttrib2f(glu.a_s, 0, 1); } } };
     bind(BR.gl); gl.uniform1f(glu.solid, 0);
     const n = BR.gl.cnt;
-    gl.disable(gl.DEPTH_TEST); gl.uniform1f(glu.ol, 0); const bo = BR.op == null ? 0.35 : BR.op, bk = Math.min(1, bo / 0.35), bt = Math.max(0, (bo - 0.35) / 0.65), bfill = bt * 0.55, far = 1 - bt;   // straight line from the usual look (35%) up to solid (100%)   // Brain opacity slider (Isaac 2026-12-16): 35% = the usual x-ray look
+    gl.disable(gl.DEPTH_TEST); gl.uniform1f(glu.ol, 0); const bo = !cut ? 0.35 : BR.op == null ? 0.5 : BR.op, bk = Math.min(1, bo / 0.35), bt = Math.max(0, (bo - 0.35) / 0.65), bfill = bt * 0.55, far = 1 - bt;   // straight line from the usual look (35%) up to solid (100%)   // Brain opacity slider (Isaac 2026-12-16): 35% = the usual x-ray look
     gl.uniform1f(glu.gain, (lt ? 0.05 : 0.06) * far); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0);   // faint x-ray of the far side (fades out as the brain gets more solid)
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.colorMask(false, false, false, false); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0);
     gl.colorMask(true, true, true, true); gl.uniform1f(glu.gain, (lt ? 0.6 : 1.15) * bk); gl.uniform1f(glu.fill, bfill); gl.uniform1f(glu.ol, BR.hasSel ? 1 : 0); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0); gl.uniform1f(glu.ol, 0); gl.uniform1f(glu.fill, 0);   // bright front surface (+ outline)
     if (cut && layer.cortex && SL.p) { sliceTex(); if (SL.ok) {   // the filled cut face
       gl.useProgram(SL.p); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.uniform4f(SL.u.R, Math.cos(yaw), Math.sin(yaw), Math.cos(pitch), Math.sin(pitch)); gl.uniform4f(SL.u.V, S, W, CX, CY); gl.uniform1f(SL.u.H, H);
-      gl.uniform4f(SL.u.CAM, cam[0], cam[1], cam[2], Z); { const v = SL.op == null ? 0.92 : SL.op, w = Math.max(0, Math.min(1, (v - 0.25) / 0.25)), k = w * w * (3 - 2 * w); gl.uniform1f(SL.u.op, Math.pow(v, 2.2) * (1 - k) + v * k); }   // Isaac 2026-12-16: low end eased (10% is nearly clear), from 50% up it is the plain value gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, SL.tnt); gl.uniform1i(SL.u.tnt, 1);
+      gl.uniform4f(SL.u.CAM, cam[0], cam[1], cam[2], Z); { const v = SL.op == null ? 0.5 : SL.op, w = Math.max(0, Math.min(1, (v - 0.25) / 0.25)), k = w * w * (3 - 2 * w); gl.uniform1f(SL.u.op, Math.pow(v, 2.2) * (1 - k) + v * k); }   // Isaac 2026-12-16: low end eased (10% is nearly clear), from 50% up it is the plain value gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, SL.tnt); gl.uniform1i(SL.u.tnt, 1);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, SL.tex); gl.uniform1i(SL.u.tex, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, SL.vb); gl.vertexAttribPointer(SL.a.sp, 3, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(SL.a.sp);
       gl.bindBuffer(gl.ARRAY_BUFFER, SL.ub); gl.vertexAttribPointer(SL.a.suv, 2, gl.FLOAT, false, 0, 0); gl.enableVertexAttribArray(SL.a.suv);
@@ -7284,6 +7448,17 @@ start();
     if (!lt) ctx.globalCompositeOperation = "lighter";
     items.sort((a, b) => b.d - a.d).forEach(i => i.f());
     ctx.globalCompositeOperation = "source-over";
+    // body links (Isaac 2026-12-20): an organ outside the brain floats detached below it, joined to the brain by one
+    // thin circuit-style line. A circuit that already draws that link (stress axis) replaces the line while it is on.
+    for (const r of REGIONS) {
+      if (!r.body || !r.from || !partOn(r.id) || onCircuit(r.id) || !r.c.some(keepR)) continue;
+      const pb = [0, 1, 2].map(d => r.c.reduce((t, c) => t + c[d], 0) / r.c.length), pa = byId[r.from].c[0];
+      const A = proj(pa), B = proj(pb), M = proj([(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2 + 0.06, (pa[2] + pb[2]) / 2]);
+      const on = sel === r.id || (selGrp && GRP[selGrp].parts.includes(r.id)), col = on ? "#ffe9a8" : "#b9b4e6", dimmed = zoomed && !GRP[zoomed].parts.includes(r.id) ? 0.3 : 1;
+      ctx.save(); ctx.lineCap = "round"; ctx.globalAlpha = dimmed;
+      ctx.strokeStyle = hexA(col, 0.18); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.quadraticCurveTo(M.x, M.y, B.x, B.y); ctx.stroke();
+      ctx.strokeStyle = hexA(col, 0.8); ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
+    }
     // circuits: glowing curved pathways with pulses travelling along them
     const time = (t || 0) / 1000;
     for (const c of CIRCUITS) {
@@ -7583,20 +7758,23 @@ start();
   const SPAN = [[-0.75, 0.75], [-1.0, 1.0], [-0.7, 0.7]], dBox = document.getElementById("labDepth"), slider = document.getElementById("labSlider");
   // slice opacity (Skylar's beta feedback, Dec 15): how solid the cut face is, from faint glass (10%) to fully solid;
   // it was fixed at 92%. The choice stays for the visit.
+  // every slider opens at 50% and its reset goes back to 50% (Isaac 2026-12-20). The filled part of the track is drawn by
+  // the lab (--p), so the sliders are the same height on every phone.
+  const fillOf = el => el.style.setProperty("--p", ((el.value - el.min) / (el.max - el.min) * 100) + "%");
   const oBox = document.getElementById("labOpac"), oIn = document.getElementById("labOpacity"), oOut = document.getElementById("labOpacV");
   const oR = document.getElementById("labOpacR"), bR = document.getElementById("labBrainOpR");
-  oIn.oninput = () => { SL.op = oIn.value / 100; oOut.textContent = oIn.value + "%"; oR.disabled = oIn.value == 92; };
-  oR.onclick = e => { e.preventDefault(); oIn.value = 92; oIn.oninput(); }; oR.disabled = true;
+  oIn.oninput = () => { SL.op = oIn.value / 100; oOut.textContent = oIn.value + "%"; oR.disabled = oIn.value == 50; fillOf(oIn); };
+  oR.onclick = e => { e.preventDefault(); oIn.value = 50; oIn.oninput(); }; oR.disabled = true;
   const bBox = document.getElementById("labBop"), bIn = document.getElementById("labBrainOp"), bOut = document.getElementById("labBrainOpV");
-  bIn.oninput = () => { BR.op = bIn.value / 100; bOut.textContent = bIn.value + "%"; bR.disabled = bIn.value == 35; };
-  bR.onclick = e => { e.preventDefault(); bIn.value = 35; bIn.oninput(); }; bR.disabled = true;
+  bIn.oninput = () => { BR.op = bIn.value / 100; bOut.textContent = bIn.value + "%"; bR.disabled = bIn.value == 50; fillOf(bIn); };
+  bR.onclick = e => { e.preventDefault(); bIn.value = 50; bIn.oninput(); }; bR.disabled = true;
   function depthUI() {
     dBox.classList.toggle("show", !!cut); oBox.classList.toggle("show", !!cut); bBox.classList.toggle("show", !!cut);
     if (cut) { slider.value = 50; slider.oninput(); }   // each slice starts in the middle
     resize();
   }
   const mid = document.getElementById("labMid");
-  slider.oninput = () => { if (!cut) return; SL.moving = true; clearTimeout(SL.mt); SL.mt = setTimeout(() => { SL.moving = false; }, 180); const [lo, hi] = SPAN[cut[0]]; cut[1] = lo + (hi - lo) * slider.value / 100; mid.disabled = slider.value == 50; document.getElementById("labDepthV").textContent = slider.value + "%"; };
+  slider.oninput = () => { if (!cut) return; SL.moving = true; clearTimeout(SL.mt); SL.mt = setTimeout(() => { SL.moving = false; }, 180); const [lo, hi] = SPAN[cut[0]]; cut[1] = lo + (hi - lo) * slider.value / 100; mid.disabled = slider.value == 50; fillOf(slider); document.getElementById("labDepthV").textContent = slider.value + "%"; };
   mid.onclick = e => { e.preventDefault(); slider.value = 50; slider.oninput(); };   // small reset: cut back to the middle
   function nearAngle(from, to) { while (to - from > Math.PI) to -= 2 * Math.PI; while (from - to > Math.PI) to += 2 * Math.PI; return to; }
   const cname = c => c.name + (c.net ? " network" : c.sys ? " system" : " circuit");
@@ -7743,11 +7921,15 @@ start();
       title = "Brain"; sub = "Tap a part to name it"; desc = FUNC.levels.brain; made = TREE.filter(g => grpOn(g.id)).map(g => ({label: g.name, go: () => selectGroup(g.id)}));
     }
     box.innerHTML = "";
+    const tuck = on => { box.classList.toggle("tucked", on); hideB.textContent = on ? "▸" : "Hide info ◂"; hideB.setAttribute("aria-label", on ? "Show the card" : "Hide the card"); hideB.title = on ? "Show the card" : "Hide the card"; hideB.setAttribute("aria-expanded", String(!on)); };
     box.onclick = e => {   // the card is a toggle (Isaac 2026-12-12): a tap anywhere but a link or chip opens or folds it
+      if (box.classList.contains("tucked")) { tuck(false); e.stopPropagation(); return; }   // the peeking tab: any tap brings the card back
       if (e.target.closest("button, a")) return;
       box.classList.toggle("full"); e.stopPropagation();
     };
     const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; box.appendChild(e); return e; };
+    const hideB = el("button", "hide"); hideB.type = "button";
+    hideB.onclick = e => { e.stopPropagation(); tuck(!box.classList.contains("tucked")); }; tuck(box.classList.contains("tucked"));
     crumbInto(el("div", "crumb"));
     if (cond && !(f && f.cond)) {   // a heat map is on: a chip to get back to it, or to clear it
       const hc = el("div", "heatchip"), go = document.createElement("button"), x = document.createElement("button");
