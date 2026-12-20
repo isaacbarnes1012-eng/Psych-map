@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "8fdc6a3469e5";
+  const BUILD = "2c2af5fab1c1";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -201,6 +201,12 @@
     color: var(--text); font: inherit; font-size: 0.8125rem; cursor: pointer; white-space: nowrap; }
   .howtip[hidden] { display: none; }
   .linkline { font-size: 0.75rem; color: var(--muted); margin-top: 6px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .citebox { display: none; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+  .citebox.on { display: block; }
+  .citebox .ctext { font-size: 0.875rem; line-height: 1.45; padding-left: 1.5em; text-indent: -1.5em; user-select: text; -webkit-user-select: text; overflow-wrap: anywhere; }
+  .citebox .crow { display: flex; gap: 8px; margin-top: 8px; }
+  .citebox .cbtn { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 5px 12px; font-size: 0.8125rem; }
+  .citebox .cnote { font-size: 0.75rem; color: var(--muted); margin-top: 8px; }
   .linkline button { background: none; border: 0; color: #c99; font-size: 0.75rem; padding: 0; text-decoration: underline; }
   .portal { display: block; width: 100%; margin: 6px 0 2px; padding: 9px 12px; border-radius: 10px; border: 1px solid;
     background: transparent; font-size: 0.875rem; text-align: left; }
@@ -369,7 +375,9 @@
   .leaf .pg { position: absolute; left: 30px; right: 18px; top: 18px; bottom: 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .leaf.flip { animation: bkflip .42s ease-in forwards; }
   @keyframes bkflip { to { transform: rotateY(-100deg); opacity: .4; } }
-  @media (prefers-reduced-motion: reduce) { .leaf.flip { animation: none; opacity: 0; } .spine { transition: none; } }
+  .leaf.unflip { animation: bkunflip .42s ease-out backwards; }   /* going back: the page turns back in from the left */
+  @keyframes bkunflip { from { transform: rotateY(-100deg); opacity: .4; } }
+  @media (prefers-reduced-motion: reduce) { .leaf.flip { animation: none; opacity: 0; } .leaf.unflip { animation: none; } .spine { transition: none; } }
   .leaf.cover { color: #1d1b33; }
   .leaf.cover::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 16px; background: rgba(0,0,0,.14); }
   .leaf.cover .pg { left: 32px; }
@@ -2897,14 +2905,47 @@ function paperCard(p) {
   const marked = isMarked(p.id);
   const mark = el("button", {class: "bm" + (marked ? " on" : ""), "aria-label": marked ? "Remove bookmark" : "Bookmark this paper",
     title: marked ? "Remove bookmark" : "Bookmark", onclick: () => toggleMark(p.id)}, marked ? "★" : "☆");
+  const cbox = el("div", {class: "citebox"});
   const card = el("div", {class: "paper" + (read ? " read" : "")},
     el("div", {class: "thead"}, el("div", {class: "t"}, p.title), mark),
     el("div", {class: "by"}, isProblems() && p.home && FIELD_INFO[p.home] ? homeDot(p.home) : null, `${p.authors} (${p.year})${p.journal ? " · " + p.journal : ""}`),
     tags, LEARNING ? det : null,
     el("div", {class: "actions"}, el("a", {href: safeUrl, target: "_blank", rel: "noopener"}, p.link.label + " ↗"), btn),
-    el("div", {class: "linkline"}, el("span", {}, checkNote), brokenBtn, window.PsyLearn ? el("button", {onclick: () => window.PsyLearn.newCard(p)}, "+ Flashcard") : null), otherEl, LEARNING ? exBtn : null);
+    el("div", {class: "linkline"}, el("span", {}, checkNote), brokenBtn, window.PsyLearn ? el("button", {onclick: () => window.PsyLearn.newCard(p)}, "+ Flashcard") : null,
+      !isGeneral() && HAS_CITES ? el("button", {class: "citeb", onclick: () => citeBox(p, cbox)}, "Cite") : null), cbox, otherEl, LEARNING ? exBtn : null);
   card.dataset.pid = p.id;
   return card;
+}
+// Student "Cite" (Isaac 2026-12-19): an APA-style citation built by code from the paper's Crossref record (learn/cite.py),
+// never by AI. cites.json holds the finished citations and loads on the first tap; a paper with no complete record
+// has none, and says so instead of guessing.
+let citeCache = null, citeLoading = null;
+const HAS_CITES = false;   // set by the build: false until the citation data has been fetched, so no dead Cite buttons
+function loadCites() {
+  if (citeCache) return Promise.resolve(citeCache);
+  if (!citeLoading) citeLoading = fetch("cites.json").then(r => r.json()).catch(() => ({})).then(d => (citeCache = d));
+  return citeLoading;
+}
+function citeBox(p, box) {
+  if (box.childNodes.length) { box.textContent = ""; box.classList.remove("on"); return; }
+  box.classList.add("on"); box.append(el("div", {class: "cnote"}, "Loading…"));
+  loadCites().then(c => {
+    box.textContent = "";
+    const h = c[p.id];
+    if (!h) { box.append(el("div", {class: "cnote"}, "No citation for this one: its record is incomplete, and a citation is never guessed.")); return; }
+    const cit = el("div", {class: "ctext"}); cit.innerHTML = h.replace(/<(?!\/?i>)/g, "&lt;");   // only <i> italics are allowed through
+    const plain = cit.textContent;
+    const copy = el("button", {class: "cbtn", onclick: () => {
+      const done = () => toast("Citation copied");
+      try {
+        if (navigator.clipboard && window.ClipboardItem) navigator.clipboard.write([new ClipboardItem({"text/plain": new Blob([plain], {type: "text/plain"}), "text/html": new Blob([cit.innerHTML], {type: "text/html"})})]).then(done, () => navigator.clipboard.writeText(plain).then(done));
+        else navigator.clipboard.writeText(plain).then(done);
+      } catch (e) { toast("Could not copy. Press and hold the citation to copy it."); }
+    }}, "Copy");
+    const saveB = window.PsyLearn && window.PsyLearn.saveCitation ? el("button", {class: "cbtn", onclick: () => window.PsyLearn.saveCitation(plain)}, "Save to notes") : null;
+    box.append(cit, el("div", {class: "crow"}, copy, saveB),
+      el("div", {class: "cnote"}, "APA style, built by code from the paper's Crossref record. The title keeps the journal's capitals; APA wants sentence case, so check it before you hand it in."));
+  });
 }
 function reportBroken(id) {
   progress.broken = progress.broken || {};
@@ -3154,7 +3195,7 @@ ${clipped}`;
 // settings (light/dark, text size, backup, reset), a short tutorial, and help on what the colors mean.
 // Resources are a fixed list (learn/resources.yaml): name, publisher, type, link and tags only, no AI-written text.
 const SETTINGS_KEY = "psyphd.settings.v1";
-let settings = (() => { try { return Object.assign({theme: "dark", size: "m", lens: "fields", level: null}, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); } catch (e) { return {theme: "dark", size: "m"}; } })();
+let settings = (() => { try { return Object.assign({theme: "dark", size: "m", lens: "problems", level: null}, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")); } catch (e) { return {theme: "dark", size: "m"}; } })();
 // Level (Isaac 2026-12-14): General (anyone learning about their own mental health or the brain) or Student. The
 // Library works the same in both; General starts from Conditions only (Fields dropped there, Isaac 2026-12-15) and has
 // no Fields (book) portals.
@@ -3613,17 +3654,20 @@ function bkLeaf(col, kids, cover) {
   lf.append(el("div", {class: "edges"}), el("div", {class: "pg"}, ...kids));
   return lf;
 }
-function bkShow(node, animate) {
-  const old = bkEl.querySelector(".leaf");
-  if (old && animate) { old.style.zIndex = 2; bkEl.insertBefore(node, old); old.classList.add("flip"); setTimeout(() => old.remove(), 420); }
+function bkShow(node, animate, back) {
+  const old = bkEl.querySelector(".leaf:not(.flip)");
+  if (old && animate && back) { for (const l of bkEl.querySelectorAll(".leaf.flip")) l.remove();   // back: the earlier page turns back over this one
+    node.style.zIndex = 2; node.classList.add("unflip"); bkEl.append(node);
+    setTimeout(() => { old.remove(); node.classList.remove("unflip"); node.style.zIndex = ""; }, 420); }
+  else if (old && animate) { old.style.zIndex = 2; bkEl.insertBefore(node, old); old.classList.add("flip"); setTimeout(() => old.remove(), 420); }
   else { for (const l of bkEl.querySelectorAll(".leaf")) l.remove(); bkEl.append(node); }
 }
-function bkPage(page, topic, sub, animate) {
+function bkPage(page, topic, sub, animate, back) {
   Object.assign(bkState, {page, topic: topic || null, sub: sub || null});
-  bkShow(page === "cover" ? coverLeaf() : page === "title" ? titleLeaf(topic) : genLeaf(sub), animate);
+  bkShow(page === "cover" ? coverLeaf() : page === "title" ? titleLeaf(topic) : genLeaf(sub), animate, back);
 }
 function refreshBookPage() {
-  const lf = bkEl.querySelector(".leaf:not(.flip)"); if (!lf) return;
+  const lf = bkEl.querySelector(".leaf:not(.flip):not(.unflip)") || bkEl.querySelector(".leaf:not(.flip)"); if (!lf) return;
   const pg = lf.querySelector(".pg"), top = pg ? pg.scrollTop : 0;
   const s = bkState, nl = s.page === "cover" ? coverLeaf() : s.page === "title" ? titleLeaf(s.topic) : genLeaf(s.sub);
   lf.replaceWith(nl); const np = nl.querySelector(".pg"); if (np) np.scrollTop = top;
@@ -3638,11 +3682,14 @@ function openBook(a, sp, page, topic, sub) {
   const lf = bkEl.querySelector(".leaf");
   if (sp && !matchMedia("(prefers-reduced-motion: reduce)").matches) {   // the book grows out of its spine
     const r = sp.getBoundingClientRect(), b = bkEl.getBoundingClientRect();
-    lf.style.transition = "none"; lf.style.transformOrigin = "top left";
-    lf.style.transform = `translate(${r.left - b.left}px, ${r.top - b.top}px) scale(${r.width / b.width}, ${r.height / b.height})`;
-    requestAnimationFrame(() => requestAnimationFrame(() => { lf.style.transition = "transform .45s cubic-bezier(.2,.8,.2,1)"; lf.style.transform = "none"; }));
+    lf.style.transition = "none"; lf.style.transformOrigin = "top left"; lf.style.opacity = 0;   // pulled out: lifts off the shelf, fades in as it grows
+    lf.style.transform = `translate(${r.left - b.left}px, ${r.top - b.top - 14}px) scale(${r.width / b.width}, ${r.height / b.height})`;
+    const top = bkEl.querySelector(".top"); if (top) { top.style.opacity = 0; top.style.transition = "opacity .25s ease .3s"; }
+    requestAnimationFrame(() => requestAnimationFrame(() => { lf.style.transition = "transform .55s cubic-bezier(.22,.8,.24,1), opacity .22s ease-out";
+      lf.style.transform = "none"; lf.style.opacity = 1; if (top) top.style.opacity = 1;
+      setTimeout(() => { lf.style.transition = ""; lf.style.transformOrigin = ""; lf.style.transform = ""; lf.style.opacity = ""; }, 580); }));
   }
-  if (sp) sp.style.opacity = .15;
+  if (sp) { sp.style.transition = "transform .25s, opacity .35s"; sp.style.opacity = .15; }
   setTimeout(() => x.focus({preventScroll: true}), 50);
 }
 function closeBook(now) {
@@ -3651,16 +3698,19 @@ function closeBook(now) {
   const done = () => { bkEl.style.display = "none"; bkEl.textContent = ""; if (sp) { sp.style.opacity = ""; if (!now) sp.focus({preventScroll: true}); } };
   if (now || !lf || !sp || !sp.isConnected || matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
   const r = sp.getBoundingClientRect(), b = bkEl.getBoundingClientRect();
-  lf.style.transformOrigin = "top left"; lf.style.transition = "transform .35s ease-in";
-  lf.style.transform = `translate(${r.left - b.left}px, ${r.top - b.top}px) scale(${r.width / b.width}, ${r.height / b.height})`;
-  const t = bkEl.querySelector(".top"); if (t) t.style.opacity = 0;
-  setTimeout(done, 350);
+  for (const l of bkEl.querySelectorAll(".leaf")) if (l !== lf) l.remove();
+  lf.classList.remove("unflip"); lf.style.transformOrigin = "top left";   // put away: glides back to its place, then fades into the spine
+  lf.style.transition = "transform .5s cubic-bezier(.4,0,.2,1), opacity .22s ease-in .3s";
+  lf.style.transform = `translate(${r.left - b.left}px, ${r.top - b.top}px) scale(${r.width / b.width}, ${r.height / b.height})`; lf.style.opacity = 0;
+  const t = bkEl.querySelector(".top"); if (t) { t.style.transition = "opacity .15s"; t.style.opacity = 0; }
+  setTimeout(() => { sp.style.transition = "transform .25s, opacity .3s"; sp.style.opacity = ""; }, 280);
+  setTimeout(() => { done(); sp.style.transition = ""; }, 540);
 }
 bkVeil.onclick = () => closeBook();
 function bookBack() {   // one step back inside the book; from the cover, close it
   const s = bkState;
-  if (s.page === "gen") bkPage("title", s.topic, null, true);
-  else if (s.page === "title") bkPage("cover", null, null, true);
+  if (s.page === "gen") bkPage("title", s.topic, null, true, true);
+  else if (s.page === "title") bkPage("cover", null, null, true, true);
   else closeBook();
 }
 const mainSubs = t => (t.children || []).filter(s => !facetGroup(s)).sort(facetOrd);
@@ -3688,7 +3738,7 @@ function titleLeaf(t) {
       el("div", {class: "rps"}, ...list.sort(facetOrd).map(s => { const nm = facetName(s);
         const p = el("button", {class: "rp" + (stats(s).f >= 1 ? " done" : ""), "aria-label": `${g}: ${nm}`, onclick: () => go(s)}, icon(nm, 16), nm);
         p.style.background = FCOL[nm] || "#e8e2f4"; return p; }))))) : null;
-  const back = el("button", {class: "bback", "aria-label": "Back to the cover", onclick: () => bkPage("cover", null, null, true)}); back.innerHTML = BACK_ICON;
+  const back = el("button", {class: "bback", "aria-label": "Back to the cover", onclick: () => bkPage("cover", null, null, true, true)}); back.innerHTML = BACK_ICON;
   const lf = bkLeaf(a.data.color, [
     el("div", {class: "brow"}, back, el("span", {class: "bkick"}, `p.${j + 2} \u00b7 ${spineLabel(a)}`)),
     el("h2", {}, t.data.name),
@@ -3705,7 +3755,7 @@ function genLeaf(s) {
   const a = bkState.area, t = bkState.topic, nm = facetName(s), st = s.data.data;
   const free = p => p.pmc_oa || (p.link && p.link.free);
   const rv = st.papers.find(p => p.kind === "review" && free(p)) || null;
-  const back = el("button", {class: "bback", "aria-label": "Back to " + t.data.name, onclick: () => bkPage("title", t, null, true)}); back.innerHTML = BACK_ICON;
+  const back = el("button", {class: "bback", "aria-label": "Back to " + t.data.name, onclick: () => bkPage("title", t, null, true, true)}); back.innerHTML = BACK_ICON;
   const bar = el("div", {class: "fbar"}); bar.style.background = FCOL[nm] || "#e8e2f4";
   const url = rv && /^https:\/\//.test(rv.link.url) ? rv.link.url : null;
   const bc = brainCondOf(s), tools = /-helps$/.test(st.id || "") && toolsFor(t.data.pid).length;
@@ -8205,7 +8255,7 @@ start();
   .deck { position: relative; aspect-ratio: 3 / 4; border: none; border-radius: 18px; background: var(--dc); color: #fff; font: inherit; text-align: left; padding: 14px; cursor: pointer;
     box-shadow: 6px 6px 0 -1px color-mix(in srgb, var(--dc) 55%, transparent), 12px 12px 0 -2px color-mix(in srgb, var(--dc) 28%, transparent); display: flex; flex-direction: column; }
   .deck .dname { font-weight: 700; font-size: 1.125rem; line-height: 1.2; } .deck .dcount { margin-top: auto; font-size: 2.5rem; font-weight: 700; opacity: .9; }
-  .deck .ddue { position: absolute; top: 10px; right: 10px; background: #fff; color: var(--dc); border-radius: 999px; padding: 2px 8px; font-size: 0.75rem; font-weight: 700; }
+  .deck .ddue { position: absolute; bottom: 14px; right: 14px; background: #fff; color: var(--dc); border-radius: 999px; padding: 2px 8px; font-size: 0.75rem; font-weight: 700; }
   .deck.add { background: transparent; border: 2px dashed var(--line); box-shadow: none; align-items: center; justify-content: center; color: var(--muted); }
   .deck.add .dplus { font-size: 2.75rem; }
   .cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
@@ -8223,6 +8273,9 @@ start();
   .seg2 button.on { border-color: var(--accent); color: var(--text); background: rgba(139,124,246,.18); }
   .fcrow { display: flex; justify-content: space-between; gap: 10px; width: 100%; text-align: left; background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 10px 12px; margin: 0 0 6px; font: inherit; font-size: 0.9375rem; cursor: pointer; }
   .fcard { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin: 0 0 12px; }
+  .fsrc { font-size: 0.8125rem; color: var(--muted); margin-top: 12px; white-space: normal; } .fsrc a { color: inherit; }
+  .deck.ink { color: #1d1b33; } .deck.ink .ddue { color: #1d1b33; }
+  .deck.ready { outline: 2px dashed rgba(29,27,51,.35); outline-offset: -6px; } .deck.ready .ddue { font-size: 0.8125rem; padding: 4px 10px; }
   .fcf { font-size: 1.1875rem; font-weight: 600; margin: 6px 0; white-space: pre-wrap; } .fcb { border-top: 1px dashed var(--line); margin-top: 12px; padding-top: 12px; font-size: 1.0625rem; white-space: pre-wrap; }
   .tqs { display: grid; gap: 8px; margin: 0 0 12px; } .tqs .lbtn { justify-content: flex-start; text-align: left; }
   .tqs .lbtn.ok { border-color: #2fa99a; background: rgba(47,169,154,.2); } .tqs .lbtn.no { border-color: #e06c6c; background: rgba(224,108,108,.15); } .tqs .lbtn.dim { opacity: .55; }
@@ -9180,16 +9233,39 @@ return exports; })();
   // key is the list itself, so it tests finding your way around the Library, never what the science says.
   const BOX_DAYS = [0, 1, 3, 7, 14, 30];
   let cstate = {cards: [], trivia: {played: 0, right: 0, best: 0}};
+  // Ready-made decks (Student, Isaac 2026-12-19): one per brain system, built by learn/build.py ready_decks() from the
+  // atlas cards. The answer is the card's quote, word for word, with its source. Adding a deck copies its cards into the
+  // person's own cards, so the same self-rated boxes run them. They can be removed, never edited.
+  const READY = [{"id": "lobes", "name": "Lobes and big parts", "color": null, "cards": [{"id": "rd:lv-frontal", "name": "Frontal lobe", "of": "", "quote": "When you plan a schedule, imagine the future, or use reasoned arguments, these two lobes do much of the work.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-parietal", "name": "Parietal lobe", "of": "", "quote": "The parietal lobes also support reading and arithmetic.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-temporal", "name": "Temporal lobe", "of": "", "quote": "At the top of each temporal lobe is an area responsible for receiving information from the ears.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-occipital", "name": "Occipital lobe", "of": "", "quote": "Damage to the occipital lobes can cause blindness.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-cing", "name": "Cingulate and insula", "of": "the cingulate cortex", "quote": "In addition, because the anterior cingulate cortex connects rewards to actions, it is involved in emotion; and because the posterior cingulate cortex has outputs to the hippocampal system, it is involved in memory.", "source": "Rolls (2019), The cingulate cortex and limbic systems for emotion, action, and memory, Brain Structure and Function. CC BY 4.0", "url": "https://doi.org/10.1007/s00429-019-01945-2", "licence": "CC BY 4.0"}, {"id": "rd:lv-deep", "name": "Deep structures", "of": "the inner brain", "quote": "Deep within the brain, hidden from view, lie structures that are the gatekeepers between the spinal cord and the cerebral hemispheres.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-body", "name": "Body links", "of": "the hypothalamus, which links the brain to the body", "quote": "The hypothalamus, about the size of a pearl, directs a multitude of important functions.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-cereb", "name": "Cerebellum", "of": "", "quote": "The cerebellum coordinates movement and is involved in learned movements.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-stem", "name": "Brainstem", "of": "the hindbrain", "quote": "The hindbrain controls the body’s vital functions such as respiration and heart rate.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}]}, {"id": "thinking", "name": "Thinking and planning", "color": "#ffe066", "cards": [{"id": "rd:superiorfrontal", "name": "Superior frontal gyrus", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:rostralmiddlefrontal", "name": "Middle frontal gyrus (front)", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:frontalpole", "name": "Frontal pole", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:parsorbitalis", "name": "Pars orbitalis", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:lateralorbitofrontal", "name": "Lateral orbitofrontal cortex", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:medialorbitofrontal", "name": "Medial orbitofrontal cortex", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:bf", "name": "Basal forebrain (acetylcholine)", "of": "the basal forebrain", "quote": "The basal forebrain (BF) contains major projections to the cerebral cortex, and plays a well-documented role in arousal, attention, decision-making, and in modulating cortical activity.", "source": "Raver & Lin (2015), Basal forebrain motivational salience signal enhances cortical processing and decision speed, Frontiers in Behavioral Neuroscience. CC BY 4.0", "url": "https://doi.org/10.3389/fnbeh.2015.00277", "licence": "CC BY 4.0"}]}, {"id": "movement", "name": "Movement", "color": "#4f9dff", "cards": [{"id": "rd:caudalmiddlefrontal", "name": "Middle frontal gyrus (back)", "of": "the premotor cortex", "quote": "The ventral premotor cortex (PMv) is involved in grasping and object manipulation, while the dorsal premotor cortex (PMd) has been suggested to play a role in reaching and action selection.", "source": "Reader & Holmes (2018), The left ventral premotor cortex is involved in hand shaping for intransitive gestures: evidence from a two-person imitation experiment, Royal Society Open Science. CC BY 4.0", "url": "https://doi.org/10.1098/rsos.181356", "licence": "CC BY 4.0"}, {"id": "rd:precentral", "name": "Precentral gyrus (movement)", "of": "the motor cortex", "quote": "In the back portion of each frontal lobe is a motor cortex, which helps plan, control, and execute voluntary movement, like moving your arm or kicking a ball.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:paracentral", "name": "Paracentral lobule", "of": "the motor cortex", "quote": "In the back portion of each frontal lobe is a motor cortex, which helps plan, control, and execute voluntary movement, like moving your arm or kicking a ball.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}]}, {"id": "language", "name": "Language", "color": "#ff7eb6", "cards": [{"id": "rd:parsopercularis", "name": "Broca's area (opercular part)", "of": "Broca's area", "quote": "Broca’s area, on the left frontal lobe, allows thoughts to be transformed into words.", "source": "NINDS, Know Your Brain booklet (PDF, Nov 2023; public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/sites/default/files/2025-05/know-your-brain-brian-basics.pdf", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:parstriangularis", "name": "Broca's area (triangular part)", "of": "Broca's area", "quote": "Broca’s area, on the left frontal lobe, allows thoughts to be transformed into words.", "source": "NINDS, Know Your Brain booklet (PDF, Nov 2023; public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/sites/default/files/2025-05/know-your-brain-brian-basics.pdf", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:superiortemporal", "name": "Superior temporal gyrus", "of": "the posterior superior temporal gyrus", "quote": "… the posterior superior temporal gyrus (pSTG), a brain area known to be important for speech perception.", "source": "Metzger et al. (2020), Responses to Visual Speech in Human Posterior Superior Temporal Gyrus Examined with iEEG Deconvolution, Journal of Neuroscience. CC BY 4.0", "url": "https://doi.org/10.1523/JNEUROSCI.0279-20.2020", "licence": "CC BY 4.0"}, {"id": "rd:middletemporal", "name": "Middle temporal gyrus", "of": "the posterior middle temporal gyrus", "quote": "A meta-analysis of 925 peaks over 126 contrasts illuminated a left-focused network consisting of inferior frontal gyrus, posterior middle temporal gyrus, posterior inferior temporal gyrus and dorsomedial prefrontal cortex.", "source": "Jackson (2021), The neural correlates of semantic control revisited, NeuroImage. CC BY 4.0", "url": "https://doi.org/10.1016/j.neuroimage.2020.117444", "licence": "CC BY 4.0"}]}, {"id": "senses", "name": "Body senses", "color": "#2fd4c4", "cards": [{"id": "rd:postcentral", "name": "Postcentral gyrus (touch)", "of": "the somatosensory areas", "quote": "These areas receive information about temperature, taste, touch, and movement from the rest of the body.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:supramarginal", "name": "Supramarginal gyrus", "of": "the parietal lobe", "quote": "The parietal lobes also support reading and arithmetic.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:superiorparietal", "name": "Superior parietal lobule", "of": "the parietal lobe", "quote": "The parietal lobes also support reading and arithmetic.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:inferiorparietal", "name": "Angular gyrus (inferior parietal)", "of": "the parietal lobe", "quote": "The parietal lobes also support reading and arithmetic.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:precuneus", "name": "Precuneus", "of": "the parietal lobe", "quote": "The parietal lobes also support reading and arithmetic.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}]}, {"id": "vision", "name": "Vision", "color": "#b37cff", "cards": [{"id": "rd:inferiortemporal", "name": "Inferior temporal gyrus", "of": "the inferior temporal cortex", "quote": "Numerous studies examining the responses of individual neurons in the inferior temporal (IT) cortex have revealed their characteristics such as two-dimensional or three-dimensional shape tuning, objects, or category selectivity.", "source": "Yamane (2024), Adaptation of the inferior temporal neurons and efficient visual processing, Frontiers in Behavioral Neuroscience. CC BY", "url": "https://doi.org/10.3389/fnbeh.2024.1398874", "licence": "CC BY"}, {"id": "rd:fusiform", "name": "Fusiform gyrus (faces)", "of": "the fusiform face area", "quote": "The right fusiform face area (FFA) is important for face recognition, whereas the left visual word fusiform area (VWFA) is critical for word processing.", "source": "Takamiya et al. (2020), Different hemispheric specialization for face/word recognition: A high-density ERP study with hemifield visual stimulation, Brain and Behavior. CC BY 4.0", "url": "https://doi.org/10.1002/brb3.1649", "licence": "CC BY 4.0"}, {"id": "rd:pericalcarine", "name": "Primary visual cortex", "of": "the occipital lobe", "quote": "Damage to the occipital lobes can cause blindness.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:cuneus", "name": "Cuneus", "of": "the occipital lobe", "quote": "Damage to the occipital lobes can cause blindness.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lingual", "name": "Lingual gyrus", "of": "the occipital lobe", "quote": "Damage to the occipital lobes can cause blindness.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lateraloccipital", "name": "Lateral occipital cortex", "of": "the occipital lobe", "quote": "Damage to the occipital lobes can cause blindness.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}]}, {"id": "emotion", "name": "Emotion and reward", "color": "#ff6b6b", "cards": [{"id": "rd:temporalpole", "name": "Temporal pole", "of": "the temporal pole", "quote": "The temporal pole is associated with the processing of personally relevant social information.", "source": "Sevinc & Spreng (2014), Contextual and Perceptual Brain Processes Underlying Moral Cognition: A Quantitative Meta-Analysis of Moral Reasoning and Moral Emotions, PLoS ONE. CC BY 4.0", "url": "https://doi.org/10.1371/journal.pone.0087427", "licence": "CC BY 4.0"}, {"id": "rd:rostralanteriorcingulate", "name": "Anterior cingulate (front)", "of": "the anterior cingulate cortex", "quote": "The anterior cingulate cortex receives information from the orbitofrontal cortex about reward and non-reward outcomes.", "source": "Rolls (2019), The cingulate cortex and limbic systems for emotion, action, and memory, Brain Structure and Function. CC BY 4.0", "url": "https://doi.org/10.1007/s00429-019-01945-2", "licence": "CC BY 4.0"}, {"id": "rd:caudalanteriorcingulate", "name": "Anterior cingulate (back)", "of": "the cingulate cortex", "quote": "In addition, because the anterior cingulate cortex connects rewards to actions, it is involved in emotion; and because the posterior cingulate cortex has outputs to the hippocampal system, it is involved in memory.", "source": "Rolls (2019), The cingulate cortex and limbic systems for emotion, action, and memory, Brain Structure and Function. CC BY 4.0", "url": "https://doi.org/10.1007/s00429-019-01945-2", "licence": "CC BY 4.0"}, {"id": "rd:posteriorcingulate", "name": "Posterior cingulate", "of": "the posterior cingulate cortex", "quote": "The posterior cingulate cortex receives spatial and action-related information from parietal cortical areas.", "source": "Rolls (2019), The cingulate cortex and limbic systems for emotion, action, and memory, Brain Structure and Function. CC BY 4.0", "url": "https://doi.org/10.1007/s00429-019-01945-2", "licence": "CC BY 4.0"}, {"id": "rd:isthmuscingulate", "name": "Isthmus of the cingulate", "of": "the cingulate cortex", "quote": "In addition, because the anterior cingulate cortex connects rewards to actions, it is involved in emotion; and because the posterior cingulate cortex has outputs to the hippocampal system, it is involved in memory.", "source": "Rolls (2019), The cingulate cortex and limbic systems for emotion, action, and memory, Brain Structure and Function. CC BY 4.0", "url": "https://doi.org/10.1007/s00429-019-01945-2", "licence": "CC BY 4.0"}, {"id": "rd:amy", "name": "Amygdala", "of": "the amygdala", "quote": "The amygdala, an almond-shaped structure involved in processing emotions, becomes increasingly active during REM sleep.", "source": "NINDS, Brain Basics: Understanding Sleep (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:vta", "name": "VTA (dopamine)", "of": "the ventral tegmental area", "quote": "The ventral tegmental area (VTA) is well known for regulating reward consumption, learning, memory, and addiction behaviors through mediating dopamine (DA) release in downstream regions.", "source": "Cai & Tong (2022), Anatomy and Function of Ventral Tegmental Area Glutamate Neurons, Frontiers in Neural Circuits. CC BY 4.0", "url": "https://doi.org/10.3389/fncir.2022.867053", "licence": "CC BY 4.0"}, {"id": "rd:nac", "name": "Nucleus accumbens", "of": "the nucleus accumbens", "quote": "The nucleus accumbens (NAc), a central component of the brain’s reward circuitry, has been implicated in a wide range of behaviors and emotional states.", "source": "Xu, Lin, Yu & Zhou (2024), The nucleus accumbens in reward and aversion processing: insights and implications, Frontiers in Behavioral Neuroscience. CC BY", "url": "https://doi.org/10.3389/fnbeh.2024.1420028", "licence": "CC BY"}, {"id": "rd:insula", "name": "Insula", "of": "the insula", "quote": "The insular cortex serves a wide variety of functions in humans, ranging from sensory and affective processing to high-level cognition.", "source": "Di Stefano et al. (2021), Clinical presentation of strokes confined to the insula: a systematic review of literature, Neurological Sciences. CC BY 4.0", "url": "https://doi.org/10.1007/s10072-021-05109-1", "licence": "CC BY 4.0"}, {"id": "rd:raphe", "name": "Raphe nuclei (serotonin)", "of": "the raphe nuclei", "quote": "Serotoninergic somata are located along the midline of the brainstem in cell body groups designated raphe nuclei.", "source": "Bombardi (2014), Neuronal localization of the 5-HT2 receptor family in the amygdaloid complex, Frontiers in Pharmacology. CC BY 3.0", "url": "https://doi.org/10.3389/fphar.2014.00068", "licence": "CC BY 3.0"}]}, {"id": "memory", "name": "Memory", "color": "#7ee081", "cards": [{"id": "rd:parahippocampal", "name": "Parahippocampal gyrus", "of": "the parahippocampal cortex", "quote": "The parahippocampal cortex and hippocampus are brain structures known to be involved in memory.", "source": "Bohbot et al. (2015), Role of the parahippocampal cortex in memory for the configuration but not the identity of objects, Frontiers in Human Neuroscience. CC BY", "url": "https://doi.org/10.3389/fnhum.2015.00431", "licence": "CC BY"}, {"id": "rd:entorhinal", "name": "Entorhinal cortex", "of": "the entorhinal cortex", "quote": "In this view, distinct subfields of the entorhinal cortex (EC) relay object-related and spatial information from the perirhinal and parahippocampal cortices (PRC, PHC) to the hippocampus (HC).", "source": "Schultz, Sommer & Peters (2015), The Role of the Human Entorhinal Cortex in a Representational Account of Memory, Frontiers in Human Neuroscience. CC BY 4.0", "url": "https://doi.org/10.3389/fnhum.2015.00628", "licence": "CC BY 4.0"}, {"id": "rd:hip", "name": "Hippocampus", "of": "the hippocampus", "quote": "The hippocampus is a brain region important for memory.", "source": "Nalluru et al. (2026), The hippocampus as a generative model, Philosophical Transactions of the Royal Society B. CC BY 4.0", "url": "https://doi.org/10.1098/rstb.2025.0247", "licence": "CC BY 4.0"}, {"id": "rd:mam", "name": "Mammillary bodies", "of": "the mammillary bodies and their circuit", "quote": "These connections link hippocampal and parahippocampal regions with the mammillary bodies, the anterior thalamic nuclei, and the cingulate gyrus, all structures now strongly implicated in memory functions.", "source": "Bubb, Kinnavane & Aggleton (2017), Hippocampal-diencephalic-cingulate networks for memory and emotion, Brain and Neuroscience Advances. CC BY 4.0", "url": "https://doi.org/10.1177/2398212817723443", "licence": "CC BY 4.0"}]}, {"id": "relay", "name": "Relay and control", "color": "#a8b4ff", "cards": [{"id": "rd:thal", "name": "Thalamus", "of": "the thalamus", "quote": "The thalamus sends and receives information from the senses to the cerebral cortex.", "source": "NINDS, Brain Basics: Understanding Sleep (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:str", "name": "Striatum", "of": "the basal ganglia", "quote": "[The basal ganglia] are responsible for initiating and integrating movements.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:mid", "name": "Midbrain", "of": "the midbrain", "quote": "Midbrain dopaminergic neurons located in the substantia nigra and the ventral tegmental area are the main source of dopamine in the brain.", "source": "Islam, Meli & Blaess (2021), The Development of the Mesoprefrontal Dopaminergic System in Health and Disease, Frontiers in Neural Circuits. CC BY", "url": "https://doi.org/10.3389/fncir.2021.746582", "licence": "CC BY"}, {"id": "rd:pons", "name": "Pons", "of": "the brainstem", "quote": "The brainstem (especially the pons and medulla) also plays a special role in REM sleep.", "source": "NINDS, Brain Basics: Understanding Sleep (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep", "licence": "public domain (NINDS-prepared)"}]}, {"id": "regulation", "name": "Body regulation", "color": "#ff9f40", "cards": [{"id": "rd:hyp", "name": "Hypothalamus", "of": "the hypothalamus", "quote": "The hypothalamus, about the size of a pearl, directs a multitude of important functions.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:bst", "name": "Brainstem", "of": "the hindbrain", "quote": "The hindbrain controls the body’s vital functions such as respiration and heart rate.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:pit", "name": "Pituitary", "of": "the pituitary gland", "quote": "The pituitary is the \"master control gland\" - it makes hormones that affect growth and the functions of other glands in the body.", "source": "MedlinePlus, Pituitary Disorders (courtesy of MedlinePlus from the National Library of Medicine)", "url": "https://medlineplus.gov/pituitarydisorders.html", "licence": "public domain health topic summary; credit MedlinePlus"}, {"id": "rd:adr", "name": "Adrenals (body)", "of": "the adrenal glands", "quote": "The adrenal glands make the hormones cortisol, aldosterone, adrenaline, and noradrenaline.", "source": "MedlinePlus, Adrenal Gland Disorders (summary by NICHD; courtesy of MedlinePlus)", "url": "https://medlineplus.gov/adrenalglanddisorders.html", "licence": "public domain health topic summary; credit MedlinePlus"}, {"id": "rd:med", "name": "Medulla", "of": "the hindbrain", "quote": "The hindbrain controls the body’s vital functions such as respiration and heart rate.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lc", "name": "Locus coeruleus (noradrenaline)", "of": "the locus coeruleus", "quote": "The main source of norepinephrine (NE) in the central nervous system is the Locus Coeruleus (LC), a small but complex cluster of cells in the pons.", "source": "Castejón España, Yasoda-Mohan & Vanneste (2024), The locus coeruleus in chronic pain, International Journal of Molecular Sciences. CC BY 4.0", "url": "https://doi.org/10.3390/ijms25168636", "licence": "CC BY 4.0"}]}, {"id": "coordination", "name": "Coordination", "color": "#9ad0ff", "cards": [{"id": "rd:cbl", "name": "Cerebellum", "of": "the cerebellum", "quote": "The cerebellum coordinates movement and is involved in learned movements.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:verm", "name": "Vermis", "of": "the cerebellum", "quote": "The cerebellum, a major feature of the hindbrain, lies posterior to the pons and medulla and inferior to the posterior part of the cerebrum. It lies beneath the tentorium cerebelli in the posterior cranial fossa and consists of two lateral hemispheres connected by the vermis.", "source": "Błaszczyk et al. (2024), The Arterial Anatomy of the Cerebellum: A Comprehensive Review, Brain Sciences. CC BY 4.0", "url": "https://doi.org/10.3390/brainsci14080763", "licence": "CC BY 4.0"}, {"id": "rd:floc", "name": "Flocculonodular lobe", "of": "the cerebellum", "quote": "The cerebellum coordinates movement and is involved in learned movements.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:cblh", "name": "Cerebellar hemisphere", "of": "the cerebellum", "quote": "The cerebellum, a major feature of the hindbrain, lies posterior to the pons and medulla and inferior to the posterior part of the cerebrum. It lies beneath the tentorium cerebelli in the posterior cranial fossa and consists of two lateral hemispheres connected by the vermis.", "source": "Błaszczyk et al. (2024), The Arterial Anatomy of the Cerebellum: A Comprehensive Review, Brain Sciences. CC BY 4.0", "url": "https://doi.org/10.3390/brainsci14080763", "licence": "CC BY 4.0"}]}, {"id": "other", "name": "Other areas", "color": null, "cards": [{"id": "rd:transversetemporal", "name": "Heschl's gyrus (hearing)", "of": "the hearing area of the temporal lobe", "quote": "At the top of each temporal lobe is an area responsible for receiving information from the ears.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:bankssts", "name": "Superior temporal sulcus", "of": "the superior temporal sulcus", "quote": "… the superior temporal sulcus (STS) and medial prefrontal cortex (MPFC), implicated in higher-level social functions.", "source": "Kosakowski et al. (2024), Cortical Face-Selective Responses Emerge Early in Human Infancy, eNeuro. CC BY 4.0", "url": "https://doi.org/10.1523/ENEURO.0117-24.2024", "licence": "CC BY 4.0"}]}];
+  const readyName = d => "Brain: " + d.name;
+  const isReady = c => !!(c.src && c.src.ready);
+  function addReady(d) {
+    const have = new Set(cstate.cards.map(c => c.id)); let n = 0;
+    for (const c of d.cards) { if (have.has(c.id)) continue; n++;
+      const about = c.of && c.of.toLowerCase().replace(/^the /, "") !== c.name.toLowerCase() ? `About ${c.of}:\n` : "";
+      cstate.cards.push({id: c.id, front: `${c.name}\nWhat does it do?`, back: `${about}\u201c${c.quote}\u201d`, deck: readyName(d),
+        src: {ready: d.id, source: c.source, url: c.url}, box: 1, due: Date.now(), t: Date.now()}); }
+    csave(); toast(n ? `Added ${n} cards` : "Already in your decks"); show("cards", {view: "deck", deck: readyName(d)});
+  }
   const cready = ready.then(async () => { try { cstate = Object.assign(cstate, (await DB.get("cards")) || {}); } catch (e) {} });
   let csaveT = null;
   const csave = () => { meta.lastChange = Date.now(); clearTimeout(csaveT); csaveT = setTimeout(() => { DB.set("cards", cstate).catch(() => {}); saveMeta(); }, 300); };
   const dueCards = deck => cstate.cards.filter(c => (deck == null || (c.deck || "") === deck) && (c.due || 0) <= Date.now());
+  function saveCitation(text) {   // Student "Cite": citations collect in one note called "Citations"
+    let n = notes.find(x => x.cites);
+    if (!n) { n = {id: uid(), title: "Citations", nb: "", cites: true, created: Date.now(), t: Date.now(), blocks: [{k: "text", text: ""}] }; notes.push(n); }
+    let b = n.blocks.find(x => x.k === "text"); if (!b) { b = {k: "text", text: ""}; n.blocks.push(b); }
+    if (b.text.split("\n\n").includes(text)) return toast("Already in your Citations note");
+    b.text = (b.text.trim() ? b.text.trim() + "\n\n" : "") + text; n.t = Date.now(); touch(n);
+    toast("Saved to your Citations note");
+  }
   function newCard(p) {   // from a paper card in the Library: front = the paper, back = the person's own words
     const front = p ? `${p.title} (${p.authors}, ${p.year})` : "";
     openLearn("cards", {view: "edit", card: {id: null, front, back: "", deck: "", src: p ? {paper: p.id} : null}});
   }
   const DECK_COLORS = ["#8b7cf6", "#4f7fe0", "#2fa99a", "#d97aa8", "#e3a04f", "#5b6fd6", "#c86fd1", "#3fa7d6"];
-  const deckColor = name => { let h = 0; for (const ch of name || "My cards") h = (h * 31 + ch.charCodeAt(0)) >>> 0; return DECK_COLORS[h % DECK_COLORS.length]; };
+  const READY_COL = Object.fromEntries((READY || []).filter(d => d.color).map(d => [readyName(d), d.color]));
+  const deckColor = name => { if (READY_COL[name]) return READY_COL[name]; let h = 0; for (const ch of name || "My cards") h = (h * 31 + ch.charCodeAt(0)) >>> 0; return DECK_COLORS[h % DECK_COLORS.length]; };
   function cardsTabs(w, on) {
     w.append(H("div", {class: "seg2"}, ...[["cards", "Flashcards"], ["trivia", "Trivia"]].map(([v, l]) =>
       H("button", {class: v === on ? "on" : "", onclick: () => show("cards", v === "trivia" ? {view: "trivia"} : {})}, l))));
@@ -9207,20 +9283,31 @@ return exports; })();
     const grid = H("div", {class: "dgrid"});
     for (const d of decks) {   // one visual card per deck: a little stack in the deck's colour
       const cs = cstate.cards.filter(c => (c.deck || "") === d), dd = dueCards(d).length, col = deckColor(d);
-      grid.append(H("button", {class: "deck", style: `--dc:${col}`, onclick: () => show("cards", {view: "deck", deck: d})},
+      grid.append(H("button", {class: "deck" + (READY_COL[d] ? " ink" : ""), style: `--dc:${col}`, onclick: () => show("cards", {view: "deck", deck: d})},
         H("span", {class: "dname"}, d || "My cards"), H("span", {class: "dcount"}, String(cs.length)), dd ? H("span", {class: "ddue"}, `${dd} due`) : null));
     }
     grid.append(H("button", {class: "deck add", onclick: () => show("cards", {view: "edit", card: {id: null, front: "", back: "", deck: ""}})}, H("span", {class: "dplus"}, "+")));
     w.append(grid);
+    const fresh = !isGeneral() && READY ? READY.filter(d => !decks.includes(readyName(d))) : [];
+    if (fresh.length) {
+      const rg = H("div", {class: "dgrid"});
+      for (const d of fresh) rg.append(H("button", {class: "deck ready" + (d.color ? " ink" : ""), style: `--dc:${d.color || deckColor(readyName(d))}`, onclick: () => addReady(d)},
+        H("span", {class: "dname"}, d.name), H("span", {class: "dcount"}, String(d.cards.length)), H("span", {class: "ddue"}, "+ Add")));
+      w.append(H("div", {class: "tsec"}, H("h4", {}, "Ready-made decks")), H("p", {class: "lnote", style: "margin:0 0 10px"}, "Brain parts by system. Each answer is a quote from its source."), rg);
+    }
   }
   function deckView(w, d) {
     const cs = cstate.cards.filter(c => (c.deck || "") === d).sort((a, b) => b.t - a.t), dd = dueCards(d).length, col = deckColor(d);
-    w.append(H("button", {class: "lback", onclick: () => show("cards")}, "‹ Decks"), H("h2", {style: `color:${col}`}, d || "My cards"),
+    const ready = cs.length > 0 && cs.every(isReady);
+    w.append(H("button", {class: "lback", onclick: () => show("cards")}, "‹ Decks"), H("h2", {style: READY_COL[d] ? "" : `color:${col}`}, d || "My cards"),
       H("div", {class: "lrow", style: "margin:0 0 12px"},
         dd ? H("button", {class: "lbtn pri", onclick: () => show("cards", {view: "review", deck: d})}, `▶ Review · ${dd}`) : null,
-        H("button", {class: "lbtn", onclick: () => show("cards", {view: "edit", card: {id: null, front: "", back: "", deck: d}})}, "+ Card")));
+        ready ? null : H("button", {class: "lbtn", onclick: () => show("cards", {view: "edit", card: {id: null, front: "", back: "", deck: d}})}, "+ Card"),
+        ready ? (() => { let armed = false; const b = H("button", {class: "lbtn", onclick: () => { if (!armed) { armed = true; b.textContent = "Tap again to remove"; return; }
+          cstate.cards = cstate.cards.filter(c => (c.deck || "") !== d); csave(); toast("Deck removed."); show("cards"); }}, "Remove deck"); return b; })() : null));
+    if (ready) w.append(H("p", {class: "lnote", style: "margin:0 0 10px"}, "Ready-made: answers are quoted from their sources, so these cards can't be edited."));
     const grid = H("div", {class: "cgrid"});
-    for (const c of cs) grid.append(H("button", {class: "mini", style: `--dc:${col}`, onclick: () => show("cards", {view: "edit", card: c})},
+    for (const c of cs) grid.append(H("button", {class: "mini", style: `--dc:${col}`, onclick: () => isReady(c) ? toast("Quoted cards can't be edited.") : show("cards", {view: "edit", card: c})},
       H("span", {}, c.front.slice(0, 90) || "…"), c.due <= Date.now() ? H("i", {class: "mdue", "aria-label": "due"}) : null));
     w.append(grid);
   }
@@ -9257,6 +9344,7 @@ return exports; })();
       H("button", {class: "lbtn", onclick: () => { c.box = 1; c.due = Date.now() + 10 * 6e4; c.seen = (c.seen || 0) + 1; csave(); show("cards", {view: "review", deck}); }}, "Not yet"),
       H("button", {class: "lbtn pri", onclick: () => { c.box = Math.min(BOX_DAYS.length - 1, (c.box || 1) + 1); c.due = Date.now() + BOX_DAYS[c.box] * 864e5; c.seen = (c.seen || 0) + 1; csave(); show("cards", {view: "review", deck}); }}, "Knew it"));
     const reveal = H("button", {class: "lbtn pri", onclick: () => { back.hidden = false; rate.hidden = false; reveal.remove(); }}, "Show answer");
+    if (isReady(c) && /^https:\/\//.test(c.src.url || "")) back.append(H("div", {class: "fsrc"}, "Source: ", H("a", {href: c.src.url, target: "_blank", rel: "noopener"}, c.src.source)));
     card.append(back); w.append(card, reveal, rate);
   }
 
@@ -9332,7 +9420,7 @@ return exports; })();
   // ------------------------------------------------------------ public hooks for the Library and other sections
   window.PsyLearn = {
     open: openLearn, close: closeLearn, show, sections: SECTIONS, homeExtras: HOME_EXTRAS, el: H,
-    toolsFor, openTools: (pid, name) => openLearn("tools", {cond: pid, name}), openTool, newCard,
+    toolsFor, openTools: (pid, name) => openLearn("tools", {cond: pid, name}), openTool, newCard, saveCitation,
     onLevel: () => { if (window.__psyBarIcons) window.__psyBarIcons(); if (learn.classList.contains("open")) show(cur, sub); },
     exportAll, _notes: () => notes, _buildExport: buildExport};
 
