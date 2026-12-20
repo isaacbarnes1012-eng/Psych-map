@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "c3c4372f2141";
+  const BUILD = "08d5d94ba885";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -4067,9 +4067,9 @@ start();
   /* phones (Isaac 2026-12-12): the box spans the whole bottom, so it is wider and less tall */
   @media (max-width: 600px) { #labCtx { left: 8px; right: 8px; width: auto; max-height: 34vh; } #labCtx.full { max-height: 46vh; } }
 </style>
-<div id="lab" aria-label="Brain Lab">
+<div id="lab" aria-label="Lab">
   <canvas id="labCanvas"></canvas>
-  <div id="labBar"><button id="labMenuBtn" aria-label="Regions and circuits">☰</button><div id="labCrumb">Brain Lab</div>
+  <div id="labBar"><button id="labMenuBtn" aria-label="Regions and circuits">☰</button><div id="labCrumb">Lab</div>
     <div id="labTabs" role="group" aria-label="Controls"><button data-p="views" aria-expanded="false">Views</button><button data-p="structs" aria-expanded="false">Structures</button><button data-p="systems" aria-expanded="false">Systems</button></div></div>
   <div id="labTop">
     <div id="labDrop">
@@ -4085,10 +4085,10 @@ start();
   <div id="labMenu" aria-label="Regions and circuits"><div class="lmh"><input id="labSearch" type="search" placeholder="Search regions and circuits" autocomplete="off"><button id="labMenuX" aria-label="Close">×</button></div><div id="labList"></div><p id="labCredit">Brain shape from the ICBM 2009 template. Copyright (C) 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. Gyrus borders and Brodmann numbers are approximate.</p></div>
   <div id="labBottom"><div id="labCap"></div><div id="labCirc"></div></div>
 </div>
-<button id="toLab" class="sideArrow" aria-label="Open the Brain Lab">›</button>
+<button id="toLab" class="sideArrow" aria-label="Open the Lab">›</button>
 <button id="labZoom" type="button"></button>
 <div id="modeBar" role="group" aria-label="Mode">
-  <button data-m="library" class="on">Research library</button><button data-m="lab">Brain Lab</button>
+  <button data-m="library" class="on">Research library</button><button data-m="lab">Lab</button>
 </div>
 <script>
 (() => {
