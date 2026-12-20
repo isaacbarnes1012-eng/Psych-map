@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "b7b24991ef91";
+  const BUILD = "1600ec26f7b6";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3840,6 +3840,9 @@ start();
   #labTabs { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; flex: none; }
   #labTabs button { border: 0; background: transparent; color: var(--muted); font-size: min(0.8125rem, 15px); padding: 6px 9px; }
   #labTabs button.on { background: var(--accent); color: var(--onAccent, #0b0a1a); }
+  /* three tabs (Views, Structures, Systems; Isaac 2026-12-20) must leave the "Brain Lab" title whole on narrow phones */
+  @media (max-width: 389px) { #lab #labTabs button { padding: 6px 6px; } }
+  @media (max-width: 369px) { #lab #labTabs button { padding: 6px 5px; font-size: 12px; } }
   #labTop { position: absolute; top: calc(52px + env(safe-area-inset-top)); left: 0; right: 0; padding: 8px 12px 0; display: flex;
     flex-direction: column; gap: 6px; pointer-events: none; z-index: 2; }
   /* "Clear all" (Isaac 2026-12-19; first a red X, the words say it better): a small red button at the top right, just
@@ -3889,8 +3892,8 @@ start();
   .lcircBox.scrolls .lscroll { padding-right: 10px; }
   #lab.listCirc .lbox.lcircBox, #lab.listNet .lbox.lcircBox, #lab.listChem .lbox.lcircBox { display: flex; }
   #labDrop .lrow { flex-wrap: wrap; overflow: visible; gap: 6px; }
-  #labDrop #labLayers { flex-wrap: nowrap; }
-  #labDrop #labLayers .lchip { flex: 1 1 auto; padding: 6px 4px; font-size: min(0.75rem, 3vw); white-space: nowrap; text-align: center; }
+  #labDrop #labLayers, #labDrop #labSys { flex-wrap: nowrap; }
+  #labDrop #labLayers .lchip, #labDrop #labSys .lchip { flex: 1 1 auto; padding: 6px 4px; font-size: min(0.75rem, 3vw); white-space: nowrap; text-align: center; }
   #labDrop .lchip { background: var(--bg); }
   .lpanel { display: none; flex-direction: column; gap: 6px; min-height: 0; }
   .lpanel.open { display: flex; }
@@ -4033,8 +4036,8 @@ start();
   #labCap { display: none; }
   #labBottom { position: absolute; left: 0; right: 0; bottom: calc(100px + var(--sab)); display: flex;
     flex-direction: column; gap: 8px; pointer-events: none; }
-  #labLayers .lchip { padding: 6px 10px; font-size: 0.75rem; }
-  #labLayers .lchip.on, #labViews .lchip.on { color: #ffe9a8; background: rgba(255,233,168,.1); }   /* the chosen view is gold like the layer buttons, not white (Isaac 2026-12-19) */
+  #labLayers .lchip, #labSys .lchip { padding: 6px 10px; font-size: 0.75rem; }
+  #labLayers .lchip.on, #labSys .lchip.on, #labViews .lchip.on { color: #ffe9a8; background: rgba(255,233,168,.1); }   /* the chosen view is gold like the layer buttons, not white (Isaac 2026-12-19) */
   #lab .lcirc { display: none; } #lab.listCirc #labCircA, #lab.listChem #labCircC, #lab.listNet #labCircB { display: flex; }   /* Circuits, Networks and Chemicals are separate buttons, each with its own short list (Isaac 2026-12-19; Chemicals split off 2026-12-20) */
   .lcirc i { width: 58px !important; }
   #labCirc { display: none !important; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 0 10px; pointer-events: auto; }
@@ -4066,11 +4069,12 @@ start();
 <div id="lab" aria-label="Brain Lab">
   <canvas id="labCanvas"></canvas>
   <div id="labBar"><button id="labMenuBtn" aria-label="Regions and circuits">☰</button><div id="labCrumb">Brain Lab</div>
-    <div id="labTabs" role="group" aria-label="Controls"><button data-p="views" aria-expanded="false">Views</button><button data-p="structs" aria-expanded="false">Systems</button></div></div>
+    <div id="labTabs" role="group" aria-label="Controls"><button data-p="views" aria-expanded="false">Views</button><button data-p="structs" aria-expanded="false">Structures</button><button data-p="systems" aria-expanded="false">Systems</button></div></div>
   <div id="labTop">
     <div id="labDrop">
     <div class="lpanel" data-p="views"><div class="lbox"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50" aria-label="Slice depth"><output id="labDepthV">50%</output><button id="labMid" class="lreset" type="button" aria-label="Back to the middle" title="Back to the middle"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="50" aria-label="Slice opacity"><output id="labOpacV">50%</output><button id="labOpacR" class="lreset" type="button" aria-label="Back to 50%" title="Back to 50%"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="50" aria-label="Brain opacity"><output id="labBrainOpV">50%</output><button id="labBrainOpR" class="lreset" type="button" aria-label="Back to 50%" title="Back to 50%"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label></div></div>
-    <div class="lpanel" data-p="structs"><div class="lbox"><div class="lrow" id="labLayers"></div></div><div class="lbox lcircBox"><div class="lscroll" id="labCircScroll"><div class="lrow lcirc" id="labCircA"></div><div class="lrow lcirc" id="labCircB"></div><div class="lrow lcirc" id="labCircC" aria-label="Chemical systems"></div></div><div class="lbar" id="labCircBar" aria-hidden="true"><b></b></div></div></div>
+    <div class="lpanel" data-p="structs"><div class="lbox"><div class="lrow" id="labLayers"></div></div></div>
+    <div class="lpanel" data-p="systems"><div class="lbox"><div class="lrow" id="labSys"></div></div><div class="lbox lcircBox"><div class="lscroll" id="labCircScroll"><div class="lrow lcirc" id="labCircA"></div><div class="lrow lcirc" id="labCircB"></div><div class="lrow lcirc" id="labCircC" aria-label="Chemical systems"></div></div><div class="lbar" id="labCircBar" aria-hidden="true"><b></b></div></div></div>
     </div>
     <div id="labFoot"><button id="labLock" type="button" aria-pressed="false" aria-label="Lock the brain in place" title="Lock the brain in place"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.6" y="7.2" width="8.8" height="6.2" rx="1.4"/><path class="shut" d="M5.6 7.2V5.4a2.4 2.4 0 0 1 4.8 0v1.8"/><path class="open" d="M5.6 7.2V5.4a2.4 2.4 0 0 1 4.6-1"/></svg></button><div id="labHint"></div><button id="labClear" type="button">Clear all</button></div></div>
   <div id="labCard" hidden><b id="labName"></b><em id="labBA"></em><span id="labActs"></span></div>
@@ -7822,7 +7826,7 @@ start();
   // no hint line under the bar (Isaac 2026-12-19 removed "Drag to turn" and the slice hints); #labHint is only the spacer now
   // the two top buttons each drop their menu; tap again to close (only one open at a time)
   const tabs = document.querySelectorAll("#labTabs button");
-  function openTab(p) {   // p = "views" / "structs", or null to close
+  function openTab(p) {   // p = "views" / "structs" / "systems", or null to close
     tabs.forEach(x => { x.classList.toggle("on", x.dataset.p === p); x.setAttribute("aria-expanded", x.dataset.p === p); });
     document.getElementById("labDrop").classList.toggle("open", !!p); setTimeout(barUI, 0);
     top.querySelectorAll(".lpanel").forEach(x => x.classList.toggle("open", x.dataset.p === p));
@@ -7873,12 +7877,12 @@ start();
   // Layer buttons. "Circuits" and "Networks" are two buttons over the one circuits layer (Isaac 2026-12-19): each shows its
   // own short list in the second box. A button is lit while its list is open or something on it is selected; tapping the
   // open one closes it and switches its selections off.
-  // Chemical systems have their own button too (Isaac 2026-12-20, his pick A). Five buttons on one line, so the first two
-  // show the short names Isaac chose ("Lobes" and "Structures"); the full names stay as the spoken labels. The top tab that
-  // opens this menu is called "Systems" (was "Structures"; Isaac 2026-12-20), so it no longer shares a name with a button.
-  const LAYERS = [["cortex", "Lobes", null, "Lobes & areas"], ["deep", "Structures", null, "Deep structures"], ["circ", "Circuits", "circ"], ["circ", "Networks", "net"], ["circ", "Chemicals", "chem", "Chemical systems"]];
+  // Three top tabs (Isaac 2026-12-20): Views, Structures (the lobes and the deep structures) and Systems (circuits,
+  // networks and chemical systems, each with its own short list; chemicals got their own button the same day). This
+  // leaves each menu room to grow.
+  const LAYERS = [["cortex", "Lobes & areas"], ["deep", "Deep structures"], ["circ", "Circuits", "circ"], ["circ", "Networks", "net"], ["circ", "Chemicals", "chem", "Chemical systems"]];
   const KINDS = ["circ", "net", "chem"];
-  const lbox = document.getElementById("labLayers"), ckind = c => c.net ? "net" : c.sys ? "chem" : "circ", anyOf = k => CIRCUITS.some(c => circ.has(c.id) && ckind(c) === k);
+  const lbox = document.getElementById("labLayers"), sysBox = document.getElementById("labSys"), layerBtns = () => [...lbox.querySelectorAll("button"), ...sysBox.querySelectorAll("button")], ckind = c => c.net ? "net" : c.sys ? "chem" : "circ", anyOf = k => CIRCUITS.some(c => circ.has(c.id) && ckind(c) === k);
   const cScroll = document.getElementById("labCircScroll"), cBar = document.getElementById("labCircBar"), cThumb = cBar.firstChild;
   function barUI() {   // size and place the small scroll bar; hidden when the whole list fits
     const chip = [...cScroll.querySelectorAll(".lchip")].find(x => x.offsetHeight);   // two full rows at a time, never a row peeking out (Isaac 2026-12-20; was three)
@@ -7898,7 +7902,7 @@ start();
     const end = e => { if (grab === e.pointerId) grab = null; }; cBar.addEventListener("pointerup", end); cBar.addEventListener("pointercancel", end); }
   function syncLayerBtns() {
     setTimeout(barUI, 0);
-    lbox.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.c ? clist === b.dataset.c || anyOf(b.dataset.c) : layer[b.dataset.l]));
+    layerBtns().forEach(b => b.classList.toggle("on", b.dataset.c ? clist === b.dataset.c || anyOf(b.dataset.c) : layer[b.dataset.l]));
     lab.classList.toggle("listCirc", clist === "circ"); lab.classList.toggle("listNet", clist === "net"); lab.classList.toggle("listChem", clist === "chem");
   }
   for (const [id, name, kind, full] of LAYERS) {
@@ -7910,7 +7914,7 @@ start();
       for (const c of CIRCUITS) if (circ.has(c.id) && ckind(c) === kind) chipOf[c.id].click();
       clist = other || null; syncLayerBtns();
     };
-    lbox.appendChild(b);
+    (kind ? sysBox : lbox).appendChild(b);
   }
   function setLayer(id, on) {
     if (!on && Object.values(layer).filter(Boolean).length === 1) return;   // one button always stays on
