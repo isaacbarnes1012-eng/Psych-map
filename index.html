@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "737eb83983c9";
+  const BUILD = "195f025b9531";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -4168,19 +4168,36 @@ start();
     R("gut", "Stomach and gut (body)", [[-42, 18, -432]], 40, null, {body: true, from: "dvc", far: true, tieAt: [[-25.5, 18, -366]]}),
     // Cranial nerves (atlas 1.4.12, Isaac 2026-12-20): their own layer and button in Structures; shapes come from deep.json
     R("cn1", "Olfactory nerve (I)", both(11, 40, -26), 4, null),
-    R("cn2", "Optic nerve (II)", both(16, 22, -27), 4, null),
-    R("cn3", "Oculomotor nerve (III)", both(9, -4, -21), 3, null),
-    R("cn4", "Trochlear nerve (IV)", both(18, -22, -19), 3, null),
+    R("cn2", "Optic nerve (II)", both(7, 10, -20.5), 4, null),
+    R("cn3", "Oculomotor nerve (III)", both(6, -9, -19), 3, null),
+    R("cn4", "Trochlear nerve (IV)", both(15, -31, -16), 3, null),
     R("cn5", "Trigeminal nerve (V)", both(25, -7, -35), 5, null),
-    R("cn6", "Abducens nerve (VI)", both(8, -6, -38), 3, null),
-    R("cn7", "Facial nerve (VII)", both(22, -26, -43), 3, null),
-    R("cn8", "Vestibulocochlear nerve (VIII)", both(30, -35, -45), 3, null),
-    R("cn9", "Glossopharyngeal nerve (IX)", both(17, -33, -57), 3, null),
-    R("cn10", "Vagus nerve (X)", both(25, -36, -69), 3, null),
-    R("cn11", "Accessory nerve (XI)", both(19, -41, -66), 3, null),
-    R("cn12", "Hypoglossal nerve (XII)", both(10, -26, -62), 3, null),
+    R("cn6", "Abducens nerve (VI)", both(5, -15, -41), 3, null),
+    R("cn7", "Facial nerve (VII)", both(17, -26, -43.5), 3, null),
+    R("cn8", "Vestibulocochlear nerve (VIII)", both(17, -33, -45.7), 3, null),
+    R("cn9", "Glossopharyngeal nerve (IX)", both(13, -34, -55.7), 3, null),
+    R("cn10", "Vagus nerve (X)", both(14, -37, -61), 3, null),
+    R("cn11", "Accessory nerve (XI)", both(12, -42, -67), 3, null),
+    R("cn12", "Hypoglossal nerve (XII)", both(8, -28, -61.5), 3, null),
   ];
   const byId = Object.fromEntries(REGIONS.map(r => [r.id, r]));
+  // Where each cranial nerve goes (MNI mm, left side; mirrored for the right): from = the cut end of its root stub,
+  // to = [name, spot] for each place it serves. Spots are rough textbook places in the head and neck, NOT from a scan.
+  // The names are plain place names taken from the nerve's quoted source (Romano 2019; Breit 2018 for the vagus).
+  const CN_TO = {
+    cn1: {from: [11, 49, -26.3], to: [["Nasal cavity", [5, 54, -44]]]},
+    cn2: {from: [13, 18, -25], to: [["Eyeball", [31, 47, -37]]]},
+    cn3: {from: [9, -3, -21.5], to: [["Eye muscles", [29, 50, -32]]]},
+    cn4: {from: [17, -25, -18], to: [["Superior oblique muscle", [23, 54, -27]]]},
+    cn5: {from: [25.5, -6, -34.8], to: [["Ophthalmic (V1)", [26, 78, -8], [24.6, 2, -30.2]], ["Maxillary (V2)", [38, 62, -58], [30, 2, -37.8]], ["Mandibular (V3)", [40, 40, -96], [30, -6.8, -46.5]]]},   // each division leaves from its own prong
+    cn6: {from: [6.5, -9, -38.5], to: [["Lateral rectus muscle", [41, 52, -38]]]},
+    cn7: {from: [24, -26.5, -43], to: [["Parotid gland", [58, 8, -66]], ["Tongue (front)", [6, 70, -78]], ["Lacrimal gland", [44, 60, -26]]]},
+    cn8: {from: [24, -34, -45.5], to: [["Cochlea", [36, -30, -44]], ["Balance organ", [42, -40, -42]]]},
+    cn9: {from: [20, -32, -58.5], to: [["Tongue (back)", [10, 22, -90]], ["Throat", [14, 4, -100]]]},
+    cn10: {from: [21, -36.5, -65], to: [["Voice box", [9, 8, -128]], ["To heart and gut", [16, -4, -165]]]},
+    cn11: {from: [20, -41, -66], to: [["Sternocleidomastoid", [48, -22, -128]], ["Trapezius muscle", [44, -62, -150]]]},
+    cn12: {from: [11, -23, -64], to: [["Tongue muscles", [8, 44, -84]]]},
+  };
 
   // Circuits: edges [from, to, two-way?]. "inh" edges are drawn dashed (feedback that turns the system down).
   const CIRCUITS = [
@@ -7763,6 +7780,25 @@ start();
       ctx.strokeStyle = hexA(col, 0.18); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.quadraticCurveTo(M.x, M.y, B.x, B.y); ctx.stroke();
       ctx.strokeStyle = hexA(col, 0.8); ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
       }
+    }
+    // cranial nerves (Isaac 2026-12-20): the solid shapes are only the roots; a picked nerve shows where it goes as thin
+    // circuit-style lines from the end of its root to each place it serves, each named at its far end
+    if (CN_TO[sel] && partOn(sel) && curView === "whole") {
+      const T = CN_TO[sel], lf2 = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
+      ctx.save(); ctx.lineCap = "round"; ctx.textAlign = "center";
+      const placed = [];
+      for (const sx of [-1, 1]) for (const [name, to, f0] of T.to) {
+        const fr = f0 || T.from, pa = M(sx * fr[0], fr[1], fr[2]), pb = M(sx * to[0], to[1], to[2]);
+        const A = proj(pa), B = proj(pb), Mi = proj([(pa[0] + pb[0]) / 2 + sx * 0.03, (pa[1] + pb[1]) / 2 + 0.03, (pa[2] + pb[2]) / 2]);
+        ctx.strokeStyle = hexA("#ffe9a8", 0.18); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.quadraticCurveTo(Mi.x, Mi.y, B.x, B.y); ctx.stroke();
+        ctx.strokeStyle = hexA("#ffe9a8", 0.85); ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.fillStyle = "#ffe9a8"; ctx.beginPath(); ctx.arc(B.x, B.y, 3, 0, 7); ctx.fill();
+        if (sx === -1) { ctx.font = `600 ${(11 * lf2).toFixed(1)}px ${getComputedStyle(document.documentElement).getPropertyValue("--fb").trim() || "system-ui, sans-serif"}`; ctx.strokeStyle = "rgba(0,0,0,.75)"; ctx.lineWidth = 3; 
+          const w = ctx.measureText(name).width / 2 + 4, hh = 13 * lf2, x = Math.max(w + 4, Math.min(W - w - 4, B.x)); let y = Math.max((LBL.top || 0) + hh + 2, Math.min(H - 6, B.y - 8));
+          for (let n = 0; n < 6 && placed.some(o => Math.abs(o.x - x) < o.w + w && Math.abs(o.y - y) < hh); n++) y += hh;   // names never sit on each other
+          placed.push({x, y, w}); ctx.strokeText(name, x, y); ctx.fillText(name, x, y); }
+      }
+      ctx.restore();
     }
     // circuits: glowing curved pathways with pulses travelling along them
     const time = (t || 0) / 1000;
