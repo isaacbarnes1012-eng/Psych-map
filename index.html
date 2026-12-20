@@ -8396,12 +8396,13 @@ return exports; })();
     for (const s of SECTIONS) tabsEl.append(H("button", {role: "tab", class: s.key === cur ? "on" : "", "aria-selected": String(s.key === cur),
       onclick: () => show(s.key)}, s.label));
   }
-  function show(key, state) {
+  function show(key, state, keepTop) {
+    const top = keepTop ? body.scrollTop : 0;
     cur = key; sub = state || null; drawTabs(); body.scrollTop = 0;
     body.textContent = "";
     const w = H("div", {class: "wrap"}); body.append(w);
     const s = SECTIONS.find(x => x.key === key) || SECTIONS[0];
-    ready.then(() => tready).then(() => cready).then(() => s.render(w, sub));
+    ready.then(() => tready).then(() => cready).then(() => { s.render(w, sub); if (keepTop) body.scrollTop = top; });
   }
   function markBar(m) { document.querySelectorAll("#modeBar button").forEach(b => b.classList.toggle("on", b.dataset.m === m)); }
   function openLearn(key, state) {
@@ -8409,7 +8410,11 @@ return exports; })();
     document.body.classList.add("labRight");   // the Lab leaves to the right (or waits there) while Learning is open
     if (window.brainLab && document.getElementById("lab").classList.contains("open")) window.brainLab.setMode("library");
     learn.classList.add("open"); document.body.classList.add("inLearn"); markBar("learn");
-    show(key || cur, state);
+    // Coming back by the bottom bar keeps your place (Isaac 2026-12-20), for this visit only, nothing is stored: an
+    // open tool stays exactly as it was, half-typed text included; other sections are redrawn where you were, so
+    // what you read or saved in the Library meanwhile shows up.
+    if (key || !body.firstChild) show(key || cur, state);
+    else if (cur !== "tools") show(cur, sub, true);
   }
   // labRight comes off in the same step: a Lab that opens now still starts its slide from the right, where it was.
   function closeLearn() { learn.classList.remove("open"); document.body.classList.remove("inLearn", "labRight"); }
