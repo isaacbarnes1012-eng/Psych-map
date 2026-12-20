@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "1600ec26f7b6";
+  const BUILD = "81159dc80f8d";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -7681,7 +7681,8 @@ start();
 
   // ---- interaction: drag to rotate, tap a region (or the cortex) to name it
   let drag = null;
-  // Pinch to zoom and two-finger drag to move the view, 3D view only (Isaac 2026-12-12). A pinch never counts as a tap.
+  // Pinch to zoom and two-finger drag to move the view (Isaac 2026-12-12). A pinch never counts as a tap. It works in
+  // every view, slices included (Isaac 2026-12-20: it was 3D only, so a turned slice could not be moved back or zoomed).
   let locked = false; const lockBtn = document.getElementById("labLock");
   function setLock(on) { locked = !!on; lockBtn.classList.toggle("on", locked); lockBtn.setAttribute("aria-pressed", locked);
     const t = locked ? "Unlock the brain" : "Lock the brain in place"; lockBtn.title = t; lockBtn.setAttribute("aria-label", t); }
@@ -7696,7 +7697,7 @@ start();
   }
   cv.addEventListener("pointerdown", e => {
     touches.set(e.pointerId, {x: e.clientX, y: e.clientY});
-    if (touches.size === 2 && curView === "whole") { const t = two(); pinch = {d: t.d, x: t.x, y: t.y, Z}; drag = null; gestured = true; return; }
+    if (touches.size === 2) { const t = two(); pinch = {d: t.d, x: t.x, y: t.y, Z}; drag = null; gestured = true; return; }
     if (touches.size > 1) { drag = null; return; }
     gestured = false;
     if (e.pointerType === "touch" && e.clientX < 28) { drag = null; return; } drag = {x: e.clientX, y: e.clientY, yaw, pitch, moved: false}; cv.setPointerCapture(e.pointerId); target = null; });
@@ -7710,7 +7711,7 @@ start();
   });
   const lift = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
   cv.addEventListener("pointercancel", lift);
-  cv.addEventListener("wheel", e => { if (curView !== "whole") return; e.preventDefault(); if (locked) return; Z = Zto = Math.max(0.6, Math.min(1.9, Z * Math.exp(-e.deltaY * 0.0015))); }, {passive: false});
+  cv.addEventListener("wheel", e => { e.preventDefault(); if (locked) return; Z = Zto = Math.max(0.6, Math.min(1.9, Z * Math.exp(-e.deltaY * 0.0015))); }, {passive: false});
   cv.addEventListener("pointermove", e => {
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
