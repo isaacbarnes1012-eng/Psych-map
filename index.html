@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "2c2af5fab1c1";
+  const BUILD = "7aca30113a14";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -397,6 +397,7 @@
   .bportal { width: 40px; height: 40px; border-radius: 20px; background: #8b7cf6; color: #0b0a1a; border: 0; display: flex; align-items: center; justify-content: center; padding: 0; }
   .bportal.tools { background: #2fa99a; }
   .bportal svg { width: 24px; height: 24px; }
+  .bportal.tools svg { width: 32px; height: 32px; transform: translate(1.5px, 0.5px); }   /* the wrench drawing is small in its box (Isaac 2026-12-20: bigger in the circle) */
   .blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
   .blk { position: relative; border-radius: 22px; padding: 64px 14px 12px; min-height: 98px; border: 0; font: inherit; text-align: left; display: flex; flex-direction: column; justify-content: flex-end; transition: transform .15s; color: #1d1b33; }
   .blk:active { transform: scale(.97); }
@@ -417,6 +418,12 @@
   .gcard { border: 1px solid var(--pg-line); border-radius: 14px; padding: 10px 12px; margin: 0 0 10px; }
   .gcard .glab { font-weight: 800; color: var(--accent); font-size: 0.8125rem; margin-bottom: 6px; }
   .leaf .paper { margin-left: 0; margin-right: 0; }
+  /* the reading list on a General chapter page (Isaac 2026-12-20) */
+  .lhead { position: relative; display: flex; align-items: center; gap: 10px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--pg-edge); }
+  .lhead .lt { flex: 1; min-width: 0; } .lhead .lt b { display: block; font-family: var(--ft); font-weight: var(--ftw); font-size: 1.25rem; }
+  .lhead .lt span { color: var(--muted); font-size: 0.8125rem; }
+  .lhead .howtip { top: 58px; }
+  .plist { padding-bottom: 8px; }
   .seeall { display: block; margin: 16px auto 6px; background: none; border: 0; font: inherit; color: var(--accent); font-weight: 700; font-size: 0.875rem; border-bottom: 1.5px solid currentColor; padding: 2px 0; }
   .fbar { display: inline-block; width: 40px; height: 6px; border-radius: 3px; margin-bottom: 12px; }
   .btab.done { box-shadow: inset 0 0 0 2.5px #f2b81f; }
@@ -452,6 +459,9 @@
   <symbol id="ic-brain" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
     <path d="M18.37 5.89C18.63 5.92 19.55 5.93 19.97 6.08C20.4 6.24 20.71 6.46 20.91 6.81C21.12 7.17 21.21 7.72 21.2 8.23C21.19 8.74 20.91 9.61 20.85 9.89"/><path d="M3.98 7.96C4.02 7.64 4.05 6.59 4.24 6.07C4.42 5.55 4.71 5.17 5.09 4.84C5.48 4.51 5.98 4.23 6.55 4.11C7.13 3.98 8.2 4.1 8.53 4.09"/><path d="M13.49 3.91C13.32 3.78 12.82 3.31 12.44 3.16C12.05 3 11.68 2.95 11.2 2.97C10.71 2.99 9.98 3.08 9.54 3.26C9.11 3.45 8.74 3.96 8.58 4.09"/><path d="M13.59 3.91C13.83 3.83 14.55 3.47 15.06 3.43C15.56 3.39 16.14 3.47 16.62 3.67C17.1 3.86 17.64 4.25 17.93 4.61C18.21 4.98 18.25 5.64 18.32 5.84"/><path d="M3.98 8C3.8 8.14 3.15 8.5 2.88 8.81C2.61 9.12 2.46 9.42 2.34 9.84C2.22 10.26 2.1 10.88 2.15 11.36C2.2 11.83 2.46 12.34 2.66 12.69C2.86 13.03 3.07 13.25 3.35 13.44C3.63 13.62 3.95 13.73 4.35 13.81C4.74 13.88 5.21 13.91 5.73 13.88C6.24 13.85 6.95 13.74 7.25 13.72"/><path d="M20.85 9.89C20.99 10.1 21.53 10.81 21.71 11.17C21.89 11.53 21.92 11.68 21.94 12.05C21.96 12.41 21.94 12.97 21.83 13.38C21.71 13.79 21.5 14.23 21.27 14.48C21.04 14.74 20.79 14.83 20.43 14.9C20.07 14.97 19.46 14.97 19.1 14.9C18.74 14.83 18.56 14.71 18.28 14.48C18 14.26 17.55 13.72 17.4 13.56"/><path d="M8.58 4.14C8.61 4.32 8.73 5.06 8.76 5.24"/><path d="M4.03 8C4.21 8.03 4.94 8.15 5.13 8.19"/><path d="M13.54 3.96C13.52 4.15 13.46 4.91 13.45 5.11"/><path d="M17.4 13.56C16.94 12.97 15.29 10.74 14.66 10.05C14.03 9.36 14 9.55 13.62 9.39C13.24 9.24 12.92 9.16 12.38 9.13C11.85 9.1 10.94 9.15 10.42 9.22C9.89 9.28 9.56 9.4 9.26 9.51C8.95 9.62 8.79 9.71 8.58 9.86C8.38 10.02 8.18 10.21 8.01 10.44C7.83 10.66 7.66 10.95 7.55 11.19C7.43 11.43 7.38 11.57 7.32 11.86C7.27 12.15 7.2 12.59 7.2 12.94C7.19 13.29 7.24 13.68 7.31 13.94C7.37 14.2 7.48 14.34 7.59 14.5C7.7 14.65 7.8 14.77 7.97 14.88C8.14 14.99 8.1 15.05 8.64 15.17C9.17 15.29 10.63 15.47 11.2 15.59C11.77 15.71 11.79 15.75 12.06 15.89C12.33 16.04 12.53 16.13 12.83 16.46C13.13 16.79 13.42 17.48 13.88 17.88C14.34 18.29 15.21 18.55 15.6 18.88C15.98 19.2 15.98 19.33 16.19 19.84C16.39 20.35 16.72 21.57 16.83 21.92"/><path d="M18.32 5.84L17.66 6.5"/><path d="M20.85 9.89L19.95 9.93"/></g></symbol>
   <symbol id="ic-wrench" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+    d="M14.8 5.2a4.2 4.2 0 0 0-5 5.3l-5.6 5.6a1.7 1.7 0 0 0 2.4 2.4l5.6-5.6a4.2 4.2 0 0 0 5.3-5l-2.6 2.6-2.4-.3-.3-2.4z"/></symbol>
+  <!-- the same wrench for the round portal, where it is drawn a third bigger: thinner stroke so its line matches the brain's -->
+  <symbol id="ic-wrench-lg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"
     d="M14.8 5.2a4.2 4.2 0 0 0-5 5.3l-5.6 5.6a1.7 1.7 0 0 0 2.4 2.4l5.6-5.6a4.2 4.2 0 0 0 5.3-5l-2.6 2.6-2.4-.3-.3-2.4z"/></symbol>
   <symbol id="ic-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
     <path d="M15.5 4.5l4 4L8 20H4v-4z"/><path d="M13 7l4 4"/></g></symbol>
@@ -2654,7 +2664,8 @@ function travel(n, after) {
   // stop on the place itself, and only then the list opens, so you can see where you've been taken.
   if (travel.busy) clearTimeout(travel.busy);
   if (shelfOn()) {   // bookshelf: open the right book at the right page, then the list
-    closeSheet(); bookGo(n); if (n.data.kind === "sub") openSheet(n);
+    closeSheet(); bookGo(n);
+    if (n.data.kind === "sub") { if (isGeneral() && bkState.area) bkPage("gen", n.parent, n, true); else openSheet(n); }
     if (after) travel.busy = setTimeout(after, 60); return;
   }
   closeSheet(); svg.classList.remove("trip");
@@ -2757,7 +2768,7 @@ const INFO_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="
 const BACK_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
 function closeSheet() { sheet.classList.remove("open"); scrim.classList.remove("on"); document.body.classList.remove("sheetOpen"); sheetNode = null; }
 function openSheet(n) { sheetNode = n; fillSheet(); sheet.classList.add("open"); scrim.classList.add("on"); document.body.classList.add("sheetOpen"); sheet.scrollTop = 0; }
-function refreshSheet() { if (sheetNode) fillSheet(); }
+function refreshSheet() { if (sheetNode) fillSheet(); else if (bkState.area && bkState.page === "gen") refreshBookPage(); }
 function el(tag, attrs, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -2805,17 +2816,27 @@ function fillSheet() {
     b.style.borderColor = lf.color; b.style.color = lf.color; b.style.background = hexA(lf.color, .12);
     sheet.append(b);
   }
+  paperList(n, sheet, sheet.querySelector(".grab .trow"), sheet.querySelector(".grab"));
+  sheet.scrollTop = top;
+}
+// The reading list itself: the "how this list was made" button, the papers, and the rules note. It fills the pull-up
+// sheet, and in General it sits on the chapter's own page of the book (Isaac 2026-12-20). `trow` takes the "i" button,
+// `tipHost` its little pop-up label.
+function paperList(n, sheet, trow, tipHost) {
+  const st = n.data.data;
   // "How this list is found" (Isaac 2026-12-16): a short button instead of a paragraph. With METHODS_URL set it opens
   // that page of Isaac's website (the list's id rides along after #, so the page can point at this list later).
   // Until the page exists (METHODS_URL empty), a tap unfolds the same explanation here, so nothing is hidden.
+  // Wording follows learn/problems.py step by step (Isaac 2026-12-20: "make it accurate, that paragraph is weird").
   const how = st.facet
-    ? "Code sorted the map's papers into conditions by words in their titles, and into this list by title words and their home on the map" +
-      (st.search ? `; places left empty were filled by papers whose title matches ${st.search}.` : ".") + " The dot on each paper shows its home field."
+    ? [`How this list was made: every paper here names ${st.problem || n.parent.data.name} (or a closely related term) in its title. ` +
+       `Code then sorted each paper into one section, here \u201c${st.name}\u201d, by other words in its title and by the research field it comes from.`,
+       st.search ? ` Where that left the list short, the open places were filled from an OpenAlex search of the titles of psychology and neuroscience papers, kept only if they pass the same two checks. Search words: ${st.search}.` : "",
+       " The colored dot on each paper shows its research field. No AI chose or sorted these papers."].join("")
     : st.search ? `Papers whose title contains ${st.search}, also tagged with a psychology or neuroscience topic. Not an OpenAlex topic.` : null;
   if (how) {
     // Isaac 2026-12-16: a small circled "i" at the top right of the list. First tap shows "Learn how this list was
     // found"; a tap on that (or on the "i" again) opens the website, or unfolds the explanation while there is no page.
-    const grab = sheet.querySelector(".grab");
     const box = el("p", {class: "desc", hidden: ""}, how);
     const go = () => { if (METHODS_URL) window.open(METHODS_URL + (st.id ? "#" + encodeURIComponent(st.id) : ""), "_blank", "noopener");
       else { box.hidden = !box.hidden; if (!box.hidden) tip.hidden = true; } };
@@ -2823,7 +2844,7 @@ function fillSheet() {
     const info = el("button", {class: "howi", "aria-label": "How this list was found", onclick: () => { if (tip.hidden && box.hidden) tip.hidden = false; else go(); }},
       );
     info.innerHTML = INFO_ICON;   // drawn, not typed, so the letter sits dead centre in its circle
-    grab.querySelector(".trow").append(info); grab.append(tip); sheet.append(box);
+    trow.append(info); tipHost.append(tip); sheet.append(box);
   }
   const tutorials = st.papers.filter(p => p.kind === "tutorial");
   if (tutorials.length) { sheet.append(el("h3", {}, "Tutorials and guidelines")); tutorials.forEach(p => sheet.append(paperCard(p))); }
@@ -2846,7 +2867,6 @@ function fillSheet() {
     `with a ×${DATA.rules.ranking.recent_boost} boost for the last ${DATA.rules.ranking.recent_years} years.` +
     (tutorials.length || fieldOf(n).data.key === "methods" ? ` In Methods and Tools, up to ${DATA.rules.tutorials.max} tutorial or guideline papers come first, and only papers also tagged psychology or neuroscience count.` : "") +
     ` No AI chose these papers.`));
-  sheet.scrollTop = top;
 }
 function portalBtn(kind, label, sub, go) {
   const c = PORTAL_COLORS[kind], b = el("button", {class: "portal go", onclick: go});
@@ -2956,8 +2976,8 @@ function reportBroken(id) {
 function toggleRead(id) {
   progress.read[id] = {read: !isRead(id), t: Date.now()};
   save(); render(true); refreshSheet();
-  const s = stats(sheetNode);
-  if (s.f >= 1) toast("Subtopic complete ★");
+  const ln = sheetNode || (bkState.page === "gen" ? bkState.sub : null);   // the open list: the sheet, or the list on a General book page
+  if (ln && stats(ln).f >= 1) toast("Subtopic complete ★");
 }
 
 // ------------------------------------------------------------------ learning exercise (optional; never graded)
@@ -3746,7 +3766,7 @@ function titleLeaf(t) {
   // round portal bubbles at the top right (Isaac 2026-12-18): Brain lab, and Tools where there are some
   const pr = el("div", {class: "bportals"}), bc = brainOfTopic(t);
   if (bc) { const b = el("button", {class: "bportal", "aria-label": "See it in the Brain Lab", onclick: () => { closeBook(true); window.brainLab && window.brainLab.showCondition(bc, t.data.name); }}); b.innerHTML = svgUse("ic-brain", 24); pr.append(b); }
-  if (toolsFor(t.data.pid).length) { const b = el("button", {class: "bportal tools", "aria-label": "Tools for " + t.data.name, onclick: () => openTools(t.data.pid, t.data.name)}); b.innerHTML = svgUse("ic-wrench", 22); pr.append(b); }
+  if (toolsFor(t.data.pid).length) { const b = el("button", {class: "bportal tools", "aria-label": "Tools for " + t.data.name, onclick: () => openTools(t.data.pid, t.data.name)}); b.innerHTML = svgUse("ic-wrench-lg", 22); pr.append(b); }
   if (pr.firstChild) lf.append(pr);
   return lf;
 }
@@ -3759,6 +3779,11 @@ function genLeaf(s) {
   const bar = el("div", {class: "fbar"}); bar.style.background = FCOL[nm] || "#e8e2f4";
   const url = rv && /^https:\/\//.test(rv.link.url) ? rv.link.url : null;
   const bc = brainCondOf(s), tools = /-helps$/.test(st.id || "") && toolsFor(t.data.pid).length;
+  // The whole reading list lives on this page, below the overview (Isaac 2026-12-20): no pull-up sheet in General.
+  const ps = stats(s), list = el("div", {class: "plist"});
+  const lhead = el("div", {class: "lhead"}, el("div", {class: "lt"}, el("b", {}, `All ${st.papers.length} papers`), el("span", {}, `${ps.done} / ${ps.total} read`)));
+  paperList(s, list, lhead, lhead);
+  const cue = el("button", {class: "seeall", onclick: () => lhead.scrollIntoView({behavior: "smooth", block: "start"})}, `Scroll down to see all ${st.papers.length} papers \u2193`);
   return bkLeaf(a.data.color, [
     el("div", {class: "brow"}, back, el("span", {class: "bkick"}, facetGroup(s) || t.data.name)),
     el("h2", {}, nm), bar,
@@ -3767,7 +3792,7 @@ function genLeaf(s) {
       url ? el("a", {class: "gread", href: url, target: "_blank", rel: "noopener"}, "Read it \u2197") : null) : null,
     bc ? portalBtn("brain", "See it in the Brain Lab", "Areas named in a quoted review", () => { closeBook(true); window.brainLab && window.brainLab.showCondition(bc, t.data.name); }) : null,
     tools ? portalBtn("tools", "Tools", "Tools for " + t.data.name, () => openTools(t.data.pid, t.data.name)) : null,
-    el("button", {class: "seeall", onclick: () => openSheet(s)}, `See all ${st.papers.length} research papers \u203a`)]);
+    cue, lhead, list]);
 }
 // a jump from search, bookmarks or the Brain lab lands on the right page of the right book
 function bookGo(n) {
@@ -3784,7 +3809,7 @@ function start() {
   if (isGeneral() && PROB_DATA) settings.lens = "problems";
   DATA = settings.lens === "problems" && PROB_DATA ? PROB_DATA : FIELDS_DATA;
   applySettings();
-  layout(); focus = root; render(); animateTo(root);
+  layout(); focus = root; shelfSync(); render(); animateTo(root);   // the bookshelf is up before the first paint, not after the fonts load
   let seen = null; try { seen = localStorage.getItem("psyphd.tour.v1"); } catch (e) {}
   const tour = () => { if (!seen) setTimeout(() => showTour(0), 400); };
   if (!settings.level) setTimeout(() => showIntro(tour), 600); else tour();
