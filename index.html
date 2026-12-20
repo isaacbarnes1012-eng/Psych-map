@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "2c56490e1577";
+  const BUILD = "c3c4372f2141";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3892,8 +3892,9 @@ start();
   .lcircBox.scrolls .lscroll { padding-right: 10px; }
   #lab.listCirc .lbox.lcircBox, #lab.listNet .lbox.lcircBox, #lab.listChem .lbox.lcircBox { display: flex; }
   #labDrop .lrow { flex-wrap: wrap; overflow: visible; gap: 6px; }
-  #labDrop #labLayers, #labDrop #labSys { flex-wrap: nowrap; }
-  #labDrop #labLayers .lchip, #labDrop #labSys .lchip { flex: 1 1 auto; padding: 6px 4px; font-size: min(0.75rem, 3vw); white-space: nowrap; text-align: center; }
+  /* the view buttons fill their row like the other rows (Isaac 2026-12-20; they sat at the left) */
+  #labDrop #labLayers, #labDrop #labSys, #labDrop #labViews { flex-wrap: nowrap; }
+  #labDrop #labLayers .lchip, #labDrop #labSys .lchip, #labDrop #labViews .lchip { flex: 1 1 auto; padding: 6px 4px; font-size: min(0.75rem, 3vw); white-space: nowrap; text-align: center; }
   #labDrop .lchip { background: var(--bg); }
   .lpanel { display: none; flex-direction: column; gap: 6px; min-height: 0; }
   .lpanel.open { display: flex; }
@@ -7285,7 +7286,7 @@ start();
     {id: "cereb", name: "Cerebellum", parts: "verm cblh floc"},
     {id: "stem", name: "Brainstem", parts: "mid pons med"},
     {id: "deep", name: "Deep structures", parts: "amy hip thal str nac hyp mam vta raphe lc bf", layer: "deep"},
-    {id: "body", name: "Body links", parts: "pit adr", layer: "deep"},
+    {id: "body", name: "Body links", parts: "pit adr", layer: "body"},   // its own layer and button in Structures (Isaac 2026-12-20; it used to ride on Deep structures)
   ].map(g => ({...g, parts: g.parts.split(" ")}));
   const GRP = Object.fromEntries(TREE.map(g => [g.id, g]));
   const HOME = {};   // a part's main group (first listed, except amygdala and hippocampus, which are Limbic first)
@@ -7293,8 +7294,8 @@ start();
   HOME.amy = HOME.hip = "deep";
   // layers (Isaac 2026-12-11): Lobes & areas / Deep structures / Circuits & networks, each on or off, one always on.
   // A layer that is off is not drawn at all (the cortex stays as a faint ghost), except parts lit by a chosen circuit.
-  const layer = {cortex: true, deep: false, circ: false};
-  const kindOf = k => (GYRI[k] || (byId[k] && byId[k].mesh)) ? "cortex" : "deep";
+  const layer = {cortex: true, deep: false, circ: false, body: false};
+  const kindOf = k => (GYRI[k] || (byId[k] && byId[k].mesh)) ? "cortex" : GRP.body.parts.includes(k) ? "body" : "deep";
   const grpOn = g => layer[GRP[g].layer || "cortex"];
   const partOn = k => layer[kindOf(k)] || !!onCircuit(k) || !!litGyri()[k];
   const partsOf = g => GRP[g].parts.filter(partOn);
@@ -7450,7 +7451,7 @@ start();
   // ---- view state
   // [yaw, pitch, cut, chip label, plain hint]. cut = [axis, keep up to, region margin]: everything past the plane is removed.
   const VIEWS = {
-    whole: [Math.PI / 2 + 0.3, 0.05, null, "3D", ""],   // opens from the left side, front of the brain facing left and turned toward the viewer, like the brain logo (Isaac 2026-12-16; was the right side). The camera turns; the brain is not mirrored.
+    whole: [Math.PI / 2 + 0.3, 0.05, null, "Whole brain", ""],   // was "3D" (Isaac 2026-12-20: longer and more accurate; the other three are slices)   // opens from the left side, front of the brain facing left and turned toward the viewer, like the brain logo (Isaac 2026-12-16; was the right side). The camera turns; the brain is not mirrored.
     lateral: [Math.PI / 2, 0.05, null, "Lateral", "From the side (left)"],
     anterior: [Math.PI, 0.05, null, "Anterior", "From the front"],
     posterior: [0.0001, 0.05, null, "Posterior", "From the back"],
@@ -7594,7 +7595,7 @@ start();
     // after about half a second, in a layout fixed at that moment. While anything moves, the other names stay hidden,
     // so nothing slides around under your finger.
     const now = performance.now(), r3 = v => Math.round(v * 400);   // changes smaller than this don't count as moving
-    const sig = [r3(yaw), r3(pitch), r3(Z), r3(cam[0]), r3(cam[1]), r3(cam[2]), cut ? cut.map(r3).join() : "", zoomed, cond, [...circ].join(), W, H, layer.cortex, layer.deep, layer.circ].join("|");
+    const sig = [r3(yaw), r3(pitch), r3(Z), r3(cam[0]), r3(cam[1]), r3(cam[2]), cut ? cut.map(r3).join() : "", zoomed, cond, [...circ].join(), W, H, layer.cortex, layer.deep, layer.circ, layer.body].join("|");
     if (sig !== LBL.sig) { LBL.sig = sig; LBL.moved = now; LBL.fixed = null; }
     const pinK = selG || (sel && byId[sel] ? sel : null) || (!zoomed && selGrp ? "grp:" + selGrp : null);
     const pinBox = [];
@@ -7751,12 +7752,18 @@ start();
     if (!CONDS || !CONDS.use[cid]) return;
     setMode("lab"); cond = cid; condName = name || cid;
     if (!layer.cortex) setLayer("cortex", true); if (!layer.deep) setLayer("deep", true);
+    { const M0 = CONDS.maps[CONDS.use[cid]], want = Object.keys(M0.parts || {}).some(k => GRP.body.parts.includes(k)); if (layer.body !== want) setLayer("body", want); }   // body links show only when the map names one
     for (const c of CIRCUITS) if (circ.has(c.id)) chipOf[c.id].click();
     zoomTo(null); sel = null; selG = null; selGrp = null; card(); cardFor = {cond: cid}; syncMenu(); retint();
     const Mc = CONDS.maps[CONDS.use[cid]]; if (!Object.keys(Mc.parts || {}).length) { if (!layer.circ) setLayer("circ", true); for (const id of Mc.circuits || []) if (!circ.has(id)) chipOf[id].click(); card(); cardFor = {cond: cid}; syncMenu(); }
-    // areas on the inner wall (cingulate, medial orbitofrontal) only show in the middle slice
-    const medial = condParts().some(p => /cingulate|medialorbitofrontal/.test(p.k));
-    const v = medial ? "sagittal" : "whole", b = [...top.querySelectorAll(".lchip")].find(x => x.dataset.v === v); if (b) b.click();
+    // A brain portal always opens in the 3D view, at the starting angle (Isaac 2026-12-20; maps with inner-wall areas used
+    // to open in the middle slice), and the top menu opens on what the portal switched on, so the lit buttons match
+    // the picture: Structures for a map of areas and deep structures, Systems (with its list) for a circuits-only map.
+    const b = [...top.querySelectorAll(".lchip")].find(x => x.dataset.v === "whole"); if (b) b.click();
+    target = [nearAngle(yaw, VIEWS.whole[0]), VIEWS.whole[1]];
+    const on = CIRCUITS.find(c => circ.has(c.id)), hasParts = !!Object.keys(Mc.parts || {}).length;
+    if (!hasParts && on) clist = ckind(on);
+    syncLayerBtns(); openTab(hasParts || !on ? "structs" : "systems");
   }
   function clearCondition() { cond = null; if (cardFor && cardFor.cond) { card(); } retint(); syncMenu(); }
   function clearSel() { sel = null; selG = null; selGrp = null; card(); syncMenu(); retint(); zoomUI(); }
@@ -7881,7 +7888,7 @@ start();
   // Three top tabs (Isaac 2026-12-20): Views, Structures (the lobes and the deep structures) and Systems (circuits,
   // networks and chemical systems, each with its own short list; chemicals got their own button the same day). This
   // leaves each menu room to grow.
-  const LAYERS = [["cortex", "Lobes & areas"], ["deep", "Deep structures"], ["circ", "Circuits", "circ"], ["circ", "Networks", "net"], ["circ", "Chemicals", "chem", "Chemical systems"]];
+  const LAYERS = [["cortex", "Lobes & areas"], ["deep", "Deep structures"], ["body", "Body links"], ["circ", "Circuits", "circ"], ["circ", "Networks", "net"], ["circ", "Chemicals", "chem", "Chemical systems"]];
   const KINDS = ["circ", "net", "chem"];
   const lbox = document.getElementById("labLayers"), sysBox = document.getElementById("labSys"), layerBtns = () => [...lbox.querySelectorAll("button"), ...sysBox.querySelectorAll("button")], ckind = c => c.net ? "net" : c.sys ? "chem" : "circ", anyOf = k => CIRCUITS.some(c => circ.has(c.id) && ckind(c) === k);
   const cScroll = document.getElementById("labCircScroll"), cBar = document.getElementById("labCircBar"), cThumb = cBar.firstChild;
@@ -8092,14 +8099,27 @@ start();
           b.textContent = "🧠 " + (M.label || mid); b.onclick = () => showCondition(cid, M.label || mid); l.appendChild(b); } }
     }
   }
-  function clearAll() {   // deselect everything: circuits, a condition map, a part, an area or a whole group. The view and zoom stay.
+  // Clear all (Isaac 2026-12-20): back to exactly how the lab looks when the app opens. Nothing selected, no circuit or
+  // condition map, only "Lobes & areas" on, 3D view at the starting angle and size, sliders at 50%, menus closed, unlocked.
+  // (Before, it only deselected and left the view and zoom alone.)
+  function clearAll() {
     for (const c of CIRCUITS) if (circ.has(c.id)) chipOf[c.id].click();
     if (cond) clearCondition();
-    clearSel();
+    clearSel(); if (zoomed) zoomTo(null);
+    setLayer("cortex", true); setLayer("deep", false); setLayer("body", false); setLayer("circ", false); clist = null; syncLayerBtns();
+    { const e = document.getElementById("labSlider"); e.value = 50; document.getElementById("labDepthV").textContent = "50%"; }
+    const b = [...top.querySelectorAll(".lchip")].find(x => x.dataset.v === "whole"); if (b) b.click();
+    target = [nearAngle(yaw, VIEWS.whole[0]), VIEWS.whole[1]]; camTo = [0, 0, 0]; Zto = 1;
+    for (const id of ["labOpacity", "labBrainOp"]) { const e = document.getElementById(id); e.value = 50; e.oninput(); }
+    setLock(false); openTab(null); syncMenu();
   }
   document.getElementById("labClear").onclick = clearAll;
+  // the button shows whenever anything differs from that starting state, also a turned, moved or zoomed brain
+  const turned = () => { const a = nearAngle(VIEWS.whole[0], yaw) - VIEWS.whole[0]; return Math.abs(a) > 0.03 || Math.abs(pitch - VIEWS.whole[1]) > 0.03 || Math.abs(Z - 1) > 0.02 || Math.hypot(cam[0], cam[1], cam[2]) > 0.01; };
+  const clearUI = () => document.getElementById("labClear").classList.toggle("show", !!(sel || selG || selGrp || cond || circ.size || zoomed || curView !== "whole" || layer.deep || layer.body || layer.circ || !layer.cortex || locked || turned()));
+  setInterval(() => { if (lab.classList.contains("open")) clearUI(); }, 300);
   function syncMenu() {
-    document.getElementById("labClear").classList.toggle("show", !!(sel || selG || selGrp || cond || circ.size));
+    clearUI();
     setTimeout(ctxUI, 0);
     for (const {b} of rows) if (b) {
       const [k, id] = b.dataset.k.split(":");
