@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "08d5d94ba885";
+  const BUILD = "c4cc64cc801e";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -423,7 +423,10 @@
   .lhead .lt { flex: 1; min-width: 0; } .lhead .lt b { display: block; font-family: var(--ft); font-weight: var(--ftw); font-size: 1.25rem; }
   .lhead .lt span { color: var(--muted); font-size: 0.8125rem; }
   .lhead .howtip { top: 58px; }
-  .plist { padding-bottom: 8px; }
+  .plist { padding-bottom: 8px; overflow-wrap: anywhere; }
+  /* a book page only ever scrolls up and down (Isaac 2026-12-20); the "i" button's wide tap area stays inside the page */
+  .leaf .pg { overflow-x: hidden; overscroll-behavior-x: none; }
+  .lhead { padding-right: 12px; }
   .seeall { display: block; margin: 16px auto 6px; background: none; border: 0; font: inherit; color: var(--accent); font-weight: 700; font-size: 0.875rem; border-bottom: 1.5px solid currentColor; padding: 2px 0; }
   .fbar { display: inline-block; width: 40px; height: 6px; border-radius: 3px; margin-bottom: 12px; }
   .btab.done { box-shadow: inset 0 0 0 2.5px #f2b81f; }
@@ -2234,7 +2237,7 @@ function layout() {
     // Portals as icon tiles (Isaac 2026-12-15, replaces the purple "Brain lab" pill). Inside an opened condition the
     // brain tile sits on "Brain and body" and the wrench tile on "What helps", each with its label.
     const bc = isProblems() ? brainCondOf(n) : null;
-    if (bc) pd.appendChild(portalTile("brain", "Brain Lab", "See these areas in the Brain Lab", () => { if (window.brainLab) window.brainLab.showCondition(bc, n.parent.data.name); }, "facet"));
+    if (bc) pd.appendChild(portalTile("brain", "Lab", "See these areas in the Lab", () => { if (window.brainLab) window.brainLab.showCondition(bc, n.parent.data.name); }, "facet"));
     if (isProblems() && n.data.kind === "sub" && /-helps$/.test(n.data.data.id || "") && !n.data.data.portal_from) {
       const pid = n.parent.data.pid;
       const tt = portalTile("tools", "Tools", "Tools for " + n.parent.data.name, () => openTools(pid, n.parent.data.name), "facet");
@@ -2243,7 +2246,7 @@ function layout() {
     // On each condition bubble's ring: brain, wrench and (Student only) book, fixed order, tappable from the map.
     if (isProblems() && n.data.kind === "topic") {
       const b2 = brainOfTopic(n);
-      if (b2) pd.appendChild(portalTile("brain", null, "Brain Lab: " + n.data.name, () => { if (window.brainLab) window.brainLab.showCondition(b2, n.data.name); }, "ring"));
+      if (b2) pd.appendChild(portalTile("brain", null, "Lab: " + n.data.name, () => { if (window.brainLab) window.brainLab.showCondition(b2, n.data.name); }, "ring"));
       const tt = portalTile("tools", null, "Tools for " + n.data.name, () => openTools(n.data.pid, n.data.name), "ring");
       tt.dataset.pid = n.data.pid || ""; pd.appendChild(tt);
       if (n.data.flink) pd.appendChild(portalTile("book", null, "Read about it in Fields: " + n.data.flink.name, () => seeInFields(n.data.flink), "ring"));
@@ -2806,7 +2809,7 @@ function fillSheet() {
     "It earned extra homes because at least " + DATA.rules.portals.min_papers + " of its papers are also tagged with topics from those fields (or both fields list it).")));
   // Portals inside an opened list, with their labels (Isaac 2026-12-15): brain under Brain and body, wrench under What helps.
   const bcs = isProblems() ? brainCondOf(n) : null;
-  if (bcs) sheet.append(portalBtn("brain", "See it in the Brain Lab", "Areas named in a quoted review", () => { closeSheet(); window.brainLab && window.brainLab.showCondition(bcs, n.parent.data.name); }));
+  if (bcs) sheet.append(portalBtn("brain", "See it in the Lab", "Areas named in a quoted review", () => { closeSheet(); window.brainLab && window.brainLab.showCondition(bcs, n.parent.data.name); }));
   if (isProblems() && /-helps$/.test(st.id || "") && toolsFor(n.parent.data.pid).length)
     sheet.append(portalBtn("tools", `Tools for ${n.parent.data.name}`, "Things to try, each with its sources", () => openTools(n.parent.data.pid, n.parent.data.name)));
   if (st.fields_link && !isGeneral()) {
@@ -3474,7 +3477,7 @@ function helpPanel() {
 // ---- tutorial (a short walkthrough)
 const TOUR_G = [   // the bookshelf Library (2026-12-18)
   ["Pick a book", "Each book on the shelf is a group of conditions, like Anxiety or Trauma. Tap one to take it off the shelf. \u2715 puts it back.", null],
-  ["Then a condition", "The cover lists the conditions inside. Tap one to turn to its page, then tap a chapter, like What helps, to open it. The round buttons at the top open the Brain Lab (brain) and Tools (wrench).", null]];
+  ["Then a condition", "The cover lists the conditions inside. Tap one to turn to its page, then tap a chapter, like What helps, to open it. The round buttons at the top open the Lab (brain) and Tools (wrench).", null]];
 const TOUR_READ = ["Read and mark", "Open a paper with its link, then tap Mark as read. The circle glows brighter, and turns gold when every paper is read.", null];
 const TOUR_READ_SHELF = ["Read and mark", "Open a paper with its link, then tap Mark as read. A chapter gets a gold edge when every paper in it is read, and a book gets a gold dot when all of it is.", null];
 const TOUR_S = [
@@ -3765,7 +3768,7 @@ function titleLeaf(t) {
     el("div", {class: "bkick", style: "margin-bottom:8px"}, "Tap a chapter to turn to it"), blocks, rel]);
   // round portal bubbles at the top right (Isaac 2026-12-18): Brain lab, and Tools where there are some
   const pr = el("div", {class: "bportals"}), bc = brainOfTopic(t);
-  if (bc) { const b = el("button", {class: "bportal", "aria-label": "See it in the Brain Lab", onclick: () => { closeBook(true); window.brainLab && window.brainLab.showCondition(bc, t.data.name); }}); b.innerHTML = svgUse("ic-brain", 24); pr.append(b); }
+  if (bc) { const b = el("button", {class: "bportal", "aria-label": "See it in the Lab", onclick: () => { closeBook(true); window.brainLab && window.brainLab.showCondition(bc, t.data.name); }}); b.innerHTML = svgUse("ic-brain", 24); pr.append(b); }
   if (toolsFor(t.data.pid).length) { const b = el("button", {class: "bportal tools", "aria-label": "Tools for " + t.data.name, onclick: () => openTools(t.data.pid, t.data.name)}); b.innerHTML = svgUse("ic-wrench-lg", 22); pr.append(b); }
   if (pr.firstChild) lf.append(pr);
   return lf;
@@ -3790,7 +3793,7 @@ function genLeaf(s) {
     rv ? el("div", {class: "gcard"}, el("div", {class: "glab"}, "The science, in one overview"),
       el("div", {class: "gt"}, rv.title), el("div", {class: "gby"}, `${rv.authors} (${rv.year})${rv.journal ? " \u00b7 " + rv.journal : ""}`, el("span", {class: "tag free"}, "Free")),
       url ? el("a", {class: "gread", href: url, target: "_blank", rel: "noopener"}, "Read it \u2197") : null) : null,
-    bc ? portalBtn("brain", "See it in the Brain Lab", "Areas named in a quoted review", () => { closeBook(true); window.brainLab && window.brainLab.showCondition(bc, t.data.name); }) : null,
+    bc ? portalBtn("brain", "See it in the Lab", "Areas named in a quoted review", () => { closeBook(true); window.brainLab && window.brainLab.showCondition(bc, t.data.name); }) : null,
     tools ? portalBtn("tools", "Tools", "Tools for " + t.data.name, () => openTools(t.data.pid, t.data.name)) : null,
     cue, lhead, list]);
 }
@@ -8450,7 +8453,7 @@ return exports; })();
     const setIcons = () => { lnB.innerHTML = ico("ic-pencil");   /* pencil at both levels (Isaac 2026-12-19) */ const l = isGeneral() ? "Learning and tools" : "Learning"; lnB.setAttribute("aria-label", l); lnB.title = l; };
     setIcons(); bar.classList.add("flat");
     if (libB) { libB.innerHTML = ico("ic-book"); libB.setAttribute("aria-label", "Library"); libB.title = "Library"; }
-    if (labB) { labB.innerHTML = ico("ic-brain"); labB.setAttribute("aria-label", "Brain Lab"); labB.title = "Brain Lab"; }
+    if (labB) { labB.innerHTML = ico("ic-brain"); labB.setAttribute("aria-label", "Lab"); labB.title = "Lab"; }
     bar.append(...[lnB, labB, libB].filter(Boolean));
     window.__psyBarIcons = setIcons;
     lnB.addEventListener("click", () => openLearn());
@@ -9151,7 +9154,7 @@ return exports; })();
       const sb = tstate.safetyBrain, conds = Object.keys((BRAIN_CONDS && BRAIN_CONDS.use) || {}).map(c => [c, condName(c)]).sort((a, b) => a[1].localeCompare(b[1]));
       const on = H("input", {type: "checkbox"}); on.checked = !!sb.on;
       const sel = H("select", {}, H("option", {value: ""}, "Pick a condition…"), ...conds.map(([c, n]) => H("option", {value: c}, n))); sel.value = sb.cond || "";
-      const go = H("button", {class: "lbtn sm", onclick: () => { if (sb.cond && window.brainLab) { closeLearn(); markBar("lab"); window.brainLab.showCondition(sb.cond, condName(sb.cond)); } }}, "Open in the Brain lab");
+      const go = H("button", {class: "lbtn sm", onclick: () => { if (sb.cond && window.brainLab) { closeLearn(); markBar("lab"); window.brainLab.showCondition(sb.cond, condName(sb.cond)); } }}, "Open in the Lab");
       const sync = () => { sel.style.display = go.style.display = sb.on ? "" : "none"; go.disabled = !sb.cond; };
       on.onchange = () => { sb.on = on.checked; tsave(); sync(); }; sel.onchange = () => { sb.cond = sel.value; tsave(); sync(); };
       sync();
