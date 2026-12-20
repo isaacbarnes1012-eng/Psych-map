@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "f048efab854b";
+  const BUILD = "8051dd31a880";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -4061,7 +4061,7 @@ start();
     R("raphe", "Raphe nuclei (serotonin)", [[0, -31, -24]], 4, null),
     R("lc", "Locus coeruleus (noradrenaline)", both(6, -38, -24), 3, null),
     R("bf", "Basal forebrain (acetylcholine)", both(14, 0, -8), 4, null),
-    R("adr", "Adrenals (body)", [[0, -40, -92]], 6, "N-CORT", {body: true}),
+    R("adr", "Adrenals (body)", [[0, -40, -112]], 6, "N-CORT", {body: true, from: "pit"}),   // body link: floats below the brain, tied to `from` by one thin line
   ];
   const byId = Object.fromEntries(REGIONS.map(r => [r.id, r]));
 
@@ -7448,6 +7448,17 @@ start();
     if (!lt) ctx.globalCompositeOperation = "lighter";
     items.sort((a, b) => b.d - a.d).forEach(i => i.f());
     ctx.globalCompositeOperation = "source-over";
+    // body links (Isaac 2026-12-20): an organ outside the brain floats detached below it, joined to the brain by one
+    // thin circuit-style line. A circuit that already draws that link (stress axis) replaces the line while it is on.
+    for (const r of REGIONS) {
+      if (!r.body || !r.from || !partOn(r.id) || onCircuit(r.id) || !r.c.some(keepR)) continue;
+      const pb = [0, 1, 2].map(d => r.c.reduce((t, c) => t + c[d], 0) / r.c.length), pa = byId[r.from].c[0];
+      const A = proj(pa), B = proj(pb), M = proj([(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2 + 0.06, (pa[2] + pb[2]) / 2]);
+      const on = sel === r.id || (selGrp && GRP[selGrp].parts.includes(r.id)), col = on ? "#ffe9a8" : "#b9b4e6", dimmed = zoomed && !GRP[zoomed].parts.includes(r.id) ? 0.3 : 1;
+      ctx.save(); ctx.lineCap = "round"; ctx.globalAlpha = dimmed;
+      ctx.strokeStyle = hexA(col, 0.18); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.quadraticCurveTo(M.x, M.y, B.x, B.y); ctx.stroke();
+      ctx.strokeStyle = hexA(col, 0.8); ctx.lineWidth = 1.6; ctx.stroke(); ctx.restore();
+    }
     // circuits: glowing curved pathways with pulses travelling along them
     const time = (t || 0) / 1000;
     for (const c of CIRCUITS) {
