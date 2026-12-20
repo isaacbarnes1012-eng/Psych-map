@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "81159dc80f8d";
+  const BUILD = "2c56490e1577";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -8132,7 +8132,10 @@ start();
   // ---- switching between the research library and the lab
   function setMode(m) {
     const on = m === "lab", was = lab.classList.contains("open");
-    if (on && !was) {   // every trip into the lab starts in 3D, looking at the right side (Isaac 2026-12-12)
+    // The lab keeps its place (view, slice, sliders, selections, camera, open menu) when you go to the Library or
+    // Learning and come back (Isaac 2026-12-20; it used to restart in 3D on every trip in, his 2026-12-12 rule). Only
+    // the first opening after the page loads sets the starting view. Nothing is stored, so closing the app starts fresh.
+    if (on && !was && !setMode.opened) { setMode.opened = true;
       const b = [...top.querySelectorAll(".lchip")].find(x => x.dataset.v === "whole"); if (b) b.click();
       yaw = VIEWS.whole[0]; pitch = VIEWS.whole[1]; target = null;
       openTab(null);
