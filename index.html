@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "c4cc64cc801e";
+  const BUILD = "3dce7fea7e14";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3863,7 +3863,7 @@ start();
   #labLock { position: relative; flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--muted); background: var(--bg);
     color: var(--muted); box-sizing: border-box; padding: 0; display: flex; align-items: center; justify-content: center; pointer-events: auto; }
   #lab #labLock, #lab #labClear { margin: 0 !important; }   /* host pages style buttons; these two must stay on one line */
-  #labLock svg { display: block; width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+  #labLock svg { display: block; width: 15px; height: 15px; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; fill: none; }
   #labLock::after { content: ""; position: absolute; inset: -11px -6px; }
   #labLock .shut { display: none; }
   #labLock.on { background: var(--accent); border-color: var(--accent); color: var(--onAccent, #0b0a1a); }
@@ -3883,16 +3883,11 @@ start();
   .lbox { pointer-events: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.4);
     padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; flex: none; }
   .lbox.lcircBox { display: none; flex: 0 1 auto; min-height: 0; position: relative; overflow: hidden; }
-  .lscroll { display: flex; flex-direction: column; gap: 6px; flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; scroll-snap-type: y proximity; }
-  .lscroll .lchip { scroll-snap-align: start; }
-  .lscroll::-webkit-scrollbar { display: none; }
-  /* small scroll bar on the right edge of the list (Isaac 2026-12-19): shows there is more below, and can be dragged.
-     Drawn by the lab, because phones hide their own scroll bars. Lab colours: track = line colour, thumb = lavender. */
-  .lbar { display: none; position: absolute; top: 12px; bottom: 12px; right: 5px; width: 4px; border-radius: 2px; background: var(--line); touch-action: none; }
-  .lbar::after { content: ""; position: absolute; inset: 0 -8px; }
-  .lbar b { position: absolute; left: 0; top: 0; width: 100%; height: 30%; margin: 0 !important; border-radius: 2px; background: var(--accent); }
-  .lcircBox.scrolls .lbar { display: block; }
-  .lcircBox.scrolls .lscroll { padding-right: 10px; }
+  /* each list is ONE chip tall and scrolls sideways (Isaac 2026-12-20; replaces the two-row list). The row runs out to the
+     box's edges, so a chip cut off at the edge shows there is more; the box is the same height as the button box above. */
+  .lscroll { display: flex; flex-direction: column; min-width: 0; }
+  #lab #labDrop .lrow.lcirc { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior: contain; touch-action: pan-x; margin: 0 -10px; padding: 0 10px; scroll-padding: 0 10px; }
+  #lab #labDrop .lrow.lcirc .lchip { padding: 6px 10px; font-size: min(0.75rem, 3vw); white-space: nowrap; }
   #lab.listCirc .lbox.lcircBox, #lab.listNet .lbox.lcircBox, #lab.listChem .lbox.lcircBox { display: flex; }
   #labDrop .lrow { flex-wrap: wrap; overflow: visible; gap: 6px; }
   /* the view buttons fill their row like the other rows (Isaac 2026-12-20; they sat at the left) */
@@ -3901,8 +3896,6 @@ start();
   #labDrop .lchip { background: var(--bg); }
   .lpanel { display: none; flex-direction: column; gap: 6px; min-height: 0; }
   .lpanel.open { display: flex; }
-  /* no height cap on the panels (Isaac 2026-12-20): on his phone the cap squeezed the list to one row with the next one
-     peeking. The list itself is two rows tall (barUI), so the menu stays short and both rows always show whole. */
   .lrow { display: flex; gap: 5px; align-items: center; overflow-x: auto; scrollbar-width: none; pointer-events: auto; }
   .lrow::-webkit-scrollbar { display: none; }
   .lrow .lchip { flex: none; padding: 5px 8px; font-size: 0.75rem; }
@@ -3918,7 +3911,7 @@ start();
   #labOpac output { width: 32px; font-variant-numeric: tabular-nums; }
   /* sliders drawn by the lab (Isaac 2026-12-20): a phone's own sliders are taller, which pushed the box over the lock and
      Clear all. One fixed height everywhere, lavender fill up to the thumb. */
-  #lab #labDrop input[type=range] { -webkit-appearance: none; appearance: none; width: 150px; height: 20px; margin: 0; padding: 0; background: transparent; flex: none; --p: 50%; }
+  #lab #labDrop input[type=range] { -webkit-appearance: none; appearance: none; width: auto; min-width: 0; height: 20px; margin: 0; padding: 0; background: transparent; flex: 1 1 auto; --p: 50%; }
   #labDrop input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--p), var(--line) var(--p)); }
   #labDrop input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border: 0; border-radius: 50%; background: var(--accent); }
   #labDrop input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--p), var(--line) var(--p)); }
@@ -3992,7 +3985,9 @@ start();
   #labCtx .hide::after { content: ""; position: absolute; inset: -11px -8px; }
   #labCtx.tucked { transform: translateX(calc(-100% + 28px)); cursor: pointer; overflow: hidden; }
   #labCtx.tucked > :not(.hide) { opacity: 0; pointer-events: none; }
-  #labCtx.tucked .hide { margin-right: 1px !important; }
+  /* the arrow sits in the middle of the strip that stays on screen (card edge 8px + 28px peek), both ways (Isaac 2026-12-20: icons centred) */
+  #labCtx.tucked .hide { float: none; position: absolute; top: 0; bottom: 0; right: 0; width: 36px; margin: 0 !important; display: flex; align-items: center; justify-content: center; }
+  #labCtx.tucked .hide::after { inset: 0; }
   @media (prefers-reduced-motion: reduce) { #lab #labCtx, #labCtx { transition: none; } }
   #labCtx b.t { display: block; font-size: 0.9062rem; }
   #labCtx .desc { margin: 3px 0 0; }
@@ -4076,11 +4071,11 @@ start();
     <div id="labTabs" role="group" aria-label="Controls"><button data-p="views" aria-expanded="false">Views</button><button data-p="structs" aria-expanded="false">Structures</button><button data-p="systems" aria-expanded="false">Systems</button></div></div>
   <div id="labTop">
     <div id="labDrop">
-    <div class="lpanel" data-p="views"><div class="lbox"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50" aria-label="Slice depth"><output id="labDepthV">50%</output><button id="labMid" class="lreset" type="button" aria-label="Back to the middle" title="Back to the middle"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="50" aria-label="Slice opacity"><output id="labOpacV">50%</output><button id="labOpacR" class="lreset" type="button" aria-label="Back to 50%" title="Back to 50%"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="50" aria-label="Brain opacity"><output id="labBrainOpV">50%</output><button id="labBrainOpR" class="lreset" type="button" aria-label="Back to 50%" title="Back to 50%"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label></div></div>
+    <div class="lpanel" data-p="views"><div class="lbox"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50" aria-label="Slice depth"><output id="labDepthV">50%</output><button id="labMid" class="lreset" type="button" aria-label="Back to the middle" title="Back to the middle"><svg viewBox="0.4 0.45 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="50" aria-label="Slice opacity"><output id="labOpacV">50%</output><button id="labOpacR" class="lreset" type="button" aria-label="Back to 50%" title="Back to 50%"><svg viewBox="0.4 0.45 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="50" aria-label="Brain opacity"><output id="labBrainOpV">50%</output><button id="labBrainOpR" class="lreset" type="button" aria-label="Back to 50%" title="Back to 50%"><svg viewBox="0.4 0.45 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label></div></div>
     <div class="lpanel" data-p="structs"><div class="lbox"><div class="lrow" id="labLayers"></div></div></div>
-    <div class="lpanel" data-p="systems"><div class="lbox"><div class="lrow" id="labSys"></div></div><div class="lbox lcircBox"><div class="lscroll" id="labCircScroll"><div class="lrow lcirc" id="labCircA"></div><div class="lrow lcirc" id="labCircB"></div><div class="lrow lcirc" id="labCircC" aria-label="Chemical systems"></div></div><div class="lbar" id="labCircBar" aria-hidden="true"><b></b></div></div></div>
+    <div class="lpanel" data-p="systems"><div class="lbox"><div class="lrow" id="labSys"></div></div><div class="lbox lcircBox"><div class="lscroll" id="labCircScroll"><div class="lrow lcirc" id="labCircA"></div><div class="lrow lcirc" id="labCircB"></div><div class="lrow lcirc" id="labCircC" aria-label="Chemical systems"></div></div></div></div>
     </div>
-    <div id="labFoot"><button id="labLock" type="button" aria-pressed="false" aria-label="Lock the brain in place" title="Lock the brain in place"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.6" y="7.2" width="8.8" height="6.2" rx="1.4"/><path class="shut" d="M5.6 7.2V5.4a2.4 2.4 0 0 1 4.8 0v1.8"/><path class="open" d="M5.6 7.2V5.4a2.4 2.4 0 0 1 4.6-1"/></svg></button><div id="labHint"></div><button id="labClear" type="button">Clear all</button></div></div>
+    <div id="labFoot"><button id="labLock" type="button" aria-pressed="false" aria-label="Lock the brain in place" title="Lock the brain in place"><svg viewBox="-0.571 -0.371 17.143 17.143" aria-hidden="true"><rect x="3.6" y="7.2" width="8.8" height="6.2" rx="1.4"/><path class="shut" d="M5.6 7.2V5.4a2.4 2.4 0 0 1 4.8 0v1.8"/><path class="open" d="M5.6 7.2V5.4a2.4 2.4 0 0 1 4.6-1"/></svg></button><div id="labHint"></div><button id="labClear" type="button">Clear all</button></div></div>
   <div id="labCard" hidden><b id="labName"></b><em id="labBA"></em><span id="labActs"></span></div>
   <div id="labCtx" aria-live="polite"></div>
   <button id="labBack" class="sideArrow" aria-label="Back to the research library">‹</button>
@@ -7489,7 +7484,6 @@ start();
     LBL.top = topH;
     S = Math.min(W * 0.36, H * 0.23); CX = W / 2; CY = Math.max(H * (window.OUTSIDE_COPY ? 0.46 : 0.43), topH + 70 + S * 0.95);   // a little above the middle; outside copy (Home Screen) a bit lower (Isaac 2026-12-13)
     lab.style.setProperty("--dropMax", Math.max(96, Math.round(CY - S * 0.8 - document.getElementById("labBar").offsetHeight - 8 - 26)) + "px");   // the drop-down stops above the brain
-    setTimeout(barUI, 0);
     document.getElementById("labCard").style.top = (document.getElementById("labTop").offsetHeight + 6) + "px";
   }
   const light = () => false;   // the lab stays dark in both modes: the x-ray glow needs a dark background (2026-12-12)
@@ -7839,7 +7833,7 @@ start();
   const tabs = document.querySelectorAll("#labTabs button");
   function openTab(p) {   // p = "views" / "structs" / "systems", or null to close
     tabs.forEach(x => { x.classList.toggle("on", x.dataset.p === p); x.setAttribute("aria-expanded", x.dataset.p === p); });
-    document.getElementById("labDrop").classList.toggle("open", !!p); setTimeout(barUI, 0);
+    document.getElementById("labDrop").classList.toggle("open", !!p);
     top.querySelectorAll(".lpanel").forEach(x => x.classList.toggle("open", x.dataset.p === p));
   }
   tabs.forEach(t => t.onclick = () => openTab(t.classList.contains("on") ? null : t.dataset.p));
@@ -7859,6 +7853,7 @@ start();
   const bBox = document.getElementById("labBop"), bIn = document.getElementById("labBrainOp"), bOut = document.getElementById("labBrainOpV");
   bIn.oninput = () => { BR.op = bIn.value / 100; bOut.textContent = bIn.value + "%"; bR.disabled = bIn.value == 50; fillOf(bIn); };
   bR.onclick = e => { e.preventDefault(); bIn.value = 50; bIn.oninput(); }; bR.disabled = true;
+  fillOf(oIn); fillOf(bIn);   // the coloured part of the track starts at the knob (these two run 10 to 100, so 50 is not half way)
   function depthUI() {
     dBox.classList.toggle("show", !!cut); oBox.classList.toggle("show", !!cut); bBox.classList.toggle("show", !!cut);
     if (cut) { slider.value = 50; slider.oninput(); }   // each slice starts in the middle
@@ -7894,25 +7889,7 @@ start();
   const LAYERS = [["cortex", "Lobes & areas"], ["deep", "Deep structures"], ["body", "Body links"], ["circ", "Circuits", "circ"], ["circ", "Networks", "net"], ["circ", "Chemicals", "chem", "Chemical systems"]];
   const KINDS = ["circ", "net", "chem"];
   const lbox = document.getElementById("labLayers"), sysBox = document.getElementById("labSys"), layerBtns = () => [...lbox.querySelectorAll("button"), ...sysBox.querySelectorAll("button")], ckind = c => c.net ? "net" : c.sys ? "chem" : "circ", anyOf = k => CIRCUITS.some(c => circ.has(c.id) && ckind(c) === k);
-  const cScroll = document.getElementById("labCircScroll"), cBar = document.getElementById("labCircBar"), cThumb = cBar.firstChild;
-  function barUI() {   // size and place the small scroll bar; hidden when the whole list fits
-    const chip = [...cScroll.querySelectorAll(".lchip")].find(x => x.offsetHeight);   // two full rows at a time, never a row peeking out (Isaac 2026-12-20; was three)
-    if (chip) cScroll.style.maxHeight = (chip.offsetHeight * 2 + 6) + "px";
-    const box = cScroll.parentNode, more = cScroll.scrollHeight - cScroll.clientHeight;
-    box.classList.toggle("scrolls", more > 2);
-    if (more <= 2) return;
-    const h = Math.max(0.2, cScroll.clientHeight / cScroll.scrollHeight);
-    cThumb.style.height = (h * 100) + "%"; cThumb.style.top = ((1 - h) * 100 * cScroll.scrollTop / more) + "%";
-  }
-  cScroll.addEventListener("scroll", barUI, {passive: true});
-  { let grab = null;   // drag the bar to scroll
-    const to = e => { const r = cBar.getBoundingClientRect(), more = cScroll.scrollHeight - cScroll.clientHeight, th = cThumb.offsetHeight;
-      cScroll.scrollTop = more * Math.max(0, Math.min(1, (e.clientY - r.top - th / 2) / Math.max(1, r.height - th))); };
-    cBar.addEventListener("pointerdown", e => { grab = e.pointerId; cBar.setPointerCapture(grab); to(e); e.preventDefault(); });
-    cBar.addEventListener("pointermove", e => { if (grab === e.pointerId) to(e); });
-    const end = e => { if (grab === e.pointerId) grab = null; }; cBar.addEventListener("pointerup", end); cBar.addEventListener("pointercancel", end); }
   function syncLayerBtns() {
-    setTimeout(barUI, 0);
     layerBtns().forEach(b => b.classList.toggle("on", b.dataset.c ? clist === b.dataset.c || anyOf(b.dataset.c) : layer[b.dataset.l]));
     lab.classList.toggle("listCirc", clist === "circ"); lab.classList.toggle("listNet", clist === "net"); lab.classList.toggle("listChem", clist === "chem");
   }
@@ -8110,7 +8087,7 @@ start();
     if (cond) clearCondition();
     clearSel(); if (zoomed) zoomTo(null);
     setLayer("cortex", true); setLayer("deep", false); setLayer("body", false); setLayer("circ", false); clist = null; syncLayerBtns();
-    { const e = document.getElementById("labSlider"); e.value = 50; document.getElementById("labDepthV").textContent = "50%"; }
+    { const e = document.getElementById("labSlider"); e.value = 50; fillOf(e); document.getElementById("labDepthV").textContent = "50%"; }
     const b = [...top.querySelectorAll(".lchip")].find(x => x.dataset.v === "whole"); if (b) b.click();
     target = [nearAngle(yaw, VIEWS.whole[0]), VIEWS.whole[1]]; camTo = [0, 0, 0]; Zto = 1;
     for (const id of ["labOpacity", "labBrainOp"]) { const e = document.getElementById(id); e.value = 50; e.oninput(); }
