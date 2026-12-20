@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "3c27a1cc0c17";
+  const BUILD = "6bd7a6133592";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3887,7 +3887,7 @@ start();
   .lbar b { position: absolute; left: 0; top: 0; width: 100%; height: 30%; margin: 0 !important; border-radius: 2px; background: var(--accent); }
   .lcircBox.scrolls .lbar { display: block; }
   .lcircBox.scrolls .lscroll { padding-right: 10px; }
-  #lab.listCirc .lbox.lcircBox, #lab.listNet .lbox.lcircBox { display: flex; }
+  #lab.listCirc .lbox.lcircBox, #lab.listNet .lbox.lcircBox, #lab.listChem .lbox.lcircBox { display: flex; }
   #labDrop .lrow { flex-wrap: wrap; overflow: visible; gap: 6px; }
   #labDrop #labLayers { flex-wrap: nowrap; }
   #labDrop #labLayers .lchip { flex: 1 1 auto; padding: 6px 4px; font-size: min(0.75rem, 3vw); white-space: nowrap; text-align: center; }
@@ -4035,7 +4035,7 @@ start();
     flex-direction: column; gap: 8px; pointer-events: none; }
   #labLayers .lchip { padding: 6px 10px; font-size: 0.75rem; }
   #labLayers .lchip.on, #labViews .lchip.on { color: #ffe9a8; background: rgba(255,233,168,.1); }   /* the chosen view is gold like the layer buttons, not white (Isaac 2026-12-19) */
-  #lab .lcirc { display: none; } #lab.listCirc #labCircA, #lab.listCirc #labCircC, #lab.listNet #labCircB { display: flex; }   /* Circuits and Networks are separate buttons, each with its own short list (Isaac 2026-12-19) */
+  #lab .lcirc { display: none; } #lab.listCirc #labCircA, #lab.listChem #labCircC, #lab.listNet #labCircB { display: flex; }   /* Circuits, Networks and Chemicals are separate buttons, each with its own short list (Isaac 2026-12-19; Chemicals split off 2026-12-20) */
   .lcirc i { width: 58px !important; }
   #labCirc { display: none !important; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 0 10px; pointer-events: auto; }
   #labCap { text-align: center; color: var(--muted); font-size: 0.75rem; padding: 0 16px; min-height: 16px; }
@@ -7460,7 +7460,7 @@ start();
   let yaw = VIEWS.whole[0], pitch = VIEWS.whole[1], cut = null, target = null;
   let cam = [0, 0, 0], Z = 1, camTo = [0, 0, 0], Zto = 1;   // camera centre and zoom (levels)
   const keepS = p => !cut || p[cut[0]] <= cut[1], keepR = p => !cut || p[cut[0]] <= cut[1] + cut[2];
-  let sel = null, selG = null, circ = new Set(), clist = null;   // clist: which list the Structures menu shows, "circ" (circuits + chemical systems) or "net" (networks)
+  let sel = null, selG = null, circ = new Set(), clist = null;   // clist: which list the Structures menu shows, "circ" (circuits), "net" (networks) or "chem" (chemical systems)
   const lab = document.getElementById("lab"), cv = document.getElementById("labCanvas"), ctx = cv.getContext("2d");
   let W = 0, H = 0, S = 1, CX = 0, CY = 0, raf = 0, hits = [], dots = [];
 
@@ -7873,8 +7873,11 @@ start();
   // Layer buttons. "Circuits" and "Networks" are two buttons over the one circuits layer (Isaac 2026-12-19): each shows its
   // own short list in the second box. A button is lit while its list is open or something on it is selected; tapping the
   // open one closes it and switches its selections off.
-  const LAYERS = [["cortex", "Lobes & areas"], ["deep", "Deep structures"], ["circ", "Circuits", "circ"], ["circ", "Networks", "net"]];
-  const lbox = document.getElementById("labLayers"), ckind = c => c.net ? "net" : "circ", anyOf = k => CIRCUITS.some(c => circ.has(c.id) && ckind(c) === k);
+  // Chemical systems have their own button too (Isaac 2026-12-20, his pick A). Five buttons on one line, so the first two
+  // show the short names Isaac chose ("Areas" and "Structures", not Lobes or Deep); the full names stay as the spoken labels.
+  const LAYERS = [["cortex", "Areas", null, "Lobes & areas"], ["deep", "Structures", null, "Deep structures"], ["circ", "Circuits", "circ"], ["circ", "Networks", "net"], ["circ", "Chemicals", "chem", "Chemical systems"]];
+  const KINDS = ["circ", "net", "chem"];
+  const lbox = document.getElementById("labLayers"), ckind = c => c.net ? "net" : c.sys ? "chem" : "circ", anyOf = k => CIRCUITS.some(c => circ.has(c.id) && ckind(c) === k);
   const cScroll = document.getElementById("labCircScroll"), cBar = document.getElementById("labCircBar"), cThumb = cBar.firstChild;
   function barUI() {   // size and place the small scroll bar; hidden when the whole list fits
     const chip = [...cScroll.querySelectorAll(".lchip")].find(x => x.offsetHeight);   // two full rows at a time, never a row peeking out (Isaac 2026-12-20; was three)
@@ -7895,16 +7898,16 @@ start();
   function syncLayerBtns() {
     setTimeout(barUI, 0);
     lbox.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.c ? clist === b.dataset.c || anyOf(b.dataset.c) : layer[b.dataset.l]));
-    lab.classList.toggle("listCirc", clist === "circ"); lab.classList.toggle("listNet", clist === "net");
+    lab.classList.toggle("listCirc", clist === "circ"); lab.classList.toggle("listNet", clist === "net"); lab.classList.toggle("listChem", clist === "chem");
   }
-  for (const [id, name, kind] of LAYERS) {
-    const b = document.createElement("button"); b.className = "lchip" + (layer[id] && !kind ? " on" : ""); b.textContent = name; b.dataset.l = id; if (kind) b.dataset.c = kind;
+  for (const [id, name, kind, full] of LAYERS) {
+    const b = document.createElement("button"); b.className = "lchip" + (layer[id] && !kind ? " on" : ""); b.textContent = name; b.dataset.l = id; if (kind) b.dataset.c = kind; if (full) { b.setAttribute("aria-label", full); b.title = full; }
     b.onclick = !kind ? () => setLayer(id, !layer[id]) : () => {
       if (clist !== kind) { clist = kind; if (!layer.circ) setLayer("circ", true); else syncLayerBtns(); return; }
-      const other = kind === "net" ? "circ" : "net";
-      if (!anyOf(other) && Object.values(layer).filter(Boolean).length > 1) { setLayer("circ", false); return; }   // nothing left on the layer: switch it off
+      const other = KINDS.find(k => k !== kind && anyOf(k));   // another list that still has something switched on
+      if (!other && Object.values(layer).filter(Boolean).length > 1) { setLayer("circ", false); return; }   // nothing left on the layer: switch it off
       for (const c of CIRCUITS) if (circ.has(c.id) && ckind(c) === kind) chipOf[c.id].click();
-      clist = anyOf(other) ? other : null; syncLayerBtns();
+      clist = other || null; syncLayerBtns();
     };
     lbox.appendChild(b);
   }
