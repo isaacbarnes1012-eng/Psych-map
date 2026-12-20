@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "176714effabc";
+  const BUILD = "afc18b68ead9";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -82,6 +82,15 @@
   .howi svg { width: 15px; height: 15px; }
   .backc, .howi { flex: none; position: relative; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--muted); background: transparent;
     color: var(--muted); padding: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  /* Icon sweep (Isaac 2026-12-20): in every small circle the drawing is pinned to the exact middle, whatever the
+     circle's size or the text size; each drawing is itself centred in its own box. */
+  #back, .backc, .howi, .bback, .bportal, .bm, #bk .x { position: relative; }
+  #back svg, .backc svg, .howi svg, .bback svg, .bportal svg, .bm svg, #bk .x svg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: block; }
+  #back svg { width: 27px; height: 27px; } .bback svg { width: 24px; height: 24px; } .bm svg { width: 20px; height: 20px; transform: translate(-50%, calc(-50% + 0.4px)); } #bk .x svg { width: 20px; height: 20px; }
+  /* ONE back button everywhere (Isaac 2026-12-20: "there doesn't need to be 3 different variations"): top bar, book
+     pages and reading list share this look. Change it here only. */
+  #back, button.backc, button.bback { width: var(--bks, 22px); height: var(--bks, 22px); border-radius: 50%; border: 1.5px solid var(--bkr, var(--muted)); color: var(--bki, var(--muted)); background: transparent; }   /* Isaac picked C: small and grey */
+  #back svg, button.backc svg, button.bback svg { width: var(--bkg, 13px); height: var(--bkg, 13px); }
   #crumb { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: min(1.375rem, 27.5px); max-height: 2.3em; }
   #count { white-space: nowrap; flex: none; }
   /* Dev switch (Isaac 2026-12-16): swap General / Student from the Library's top right while testing */
@@ -392,12 +401,12 @@
   .brow { display: flex; align-items: center; gap: 8px; min-height: 26px; padding-right: 92px; }
   .brow .bkick { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .bback { width: 26px; height: 26px; border-radius: 13px; border: 1.5px solid #b9add9; color: var(--accent); background: transparent; display: inline-flex; align-items: center; justify-content: center; padding: 0; flex: none; }
-  .bback::after { content: ""; position: absolute; width: 44px; height: 44px; }
+  .bback::after, #back::after { content: ""; position: absolute; inset: -11px; }   /* small circle, full-size tap area (44px) */
   .bportals { position: absolute; right: 14px; top: 14px; display: flex; gap: 8px; z-index: 3; }
   .bportal { width: 40px; height: 40px; border-radius: 20px; background: #8b7cf6; color: #0b0a1a; border: 0; display: flex; align-items: center; justify-content: center; padding: 0; }
   .bportal.tools { background: #2fa99a; }
-  .bportal svg { width: 24px; height: 24px; }
-  .bportal.tools svg { width: 32px; height: 32px; transform: translate(1.5px, 0.5px); }   /* the wrench drawing is small in its box (Isaac 2026-12-20: bigger in the circle) */
+  .bportal svg { width: 24px; height: 24px; transform: translate(-50%, calc(-50% - 0.45px)); }   /* the brain drawing sits a touch low in its box */
+  .bportal.tools svg { width: 32px; height: 32px; transform: translate(calc(-50% + 1.75px), -50%); }   /* the wrench drawing is small in its box (Isaac 2026-12-20: bigger in the circle) */
   .blocks { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
   .blk { position: relative; border-radius: 22px; padding: 64px 14px 12px; min-height: 98px; border: 0; font: inherit; text-align: left; display: flex; flex-direction: column; justify-content: flex-end; transition: transform .15s; color: #1d1b33; }
   .blk:active { transform: scale(.97); }
@@ -423,6 +432,8 @@
   .lhead .lt { flex: 1; min-width: 0; } .lhead .lt b { display: block; font-family: var(--ft); font-weight: var(--ftw); font-size: 1.25rem; }
   .lhead .lt span { color: var(--muted); font-size: 0.8125rem; }
   .lhead .howtip { top: 58px; }
+  .lhead { align-items: flex-start; } .lhead .lt b { line-height: 1.3; }
+  .lhead .howi { margin-top: calc(1.25rem * 0.65 - 11px); }   /* the circle sits on the title's own line, not between the two lines */
   .plist { padding-bottom: 8px; overflow-wrap: anywhere; }
   /* a book page only ever scrolls up and down (Isaac 2026-12-20); the "i" button's wide tap area stays inside the page */
   .leaf .pg { overflow-x: hidden; overscroll-behavior-x: none; }
@@ -441,7 +452,7 @@
 <body>
 <header>
   <button id="menuBtn" aria-label="Menu">☰</button>
-  <button id="back" hidden aria-label="Back"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+  <button id="back" hidden aria-label="Back"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5 8.75 12l6.5 6.5"/></svg></button>
   <div id="crumb">Research library</div>
   <div id="count"></div>
   <div id="devLvl" class="lens2" role="group" aria-label="Level (dev)"><button data-v="general" title="General">G</button><button data-v="student" title="Student">S</button></div>
@@ -2768,7 +2779,9 @@ const sheet = document.getElementById("sheet"), scrim = document.getElementById(
 let sheetNode = null;
 scrim.onclick = () => goBack();
 const INFO_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="5.6" r="2" fill="currentColor"/><path d="M12 10.6v8.4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
-const BACK_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>';
+const STAR_ICON = on => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.6l2.55 5.3 5.75.8-4.2 4.05 1.02 5.75L12 16.75 6.88 19.5l1.02-5.75L3.7 9.7l5.75-.8z" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>`;
+const X_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+const BACK_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.25 5.5 8.75 12l6.5 6.5"/></svg>';
 function closeSheet() { sheet.classList.remove("open"); scrim.classList.remove("on"); document.body.classList.remove("sheetOpen"); sheetNode = null; }
 function openSheet(n) { sheetNode = n; fillSheet(); sheet.classList.add("open"); scrim.classList.add("on"); document.body.classList.add("sheetOpen"); sheet.scrollTop = 0; }
 function refreshSheet() { if (sheetNode) fillSheet(); else if (bkState.area && bkState.page === "gen") refreshBookPage(); }
@@ -2927,7 +2940,8 @@ function paperCard(p) {
   const exBtn = el("button", {class: "ex-btn", onclick: () => openExercise(p)}, ex ? "Learning exercise (in progress)" : "Learning exercise (optional)");
   const marked = isMarked(p.id);
   const mark = el("button", {class: "bm" + (marked ? " on" : ""), "aria-label": marked ? "Remove bookmark" : "Bookmark this paper",
-    title: marked ? "Remove bookmark" : "Bookmark", onclick: () => toggleMark(p.id)}, marked ? "★" : "☆");
+    title: marked ? "Remove bookmark" : "Bookmark", onclick: () => toggleMark(p.id)});
+  mark.innerHTML = STAR_ICON(marked);   // drawn, not typed, so it sits dead centre in its circle (Isaac 2026-12-20)
   const cbox = el("div", {class: "citebox"});
   const card = el("div", {class: "paper" + (read ? " read" : "")},
     el("div", {class: "thead"}, el("div", {class: "t"}, p.title), mark),
@@ -3699,7 +3713,7 @@ function openBook(a, sp, page, topic, sub) {
   closeSheet();
   Object.assign(bkState, {area: a, from: sp});
   bkEl.textContent = ""; bkEl.style.display = "block"; bkVeil.classList.add("on");
-  const x = el("button", {class: "x", "aria-label": "Close book", onclick: () => closeBook()}, "\u2715");
+  const x = el("button", {class: "x", "aria-label": "Close book", onclick: () => closeBook()}); x.innerHTML = X_ICON;
   bkEl.append(el("div", {class: "top"}, x));
   bkPage(page || "cover", topic, sub, false);
   const lf = bkEl.querySelector(".leaf");
