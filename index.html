@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "8051dd31a880";
+  const BUILD = "8fdc6a3469e5";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3903,14 +3903,14 @@ start();
   /* hide button (Isaac 2026-12-20): the card slides left until only a small tab with the arrow peeks out; a tap brings it back */
   #lab #labCtx, #labCtx { transition: transform .3s cubic-bezier(.3,.7,.2,1); }
   #labCtx > * { transition: opacity .2s ease; }
-  #labCtx .hide { float: right; position: relative; width: 22px; height: 22px; margin: 0 -2px 2px 8px !important; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; }
-  #labCtx .hide::after { content: ""; position: absolute; inset: -11px; }
-  #labCtx .hide svg { display: block; width: 12px; height: 12px; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; fill: none; transition: transform .3s ease; }
-  #labCtx.tucked { transform: translateX(calc(-100% + 28px)); overflow: hidden; cursor: pointer; max-height: 64px; min-height: 38px; }
+  /* "Hide info" is a word button in the same style as "Tap for more" (Isaac 2026-12-20). Tucked away, the card keeps
+     its height and only the arrow shows in the tab. */
+  #labCtx .hide { float: right; position: relative; margin: 0 0 2px 10px !important; padding: 0; border: 0; background: transparent; color: var(--accent); font: inherit; font-size: 0.75rem; white-space: nowrap; }
+  #labCtx .hide::after { content: ""; position: absolute; inset: -11px -8px; }
+  #labCtx.tucked { transform: translateX(calc(-100% + 28px)); cursor: pointer; overflow: hidden; }
   #labCtx.tucked > :not(.hide) { opacity: 0; pointer-events: none; }
-  #labCtx.tucked .hide { border-color: var(--accent); color: var(--accent); }
-  #labCtx.tucked .hide svg { transform: rotate(180deg); }
-  @media (prefers-reduced-motion: reduce) { #lab #labCtx, #labCtx, #labCtx .hide svg { transition: none; } }
+  #labCtx.tucked .hide { margin-right: 1px !important; }
+  @media (prefers-reduced-motion: reduce) { #lab #labCtx, #labCtx { transition: none; } }
   #labCtx b.t { display: block; font-size: 0.9062rem; }
   #labCtx .desc { margin: 3px 0 0; }
   #labCtx .quote { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
@@ -7921,14 +7921,14 @@ start();
       title = "Brain"; sub = "Tap a part to name it"; desc = FUNC.levels.brain; made = TREE.filter(g => grpOn(g.id)).map(g => ({label: g.name, go: () => selectGroup(g.id)}));
     }
     box.innerHTML = "";
-    const tuck = on => { box.classList.toggle("tucked", on); if (on) box.classList.remove("full"); hideB.setAttribute("aria-label", on ? "Show the card" : "Hide the card"); hideB.title = on ? "Show the card" : "Hide the card"; hideB.setAttribute("aria-expanded", String(!on)); };
+    const tuck = on => { box.classList.toggle("tucked", on); hideB.textContent = on ? "▸" : "Hide info ◂"; hideB.setAttribute("aria-label", on ? "Show the card" : "Hide the card"); hideB.title = on ? "Show the card" : "Hide the card"; hideB.setAttribute("aria-expanded", String(!on)); };
     box.onclick = e => {   // the card is a toggle (Isaac 2026-12-12): a tap anywhere but a link or chip opens or folds it
       if (box.classList.contains("tucked")) { tuck(false); e.stopPropagation(); return; }   // the peeking tab: any tap brings the card back
       if (e.target.closest("button, a")) return;
       box.classList.toggle("full"); e.stopPropagation();
     };
     const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; box.appendChild(e); return e; };
-    const hideB = el("button", "hide"); hideB.type = "button"; hideB.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2.5 4 6l3.5 3.5"/></svg>';
+    const hideB = el("button", "hide"); hideB.type = "button";
     hideB.onclick = e => { e.stopPropagation(); tuck(!box.classList.contains("tucked")); }; tuck(box.classList.contains("tucked"));
     crumbInto(el("div", "crumb"));
     if (cond && !(f && f.cond)) {   // a heat map is on: a chip to get back to it, or to clear it
