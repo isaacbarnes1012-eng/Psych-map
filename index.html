@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "afc18b68ead9";
+  const BUILD = "4a0972c66d91";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3900,9 +3900,9 @@ start();
   /* each list is ONE chip tall and scrolls sideways (Isaac 2026-12-20; replaces the two-row list). The row runs out to the
      box's edges, so a chip cut off at the edge shows there is more; the box is the same height as the button box above. */
   .lscroll { display: flex; flex-direction: column; min-width: 0; }
-  #lab #labDrop .lrow.lcirc { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior: contain; touch-action: pan-x; margin: 0 -10px; padding: 0 10px; scroll-padding: 0 10px; }
-  #lab #labDrop .lrow.lcirc .lchip { padding: 6px 10px; font-size: min(0.75rem, 3vw); white-space: nowrap; }
-  #lab.listCirc .lbox.lcircBox, #lab.listNet .lbox.lcircBox, #lab.listChem .lbox.lcircBox { display: flex; }
+  #lab #labDrop .lrow.lcirc, #lab #labDrop .lrow.lstr { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior: contain; touch-action: pan-x; margin: 0 -10px; padding: 0 10px; scroll-padding: 0 10px; }
+  #lab #labDrop .lrow.lcirc .lchip, #lab #labDrop .lrow.lstr .lchip { padding: 6px 10px; font-size: min(0.75rem, 3vw); white-space: nowrap; }
+  #lab.listCirc .lbox.lcircBox, #lab.listNet .lbox.lcircBox, #lab.listChem .lbox.lcircBox, #lab.listStr .lbox.lstrBox { display: flex; }
   #labDrop .lrow { flex-wrap: wrap; overflow: visible; gap: 6px; }
   /* the view buttons fill their row like the other rows (Isaac 2026-12-20; they sat at the left) */
   #labDrop #labLayers, #labDrop #labSys, #labDrop #labViews { flex-wrap: nowrap; }
@@ -3944,6 +3944,7 @@ start();
   .lchip { pointer-events: auto; border: 1px solid var(--line); background: var(--panel); color: var(--muted);
     border-radius: 999px; font-size: 0.75rem; padding: 6px 10px; }
   .lchip.on { color: #fff; border-color: currentColor; }
+  #lab span.cap { position: relative; pointer-events: none; }   /* a pill's words, nudged by capFix so the capitals sit in the exact middle */
   /* small grey arrows on the screen edges: tap instead of swiping (Isaac) */
   .sideArrow { position: fixed; top: 50%; transform: translateY(-50%); z-index: 24; border: 0; background: transparent;
     color: var(--muted); opacity: .45; font-size: 1.875rem; line-height: 1; padding: 14px 4px; }
@@ -4053,6 +4054,9 @@ start();
   #labLayers .lchip.on, #labSys .lchip.on, #labViews .lchip.on { color: #ffe9a8; background: rgba(255,233,168,.1); }   /* the chosen view is gold like the layer buttons, not white (Isaac 2026-12-19) */
   #lab .lcirc { display: none; } #lab.listCirc #labCircA, #lab.listChem #labCircC, #lab.listNet #labCircB { display: flex; }   /* Circuits, Networks and Chemicals are separate buttons, each with its own short list (Isaac 2026-12-19; Chemicals split off 2026-12-20) */
   .lcirc i { width: 58px !important; }
+  /* Structures has the same one-row pick list (Isaac 2026-12-20): the lobes, the deep structures or the body links, whichever button was tapped last */
+  #lab .lstr { display: none; } #lab.listS-cortex #labStrA, #lab.listS-deep #labStrB, #lab.listS-body #labStrC { display: flex; }
+  #lab #labDrop .lrow.lstr .lchip.on { color: #ffe9a8; background: rgba(255,233,168,.1); }
   #labCirc { display: none !important; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 0 10px; pointer-events: auto; }
   #labCap { text-align: center; color: var(--muted); font-size: 0.75rem; padding: 0 16px; min-height: 16px; }
   /* the name tab hugs the left edge and points left: the library is "behind" the lab, to the left */
@@ -4086,7 +4090,7 @@ start();
   <div id="labTop">
     <div id="labDrop">
     <div class="lpanel" data-p="views"><div class="lbox"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50" aria-label="Slice depth"><output id="labDepthV">50%</output><button id="labMid" class="lreset" type="button" aria-label="Back to the middle" title="Back to the middle"><svg viewBox="0.4 0.45 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="50" aria-label="Slice opacity"><output id="labOpacV">50%</output><button id="labOpacR" class="lreset" type="button" aria-label="Back to 50%" title="Back to 50%"><svg viewBox="0.4 0.45 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="50" aria-label="Brain opacity"><output id="labBrainOpV">50%</output><button id="labBrainOpR" class="lreset" type="button" aria-label="Back to 50%" title="Back to 50%"><svg viewBox="0.4 0.45 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label></div></div>
-    <div class="lpanel" data-p="structs"><div class="lbox"><div class="lrow" id="labLayers"></div></div></div>
+    <div class="lpanel" data-p="structs"><div class="lbox"><div class="lrow" id="labLayers"></div></div><div class="lbox lcircBox lstrBox"><div class="lscroll"><div class="lrow lstr" id="labStrA" aria-label="Lobes and areas"></div><div class="lrow lstr" id="labStrB" aria-label="Deep structures"></div><div class="lrow lstr" id="labStrC" aria-label="Body links"></div></div></div></div>
     <div class="lpanel" data-p="systems"><div class="lbox"><div class="lrow" id="labSys"></div></div><div class="lbox lcircBox"><div class="lscroll" id="labCircScroll"><div class="lrow lcirc" id="labCircA"></div><div class="lrow lcirc" id="labCircB"></div><div class="lrow lcirc" id="labCircC" aria-label="Chemical systems"></div></div></div></div>
     </div>
     <div id="labFoot"><button id="labLock" type="button" aria-pressed="false" aria-label="Lock the brain in place" title="Lock the brain in place"><svg viewBox="-0.571 -0.371 17.143 17.143" aria-hidden="true"><rect x="3.6" y="7.2" width="8.8" height="6.2" rx="1.4"/><path class="shut" d="M5.6 7.2V5.4a2.4 2.4 0 0 1 4.8 0v1.8"/><path class="open" d="M5.6 7.2V5.4a2.4 2.4 0 0 1 4.6-1"/></svg></button><div id="labHint"></div><button id="labClear" type="button">Clear all</button></div></div>
@@ -4154,13 +4158,14 @@ start();
     R("raphe", "Raphe nuclei (serotonin)", [[0, -31, -24]], 4, null),
     R("lc", "Locus coeruleus (noradrenaline)", both(6, -38, -24), 3, null),
     R("bf", "Basal forebrain (acetylcholine)", both(14, 0, -8), 4, null),
-    R("adr", "Adrenals (body)", [[0, -40, -112]], 6, "N-CORT", {body: true, from: "pit"}),   // body link: floats below the brain, tied to `from` by one thin line
-    R("eye", "Eyes (body)", both(32, 64, -43), 11.5, "T10427", {body: true, from: "thal", tieAt: both(23, 41, -38)}),   // body link (atlas 1.4.9): one thin line per eye, from the end of its optic nerve stub
-    R("sc", "Spinal cord (body)", [[0, -42, -80]], 6, null, {body: true}),   // one piece with the brainstem, so no tie line
+    // Body links sit at life size in their real places below the head (atlas 1.4.11, Isaac 2026-12-20); each floating organ is tied to `from` by one thin line
+    R("adr", "Adrenals (body)", [[-40, -38, -468], [40, -38, -474]], 22, "N-CORT", {body: true, from: "pit", far: true}),
+    R("eye", "Eyes (body)", both(32, 58, -38), 12, "T10427", {body: true}),   // in the eye sockets; the drawn optic nerve runs back to the middle, so no tie line
+    R("sc", "Spinal cord (body)", [[0, -34, -110]], 10, null, {body: true, far: true}),   // one piece with the brainstem, so no tie line
     // vagus link (atlas 1.4.10): the vagal nuclei in the medulla, and the heart and stomach floating below the brain
     R("dvc", "Vagal nuclei (medulla)", both(3, -45, -55), 3, null),
-    R("heart", "Heart (body)", [[-3.8, 6.6, -111]], 10, null, {body: true, from: "dvc", tieAt: [[1.3, 9.0, -96]]}),
-    R("gut", "Stomach and gut (body)", [[-1.0, 48.0, -111]], 9, null, {body: true, from: "dvc", tieAt: [[0.9, 50.3, -98]]}),
+    R("heart", "Heart (body)", [[-12, 22, -335]], 45, null, {body: true, from: "dvc", far: true, tieAt: [[11, 15.1, -261.4]]}),
+    R("gut", "Stomach and gut (body)", [[-42, 18, -432]], 40, null, {body: true, from: "dvc", far: true, tieAt: [[-25.5, 18, -366]]}),
   ];
   const byId = Object.fromEntries(REGIONS.map(r => [r.id, r]));
 
@@ -7220,7 +7225,7 @@ start();
         const [dn, df] = new Uint32Array(d8.buffer, 0, 2);
         const dq = new Int16Array(d8.buffer, 8, dn * 3), DF = new Uint16Array(d8.buffer, 8 + dn * 6, df * 3), dl = new Uint8Array(d8.buffer, 8 + dn * 6 + df * 6, dn);
         const DPp = new Float32Array(dn * 3), DN = new Float32Array(dn * 3);
-        for (let i = 0; i < dn * 3; i++) DPp[i] = dq[i] / 200 / 85;
+        for (let i = 0; i < dn * 3; i++) DPp[i] = dq[i] / 50 / 85;   // deep.json is in 1/50 mm (it reaches down to the lower back); brain.json in 1/200 mm
         for (let t = 0; t < df; t++) {
           const a = DF[3 * t], b = DF[3 * t + 1], c = DF[3 * t + 2];
           const ux = DPp[3 * b] - DPp[3 * a], uy = DPp[3 * b + 1] - DPp[3 * a + 1], uz = DPp[3 * b + 2] - DPp[3 * a + 2];
@@ -7614,6 +7619,7 @@ start();
     for (const r of REGIONS) if (r.anchor) { const c = onCircuit(r.id); if (c) for (const g of r.anchor) out[g] = c.color; }
     return out;
   }
+  const FARZ = 0.37; let wasFar = false; const farOn = () => curView === "whole" && REGIONS.some(r => r.far && partOn(r.id)), zMin = () => farOn() ? 0.22 : 0.6;
   function onCircuit(id) { for (const c of CIRCUITS) if (circ.has(c.id) && c.edges.some(e => e[0] === id || e[1] === id)) return c; return null; }
 
   const CF = {};   // each circuit's shown strength, 0 to 1 (fades in and out)
@@ -7624,6 +7630,9 @@ start();
       if (Math.abs(target[0] - yaw) < 0.002 && Math.abs(target[1] - pitch) < 0.002) { yaw = target[0]; pitch = target[1]; target = null; }
     }
     for (let i = 0; i < 3; i++) cam[i] += (camTo[i] - cam[i]) * 0.12;
+    // far body links (spinal cord, heart, stomach, adrenals) reach to the lower back: while any of them shows, the picture
+    // zooms out to fit the body and the zoom-out limit loosens; when the last one goes, it zooms back to the brain (Isaac 2026-12-20)
+    { const f = farOn(); if (f !== wasFar) { wasFar = f; if (f) { camTo = M(0, -20, -215); Zto = FARZ; } else if (!zoomed) { camTo = [0, 0, 0]; Zto = 1; } } }
     Z += (Zto - Z) * 0.12;
     ctx.clearRect(0, 0, W, H);
     const lt = light(), items = [];
@@ -7651,7 +7660,7 @@ start();
     // thin circuit-style line. A circuit that already draws that link (stress axis) replaces the line while it is on.
     for (const r of REGIONS) {
       if (!r.body || !r.from || !partOn(r.id) || onCircuit(r.id) || !r.c.some(keepR)) continue;
-      const F = byId[r.from].c, E = r.tieAt || r.c, pairs = E.length > 1 && F.length === E.length ? E.map((c, i) => [F[i], c]) : [[F[0], [0, 1, 2].map(d => r.c.reduce((t, c) => t + c[d], 0) / r.c.length)]];   // a paired organ (eyes) gets one line per side
+      const F = byId[r.from].c, E = r.tieAt || r.c, pairs = E.length > 1 ? E.map((c, i) => [F[Math.min(i, F.length - 1)], c]) : [[F[0], [0, 1, 2].map(d => r.c.reduce((t, c) => t + c[d], 0) / r.c.length)]];   // a paired organ (eyes) gets one line per side
       for (const [pa, pb] of pairs) {
       const A = proj(pa), B = proj(pb), M = proj([(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2 + 0.06, (pa[2] + pb[2]) / 2]);
       const on = sel === r.id || (selGrp && GRP[selGrp].parts.includes(r.id)), col = on ? "#ffe9a8" : "#b9b4e6", dimmed = zoomed && !GRP[zoomed].parts.includes(r.id) ? 0.3 : 1;
@@ -7827,12 +7836,12 @@ start();
     if (!pinch || touches.size < 2) return;
     if (locked) { if (!pinch.nudged) { pinch.nudged = true; nudge(); } return; }
     const t = two();
-    Z = Zto = Math.max(0.6, Math.min(1.9, pinch.Z * t.d / Math.max(20, pinch.d)));
+    Z = Zto = Math.max(zMin(), Math.min(1.9, pinch.Z * t.d / Math.max(20, pinch.d)));
     panBy(t.x - pinch.x, t.y - pinch.y); pinch.x = t.x; pinch.y = t.y;   // two-finger drag moves the view (Isaac 2026-12-12)
   });
   const lift = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
   cv.addEventListener("pointercancel", lift);
-  cv.addEventListener("wheel", e => { e.preventDefault(); if (locked) return; Z = Zto = Math.max(0.6, Math.min(1.9, Z * Math.exp(-e.deltaY * 0.0015))); }, {passive: false});
+  cv.addEventListener("wheel", e => { e.preventDefault(); if (locked) return; Z = Zto = Math.max(zMin(), Math.min(1.9, Z * Math.exp(-e.deltaY * 0.0015))); }, {passive: false});
   cv.addEventListener("pointermove", e => {
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -7947,17 +7956,38 @@ start();
   const top = document.getElementById("labTop"), hint = document.getElementById("labHint");
   for (const [k, v] of Object.entries(VIEWS)) {
     const b = document.createElement("button"); b.className = "lchip" + (k === "whole" ? " on" : ""); b.textContent = v[3]; b.dataset.v = k;
-    b.onclick = () => { curView = k; if (!zoomed) { camTo = [0, 0, 0]; Zto = 1; } target = [nearAngle(yaw, v[0]), v[1]]; cut = v[2] ? [...v[2]] : null; depthUI();
+    b.onclick = () => { curView = k; if (!zoomed) { camTo = [0, 0, 0]; Zto = 1; wasFar = false; } target = [nearAngle(yaw, v[0]), v[1]]; cut = v[2] ? [...v[2]] : null; depthUI();
       top.querySelectorAll("#labViews .lchip").forEach(x => x.classList.toggle("on", x === b)); };
     if (k === "whole" || v[2]) document.getElementById("labViews").appendChild(b);   // Views = 3D plus the slices (Isaac 2026-12-18); the other fixed views lost their buttons, dragging reaches them
   }
   // no hint line under the bar (Isaac 2026-12-19 removed "Drag to turn" and the slice hints); #labHint is only the spacer now
   // the two top buttons each drop their menu; tap again to close (only one open at a time)
   const tabs = document.querySelectorAll("#labTabs button");
+  // Words in a pill are centred by measurement, not by trusting the font (Isaac 2026-12-20: "Clear all" sat about 1 px
+  // high on his iPhone; browsers place the same font a little differently). For each pill: find where the text's
+  // baseline really is, measure the height of a capital letter, and move the words so the capitals' middle is the
+  // pill's middle. All pills in a row keep one baseline, with or without letters that hang below it.
+  const capCtx = document.createElement("canvas").getContext("2d");
+  function capFix() {
+    for (const b of lab.querySelectorAll("#labClear, #labTabs button, #labDrop .lchip")) {
+      let sp = b.querySelector(":scope > span.cap");
+      if (!sp) { if (b.children.length) continue; sp = document.createElement("span"); sp.className = "cap"; sp.textContent = b.textContent; b.textContent = ""; b.appendChild(sp); }
+      if (!b.offsetHeight) continue;
+      sp.style.top = "0px";
+      const pr = document.createElement("i"); pr.style.cssText = "display:inline-block;width:0;height:1cap;vertical-align:baseline"; sp.appendChild(pr);   // 1cap = the font's own capital height, where the browser knows that unit
+      const pb = pr.getBoundingClientRect(), base = pb.bottom; let cap = pb.height; pr.remove();
+      if (!cap) { const cs = getComputedStyle(sp); capCtx.font = cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; cap = capCtx.measureText("H").actualBoundingBoxAscent; }
+      const r = b.getBoundingClientRect();
+      if (cap > 0) sp.style.top = ((r.top + r.height / 2) - (base - cap / 2)).toFixed(2) + "px";
+    }
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(capFix, 50));
+  window.addEventListener("resize", () => setTimeout(capFix, 50));
   function openTab(p) {   // p = "views" / "structs" / "systems", or null to close
     tabs.forEach(x => { x.classList.toggle("on", x.dataset.p === p); x.setAttribute("aria-expanded", x.dataset.p === p); });
     document.getElementById("labDrop").classList.toggle("open", !!p);
     top.querySelectorAll(".lpanel").forEach(x => x.classList.toggle("open", x.dataset.p === p));
+    setTimeout(capFix, 0);
   }
   tabs.forEach(t => t.onclick = () => openTab(t.classList.contains("on") ? null : t.dataset.p));
   openTab(null);   // menus start closed (drop-down, Isaac 2026-12-18)
@@ -8012,13 +8042,33 @@ start();
   const LAYERS = [["cortex", "Lobes & areas"], ["deep", "Deep structures"], ["body", "Body links"], ["circ", "Circuits", "circ"], ["circ", "Networks", "net"], ["circ", "Chemicals", "chem", "Chemical systems"]];
   const KINDS = ["circ", "net", "chem"];
   const lbox = document.getElementById("labLayers"), sysBox = document.getElementById("labSys"), layerBtns = () => [...lbox.querySelectorAll("button"), ...sysBox.querySelectorAll("button")], ckind = c => c.net ? "net" : c.sys ? "chem" : "circ", anyOf = k => CIRCUITS.some(c => circ.has(c.id) && ckind(c) === k);
+  // pick lists in Structures: lobes (each selects the whole lobe), deep structures and body links (each selects the part)
+  let slist = null; const strChips = [];
+  for (const [lid, box, items] of [["cortex", "labStrA", TREE.filter(g => !g.layer).map(g => ["g", g.id, g.name.replace(" lobe", "")])],
+                                   ["deep", "labStrB", GRP.deep.parts.map(k => ["p", k, short(byId[k].name).replace(/ \(.*\)$/, "")])],
+                                   ["body", "labStrC", GRP.body.parts.map(k => ["p", k, short(byId[k].name)])]]) {
+    for (const [kind, id, name] of items) {
+      const b = document.createElement("button"); b.className = "lchip"; b.textContent = name; b.type = "button";
+      const isOn = () => kind === "g" ? selGrp === id : sel === id;
+      b.onclick = () => { if (isOn()) { clearSel(); return; } if (zoomed && (kind === "g" || !GRP[zoomed].parts.includes(id))) zoomTo(null); kind === "g" ? selectGroup(id) : choosePart(id); };
+      document.getElementById(box).appendChild(b); strChips.push([b, isOn]);
+    }
+  }
+  const syncStr = () => { for (const [b, isOn] of strChips) b.classList.toggle("on", isOn()); };
   function syncLayerBtns() {
+    setTimeout(capFix, 0);
+    if (slist && !layer[slist]) slist = null;
+    lab.classList.toggle("listStr", !!slist); for (const k of ["cortex", "deep", "body"]) lab.classList.toggle("listS-" + k, slist === k);
     layerBtns().forEach(b => b.classList.toggle("on", b.dataset.c ? clist === b.dataset.c || anyOf(b.dataset.c) : layer[b.dataset.l]));
     lab.classList.toggle("listCirc", clist === "circ"); lab.classList.toggle("listNet", clist === "net"); lab.classList.toggle("listChem", clist === "chem");
   }
   for (const [id, name, kind, full] of LAYERS) {
     const b = document.createElement("button"); b.className = "lchip" + (layer[id] && !kind ? " on" : ""); b.textContent = name; b.dataset.l = id; if (kind) b.dataset.c = kind; if (full) { b.setAttribute("aria-label", full); b.title = full; }
-    b.onclick = !kind ? () => setLayer(id, !layer[id]) : () => {
+    b.onclick = !kind ? () => {   // Structures buttons work like the Systems ones: a tap switches the layer on and shows its list, a tap on another lit button shows that one's list, a tap on the button whose list is showing switches it off
+      if (!layer[id]) { slist = id; setLayer(id, true); return; }
+      if (slist !== id) { slist = id; syncLayerBtns(); return; }
+      slist = null; setLayer(id, false); syncLayerBtns();   // the last layer left stays on (setLayer refuses); its list still closes
+    } : () => {
       if (clist !== kind) { clist = kind; if (!layer.circ) setLayer("circ", true); else syncLayerBtns(); return; }
       const other = KINDS.find(k => k !== kind && anyOf(k));   // another list that still has something switched on
       if (!other && Object.values(layer).filter(Boolean).length > 1) { setLayer("circ", false); return; }   // nothing left on the layer: switch it off
@@ -8209,7 +8259,7 @@ start();
     for (const c of CIRCUITS) if (circ.has(c.id)) chipOf[c.id].click();
     if (cond) clearCondition();
     clearSel(); if (zoomed) zoomTo(null);
-    setLayer("cortex", true); setLayer("deep", false); setLayer("body", false); setLayer("circ", false); clist = null; syncLayerBtns();
+    setLayer("cortex", true); setLayer("deep", false); setLayer("body", false); setLayer("circ", false); clist = null; slist = null; syncLayerBtns();
     { const e = document.getElementById("labSlider"); e.value = 50; fillOf(e); document.getElementById("labDepthV").textContent = "50%"; }
     const b = [...top.querySelectorAll(".lchip")].find(x => x.dataset.v === "whole"); if (b) b.click();
     target = [nearAngle(yaw, VIEWS.whole[0]), VIEWS.whole[1]]; camTo = [0, 0, 0]; Zto = 1;
@@ -8219,10 +8269,10 @@ start();
   document.getElementById("labClear").onclick = clearAll;
   // the button shows whenever anything differs from that starting state, also a turned, moved or zoomed brain
   const turned = () => { const a = nearAngle(VIEWS.whole[0], yaw) - VIEWS.whole[0]; return Math.abs(a) > 0.03 || Math.abs(pitch - VIEWS.whole[1]) > 0.03 || Math.abs(Z - 1) > 0.02 || Math.hypot(cam[0], cam[1], cam[2]) > 0.01; };
-  const clearUI = () => document.getElementById("labClear").classList.toggle("show", !!(sel || selG || selGrp || cond || circ.size || zoomed || curView !== "whole" || layer.deep || layer.body || layer.circ || !layer.cortex || locked || turned()));
+  const clearUI = () => { const e = document.getElementById("labClear"), on = !!(sel || selG || selGrp || cond || circ.size || zoomed || curView !== "whole" || layer.deep || layer.body || layer.circ || !layer.cortex || locked || turned()); if (on !== e.classList.contains("show")) { e.classList.toggle("show", on); if (on) capFix(); } };
   setInterval(() => { if (lab.classList.contains("open")) clearUI(); }, 300);
   function syncMenu() {
-    clearUI();
+    clearUI(); syncStr();
     setTimeout(ctxUI, 0);
     for (const {b} of rows) if (b) {
       const [k, id] = b.dataset.k.split(":");
