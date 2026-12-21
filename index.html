@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "91d21a3b2bb5";
+  const BUILD = "666e100a2131";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -4089,7 +4089,7 @@ start();
     <div id="labTabs" role="group" aria-label="Controls"><button data-p="views" aria-expanded="false">Views</button><button data-p="structs" aria-expanded="false">Structures</button><button data-p="systems" aria-expanded="false">Systems</button></div></div>
   <div id="labTop">
     <div id="labDrop">
-    <div class="lpanel" data-p="views"><div class="lbox"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50" aria-label="Slice depth"><output id="labDepthV">50%</output><button id="labMid" class="lreset" type="button" aria-label="Back to the middle" title="Back to the middle"><svg viewBox="0.4 0.45 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="50" aria-label="Slice opacity"><output id="labOpacV">50%</output><button id="labOpacR" class="lreset" type="button" aria-label="Back to 50%" title="Back to 50%"><svg viewBox="0.4 0.45 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="50" aria-label="Brain opacity"><output id="labBrainOpV">50%</output><button id="labBrainOpR" class="lreset" type="button" aria-label="Back to 50%" title="Back to 50%"><svg viewBox="0.4 0.45 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label></div></div>
+    <div class="lpanel" data-p="views"><div class="lbox"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50" aria-label="Slice depth"><output id="labDepthV">50%</output><button id="labMid" class="lreset" type="button" aria-label="Back to the middle" title="Back to the middle"><svg viewBox="0.4 0.45 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="50" aria-label="Slice opacity"><output id="labOpacV">50%</output><button id="labOpacR" class="lreset" type="button" aria-label="Back to 50%" title="Back to 50%"><svg viewBox="0.4 0.45 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labBop" class="lopac show"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="50" aria-label="Brain opacity"><output id="labBrainOpV">50%</output><button id="labBrainOpR" class="lreset" type="button" aria-label="Back to 50%" title="Back to 50%"><svg viewBox="0.4 0.45 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label></div></div>
     <div class="lpanel" data-p="structs"><div class="lbox"><div class="lrow" id="labLayers"></div></div><div class="lbox lcircBox lstrBox"><div class="lscroll"><div class="lrow lstr" id="labStrA" aria-label="Lobes and areas"></div><div class="lrow lstr" id="labStrB" aria-label="Deep structures"></div><div class="lrow lstr" id="labStrC" aria-label="Body links"></div><div class="lrow lstr" id="labStrD" aria-label="Cranial nerves"></div></div></div></div>
     <div class="lpanel" data-p="systems"><div class="lbox"><div class="lrow" id="labSys"></div></div><div class="lbox lcircBox"><div class="lscroll" id="labCircScroll"><div class="lrow lcirc" id="labCircA"></div><div class="lrow lcirc" id="labCircB"></div><div class="lrow lcirc" id="labCircC" aria-label="Chemical systems"></div></div></div></div>
     </div>
@@ -7604,27 +7604,31 @@ start();
     gl = gcv.getContext("webgl", {antialias: true, depth: true, premultipliedAlpha: false});
     if (!gl) return;
     const DER0 = !!gl.getExtension("OES_standard_derivatives");
-    const vs = `attribute vec3 p0; attribute vec3 n; attribute vec4 t; attribute vec2 s; varying vec2 ss; uniform vec4 R; uniform vec4 V; uniform float H; uniform vec4 CAM;
+    const vs = `attribute vec3 p0; attribute vec3 n; attribute vec4 t; attribute vec2 s; varying vec2 ss; uniform vec4 R; uniform vec4 V; uniform float H; uniform vec4 CAM; uniform float infl;
       varying float f; varying vec3 wp; varying vec4 tt;
-      void main() { float cy = R.x, sy = R.y, cp = R.z, sp = R.w; vec3 p = p0 - CAM.xyz;
+      void main() { float cy = R.x, sy = R.y, cp = R.z, sp = R.w; vec3 p = p0 + n * infl - CAM.xyz;
         float x1 = p.x * cy - p.y * sy, y1 = p.x * sy + p.y * cy, y2 = y1 * cp - p.z * sp, z2 = y1 * sp + p.z * cp;
         float k = 3.2 / (3.2 + y2 * CAM.w);
         float sx = V.z + x1 * V.x * CAM.w * k, syy = V.w - z2 * V.x * CAM.w * k;
         float nd = (n.x * sy + n.y * cy) * cp - n.z * sp; f = 1.0 - abs(nd); wp = p0; tt = t; ss = s;
-        gl_Position = vec4(sx / V.y * 2.0 - 1.0, 1.0 - syy / H * 2.0, clamp(y2 * 0.3, -0.99, 0.99), 1.0); }`;
+        gl_Position = vec4(sx / V.y * 2.0 - 1.0, 1.0 - syy / H * 2.0, clamp(y2 * 0.3, -0.99, 0.99), 1.0);
+        // outline pass (infl > 0): only the chosen deep shapes, puffed out a little and set just behind themselves, so the
+        // white shows only as a rim round each one
+        if (infl > 0.0) { if (t.a < 1.5) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); else gl_Position.z = min(gl_Position.z + 0.02, 0.995); } }`;
     const fs = (DER0 ? "#extension GL_OES_standard_derivatives : enable\n#define DER 1\n" : "") + `precision mediump float; varying float f; varying vec3 wp; varying vec4 tt; varying vec2 ss; uniform float ol;
-      uniform vec3 col; uniform float gain; uniform vec2 C; uniform float lightMode; uniform float solid; uniform float fill;
+      uniform vec3 col; uniform float gain; uniform vec2 C; uniform float lightMode; uniform float solid; uniform float fill; uniform float shell;
       void main() {
         if (C.x >= 0.0) { float c = C.x < 0.5 ? wp.x : (C.x < 1.5 ? wp.y : wp.z); if (c > C.y) discard; }
         if (tt.a < -2.5) discard;   // a deep structure whose layer is off
+        if (shell > 0.0) { float w = shell * smoothstep(1.5, 1.9, tt.a); if (lightMode > 0.5) gl_FragColor = vec4(1.0, 1.0, 1.0, w); else gl_FragColor = vec4(vec3(w), 1.0); return; }   // the white outline of a chosen deep shape or nerve
         float a = solid > 0.5 ? (0.22 + pow(f, 1.6) * 1.25) * gain : (0.08 + fill + pow(f, 2.0) * 1.1) * gain;   // deep shapes: fuller body, firm rim
         vec3 c3 = col;
         if (tt.a < -1.5) a *= 0.07;
         else if (tt.a < 0.0) a *= mix(1.0, 0.2, 1.0 - smoothstep(-0.6, -0.4, tt.a));   // outside the zoomed part: faint glass, with a smooth edge
         else if (tt.a > 0.0) {   // coloured areas: a smooth edge at half strength, colour kept full (not darkened at the edge)
-          float k = smoothstep(0.42, 0.58, tt.a); float mx = max(max(tt.r, tt.g), max(tt.b, 0.001));
-          c3 = mix(col, clamp(tt.rgb / mx, 0.0, 1.0), k); float glow = mix(a, a * 1.5 + 0.05 * gain, smoothstep(0.0, 0.3, tt.a));   // the faint band fades in, so its outer edge is smooth too (Isaac 2026-12-13: blocky edge)
-          a = mix(glow, a * 1.3 + 0.16 * gain * tt.a, k); }   // below: gyrus border, a little brighter
+          float ta = min(tt.a, 1.0), k = smoothstep(0.42, 0.58, ta); float mx = max(max(tt.r, tt.g), max(tt.b, 0.001));
+          c3 = mix(col, clamp(tt.rgb / mx, 0.0, 1.0), k); float glow = mix(a, a * 1.5 + 0.05 * gain, smoothstep(0.0, 0.3, ta));   // the faint band fades in, so its outer edge is smooth too (Isaac 2026-12-13: blocky edge)
+          a = mix(glow, a * 1.3 + 0.16 * gain * ta, k); }   // below: gyrus border, a little brighter
         if (ol > 0.5) {   // the chosen area's outline (Isaac 2026-12-13): a thin glowing white line where the smoothed
           // "inside" value crosses one half, about 1.5 screen pixels wide at any zoom, with a soft glow beside it
           #ifdef DER
@@ -7649,7 +7653,7 @@ start();
     BR.gl = mk(BR); tintBuf = BR.gl.t; if (DP.ok) DP.gl = mk(DP);
     for (const name of ["p0", "n", "t"]) { glu["a_" + name] = gl.getAttribLocation(glp, name); gl.enableVertexAttribArray(glu["a_" + name]); }
     glu.a_s = gl.getAttribLocation(glp, "s"); BR.glS = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, BR.glS); gl.bufferData(gl.ARRAY_BUFFER, BR.selS = new Float32Array(BR.nv * 2).fill(1), gl.DYNAMIC_DRAW);
-    for (const u of ["R", "V", "H", "col", "gain", "C", "lightMode", "CAM", "solid", "ol", "fill"]) glu[u] = gl.getUniformLocation(glp, u);
+    for (const u of ["R", "V", "H", "col", "gain", "C", "lightMode", "CAM", "solid", "ol", "fill", "infl", "shell"]) glu[u] = gl.getUniformLocation(glp, u);
     // the slice face: a textured square in the cut plane, same projection as the brain
     const svs = `attribute vec3 sp; attribute vec2 suv; uniform vec4 R; uniform vec4 V; uniform float H; uniform vec4 CAM; varying vec2 uv;
       void main() { float cy = R.x, sy = R.y, cp = R.z, spp = R.w; vec3 p = sp - CAM.xyz;
@@ -7747,13 +7751,13 @@ start();
       gl.bindBuffer(gl.ARRAY_BUFFER, BR.glS); gl.bufferSubData(gl.ARRAY_BUFFER, 0, Sv); }
     MIX.until = performance.now() + 1200;   // smoother switching: drawGL blends the colours over to T (see MIX)
     if (DP.gl) {   // deep shapes: soft lavender; circuit colour, function colour when zoomed, gold when chosen
-      const D = DP.tint; DP.show = false;
+      const D = DP.tint; DP.show = false; DP.hasSel = false;
       for (const [k, list] of Object.entries(DP.byLab)) {
         const on = partOn(k), cOn = onCircuit(k), isSel = sel === k || (selGrp && GRP[selGrp].parts.includes(k));
         const outside = zoomed && !GRP[zoomed].parts.includes(k);
         const hex = isSel ? "#ffe9a8" : cOn ? cOn.color : (zoomed && !outside && FUNC.parts[k]) ? catOf(k)[1] : "#b9b4e6";
-        const v = parseInt(hex.slice(1), 16), r = (v >> 16) / 255, g = ((v >> 8) & 255) / 255, b = (v & 255) / 255, a = !on ? -3 : outside ? -1 : 1;
-        if (on) DP.show = true;
+        const v = parseInt(hex.slice(1), 16), r = (v >> 16) / 255, g = ((v >> 8) & 255) / 255, b = (v & 255) / 255, a = !on ? -3 : outside ? -1 : (isSel || (cOn && cOn.cn === k)) ? 2 : 1;   // 2 = chosen: the shader adds the white outline
+        if (on) DP.show = true; if (a > 1.5) DP.hasSel = true;
         const ht = !isSel && condParts().find(c => c.k === k), hv = ht ? parseInt(HEAT[ht.dir].slice(1), 16) : 0;
         for (const i of list) {
           if (ht && sideOk(DP.P[3 * i], ht.side)) { D[4 * i] = (hv >> 16) / 255; D[4 * i + 1] = ((hv >> 8) & 255) / 255; D[4 * i + 2] = (hv & 255) / 255; D[4 * i + 3] = a; continue; }
@@ -7817,7 +7821,8 @@ start();
       if (glu.a_s >= 0) { if (o === BR.gl) { gl.enableVertexAttribArray(glu.a_s); gl.bindBuffer(gl.ARRAY_BUFFER, BR.glS); gl.vertexAttribPointer(glu.a_s, 2, gl.FLOAT, false, 0, 0); } else { gl.disableVertexAttribArray(glu.a_s); gl.vertexAttrib2f(glu.a_s, 0, 1); } } };
     bind(BR.gl); gl.uniform1f(glu.solid, 0);
     const n = BR.gl.cnt;
-    gl.disable(gl.DEPTH_TEST); gl.uniform1f(glu.ol, 0); const bo = !cut ? 0.35 : BR.op == null ? 0.5 : BR.op, bk = Math.min(1, bo / 0.35), bt = Math.max(0, (bo - 0.35) / 0.65), bfill = bt * 0.55, far = 1 - bt;   // straight line from the usual look (35%) up to solid (100%)   // Brain opacity slider (Isaac 2026-12-16): 35% = the usual x-ray look
+    gl.disable(gl.DEPTH_TEST); gl.uniform1f(glu.ol, 0); const bv = BR.op == null ? 0.5 : BR.op, bo = cut ? bv : bv <= 0.5 ? 0.7 * bv : 0.35 + (bv - 0.5) * 1.3,   // Whole brain: the slider's middle (50%, where it opens and resets) is the usual x-ray look, lower is fainter, 100% is solid
+      bk = Math.min(1, bo / 0.35), bt = Math.max(0, (bo - 0.35) / 0.65), bfill = bt * 0.55, far = 1 - bt;   // straight line from the usual look (35%) up to solid (100%)   // Brain opacity slider (Isaac 2026-12-16): 35% = the usual x-ray look
     gl.uniform1f(glu.gain, (lt ? 0.05 : 0.06) * far); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0);   // faint x-ray of the far side (fades out as the brain gets more solid)
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.colorMask(false, false, false, false); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0);
     gl.colorMask(true, true, true, true); gl.uniform1f(glu.gain, (lt ? 0.6 : 1.15) * bk); gl.uniform1f(glu.fill, bfill); gl.uniform1f(glu.ol, BR.hasSel ? 1 : 0); gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0); gl.uniform1f(glu.ol, 0); gl.uniform1f(glu.fill, 0);   // bright front surface (+ outline)
@@ -7836,6 +7841,11 @@ start();
       bind(DP.gl); gl.clear(gl.DEPTH_BUFFER_BIT); gl.uniform1f(glu.solid, 1);
       gl.uniform1f(glu.ol, 0); gl.colorMask(false, false, false, false); gl.drawElements(gl.TRIANGLES, DP.gl.cnt, gl.UNSIGNED_SHORT, 0);
       gl.colorMask(true, true, true, true); gl.uniform1f(glu.gain, lt ? 0.75 : 0.9); gl.drawElements(gl.TRIANGLES, DP.gl.cnt, gl.UNSIGNED_SHORT, 0);
+      if (DP.hasSel || DP.mixing) {   // a chosen deep shape or nerve gets the same thin glowing white outline as a chosen area (Isaac 2026-12-21)
+        gl.depthMask(false);
+        for (const [px, w] of [[3.6, 0.14], [1.6, 1]]) { gl.uniform1f(glu.infl, px / (S * Z)); gl.uniform1f(glu.shell, w); gl.drawElements(gl.TRIANGLES, DP.gl.cnt, gl.UNSIGNED_SHORT, 0); }
+        gl.depthMask(true); gl.uniform1f(glu.infl, 0); gl.uniform1f(glu.shell, 0);
+      }
     }
   }
   function pickMesh(x, y) {   // the front-most labelled point near a tap (deep shapes first: the cortex is glass)
@@ -7961,7 +7971,21 @@ start();
       const hiOn = stepHi && stepHi.c === c.id && cardFor && cardFor.c === c.id;
       c.edges.forEach(([a, b, two, kind], ei) => {
         const dim = (hiOn && ei !== stepHi.i ? 0.18 : 1) * cf, wide = hiOn && ei === stepHi.i ? 1.8 : 1;
+        const via = c.cn && VIA[c.cn] && (VIA[c.cn][a === c.cn ? b : a] || VIA[c.cn].all);
         for (const [pa, pb] of pairs(byId[a], byId[b])) {
+          if (via) {   // a nerve pathway runs inside its drawn nerve first: brainstem end, along the stub, out of its tip, then on to the stop
+            const out = a === c.cn, rp = out ? pa : pb, sp = out ? pb : pa, nv = via[rp[0] > 0 ? 1 : 0], tip = nv[nv.length - 1], pts = nv.slice();
+            for (let i = 1; i <= 14; i++) { const u = i / 14, w = 2 * (1 - u) * u * 0.06; pts.push([tip[0] + (sp[0] - tip[0]) * u, tip[1] + (sp[1] - tip[1]) * u, tip[2] + (sp[2] - tip[2]) * u + w]); }
+            if (!out) pts.reverse();
+            const Q = pts.map(proj), L = [0]; for (let i = 1; i < Q.length; i++) L.push(L[i - 1] + Math.hypot(Q[i].x - Q[i - 1].x, Q[i].y - Q[i - 1].y));
+            const tot = L[L.length - 1] || 1, P = u => { const d = u * tot; let i = 1; while (i < L.length - 1 && L[i] < d) i++; const t = (d - L[i - 1]) / ((L[i] - L[i - 1]) || 1); return {x: Q[i - 1].x + (Q[i].x - Q[i - 1].x) * t, y: Q[i - 1].y + (Q[i].y - Q[i - 1].y) * t}; };
+            ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.globalAlpha = dim;
+            ctx.beginPath(); Q.forEach((q, i) => i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y));
+            ctx.strokeStyle = hexA(c.color, 0.22); ctx.lineWidth = 7 * wide; ctx.stroke(); ctx.strokeStyle = hexA(c.color, 0.85); ctx.lineWidth = 1.8 * wide; ctx.stroke(); ctx.restore();
+            for (let k = 0; k < 2; k++) { const q = P((time * 0.45 + k / 2) % 1), g = ctx.createRadialGradient(q.x, q.y, 0, q.x, q.y, 7);
+              g.addColorStop(0, hexA(c.color, 1)); g.addColorStop(1, hexA(c.color, 0)); ctx.globalAlpha = dim; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.x, q.y, 7, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+            continue;
+          }
           const mid = [(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2, (pa[2] + pb[2]) / 2 + 0.12];
           const A = proj(pa), B = proj(pb), M = proj(mid);
           const P = u => ({x: (1 - u) * (1 - u) * A.x + 2 * (1 - u) * u * M.x + u * u * B.x, y: (1 - u) * (1 - u) * A.y + 2 * (1 - u) * u * M.y + u * u * B.y});
@@ -8078,6 +8102,26 @@ start();
     return null;
   }
   function short(n) { return n.replace(" (dopamine)", "").replace(" (body)", ""); }
+  // Cranial nerve pathways (Isaac 2026-12-21): the line starts where the nerve meets the brainstem, runs inside the drawn stub and leaves through
+  // its tip before going on to each stop. Left-side centre lines in mm, brain end first, copied from the shapes in scripts/deep.py (roots start
+  // at the brainstem surface); `all` serves every stop, or one line per stop where the nerve forks (trigeminal).
+  const V5 = [[-14.6, -22, -31.2], [-17.5, -17.5, -32.5], [-23, -9, -35]];
+  const VIA = (src => { const o = {}, sm = p => { const q = []; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(i - 1, 0)], b = p[i], c = p[i + 1], d = p[Math.min(i + 2, p.length - 1)];
+        for (let k = 0; k < 6; k++) { const t = k / 6; q.push([0, 1, 2].map(j => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t))); } }
+        q.push(p[p.length - 1]); return q; };
+      for (const k in src) { o[k] = {}; for (const s in src[k]) { const l = sm(src[k][s]); o[k][s] = [l.map(p => M(p[0], p[1], p[2])), l.map(p => M(-p[0], p[1], p[2]))]; } } return o; })({
+    cn1: {all: [[-14, 4, -15], [-12, 22, -21], [-11, 35, -24.7], [-11, 49, -26.3]]},
+    cn2: {all: [[12, -9, -12.5], [7, -3.5, -14.3], [0, 3, -17], [-7, 10, -20.5], [-13, 18, -25]]},   // through the crossing, as drawn
+    cn3: {all: [[-4.4, -13.3, -17.9], [-6, -9, -19], [-9, -3, -21.5]]},
+    cn4: {all: [[-6.1, -34.1, -13.5], [-9, -36, -14], [-15, -31, -16], [-17, -25, -18]]},
+    cn5: {t_v1: [...V5, [-23, -7.5, -31.5], [-24, -2, -30.6], [-24.6, 2, -30.2]], t_v2: [...V5, [-25.5, -6, -34.8], [-28, -1.5, -36.5], [-30, 2, -37.8]], t_v3: [...V5, [-26.3, -8, -39], [-28.5, -7.3, -43], [-30, -6.8, -46.5]]},
+    cn6: {all: [[-4.8, -16.6, -41.6], [-5, -15, -41], [-6.5, -9, -38.5]]},
+    cn7: {all: [[-14.7, -26.2, -43.6], [-17, -26.3, -43.5], [-24, -26.5, -43]]},
+    cn8: {all: [[-14.9, -32.2, -45.8], [-17, -32.6, -45.7], [-24, -34, -45.5]]},
+    cn9: {all: [[-13, -34, -55.7], [-16.5, -33, -57.1], [-20, -32, -58.5]]},
+    cn10: {all: [[-12, -37.4, -60], [-14, -37.2, -61], [-21, -36.5, -65]]},
+    cn11: {all: [[-3, -38, -100], [-7, -42, -88], [-9, -42, -74], [-12, -42, -67], [-20, -41, -66]]},
+    cn12: {all: [[-5.6, -31.4, -59.8], [-8, -28, -61.5], [-11, -23, -64]]}});
   function pairs(a, b) {   // connect same-side copies (left-left, right-right) when both regions come in pairs
     const out = [];
     for (const pa of a.c) {
@@ -8287,11 +8331,11 @@ start();
   oIn.oninput = () => { SL.op = oIn.value / 100; oOut.textContent = oIn.value + "%"; oR.disabled = oIn.value == 50; fillOf(oIn); };
   oR.onclick = e => { e.preventDefault(); oIn.value = 50; oIn.oninput(); }; oR.disabled = true;
   const bBox = document.getElementById("labBop"), bIn = document.getElementById("labBrainOp"), bOut = document.getElementById("labBrainOpV");
-  bIn.oninput = () => { BR.op = bIn.value / 100; bOut.textContent = bIn.value + "%"; bR.disabled = bIn.value == 50; fillOf(bIn); };
+  bIn.oninput = () => { BR.op = bIn.value / 100; bOut.textContent = bIn.value + "%"; bR.disabled = bIn.value == 50; fillOf(bIn); clearUI(); };
   bR.onclick = e => { e.preventDefault(); bIn.value = 50; bIn.oninput(); }; bR.disabled = true;
   fillOf(oIn); fillOf(bIn);   // the coloured part of the track starts at the knob (these two run 10 to 100, so 50 is not half way)
   function depthUI() {
-    dBox.classList.toggle("show", !!cut); oBox.classList.toggle("show", !!cut); bBox.classList.toggle("show", !!cut);
+    dBox.classList.toggle("show", !!cut); oBox.classList.toggle("show", !!cut); bBox.classList.toggle("show", true);   // the Brain slider and its reset are there in Whole brain too (Isaac 2026-12-21)
     if (cut) { slider.value = 50; slider.oninput(); }   // each slice starts in the middle
     resize();
   }
@@ -8560,7 +8604,7 @@ start();
   document.getElementById("labClear").onclick = clearAll;
   // the button shows whenever anything differs from that starting state, also a turned, moved or zoomed brain
   const turned = () => { const a = nearAngle(VIEWS.whole[0], yaw) - VIEWS.whole[0]; return Math.abs(a) > 0.03 || Math.abs(pitch - VIEWS.whole[1]) > 0.03 || Math.abs(Z - 1) > 0.02 || Math.hypot(cam[0], cam[1], cam[2]) > 0.01; };
-  const clearUI = () => { const e = document.getElementById("labClear"), on = !!(sel || selG || selGrp || cond || circ.size || zoomed || curView !== "whole" || layer.deep || layer.body || layer.cn || layer.circ || !layer.cortex || locked || turned()); if (on !== e.classList.contains("show")) { e.classList.toggle("show", on); if (on) capFix(); } };
+  const clearUI = () => { const e = document.getElementById("labClear"), on = !!(sel || selG || selGrp || cond || circ.size || zoomed || curView !== "whole" || layer.deep || layer.body || layer.cn || layer.circ || !layer.cortex || locked || turned() || (BR.op != null && BR.op !== 0.5)); if (on !== e.classList.contains("show")) { e.classList.toggle("show", on); if (on) capFix(); } };
   setInterval(() => { if (lab.classList.contains("open")) clearUI(); }, 300);
   function syncMenu() {
     clearUI(); syncStr();
