@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "f307b7f7b60f";
+  const BUILD = "4170356c8c30";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -238,7 +238,31 @@
   #ex h3 { margin-top: 22px; }
   #ex .box { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin: 8px 0; background: var(--card); }
   #ex .quote { border-left: 3px solid #5b3a9e; padding-left: 10px; color: #dcdaf0; font-size: 0.875rem; white-space: pre-wrap; }
+  #ex .quote + .quote { margin-top: 8px; }
   #ex .muted { color: var(--muted); font-size: 0.8125rem; }
+  /* Student paper walk-through (2026-12-20) */
+  .walkb { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); font-weight: 700; }
+  html.light .walkb { background: transparent; color: var(--accent); border-color: var(--accent); }
+  #ex.walk { max-width: 640px; margin: 0 auto; padding-bottom: calc(96px + var(--sab)); }   /* clears the bottom bar */
+  #ex .whead { display: flex; align-items: center; gap: 10px; }
+  #ex .wbar { display: flex; gap: 6px; margin: 12px 0 14px; }
+  #ex .wbar i { flex: 1; height: 6px; border-radius: 9px; background: var(--line); }
+  #ex .wbar i.done { background: var(--accent); }
+  #ex .wbar i.on { background: #2fc8ff; }
+  html.light #ex .wbar i.on { background: #087ba3; }
+  #ex.walk h2 { font-size: 1.625rem; margin: 0 0 2px; }
+  #ex .wpaper { margin: 14px 0 6px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); font-size: 0.875rem; line-height: 1.35; }
+  #ex .wpaper b { display: block; font-weight: 700; }
+  #ex .wpaper span { color: var(--muted); font-size: 0.8125rem; }
+  #ex .wlab { font-size: 0.75rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  #ex .wq { font-size: 1.0625rem; font-weight: 700; line-height: 1.35; }
+  #ex.walk textarea { width: 100%; box-sizing: border-box; min-height: 5.5rem; margin-top: 8px; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 1rem; }
+  #ex .wopen { display: block; margin: 8px 0; padding: 11px 12px; border-radius: 12px; border: 1.5px solid var(--line); color: var(--accent); font-weight: 700; font-size: 0.9375rem; text-decoration: none; text-align: center; }
+  #ex .wnav { display: flex; gap: 8px; margin-top: 14px; }
+  #ex .wnext { flex: 1; display: block; width: 100%; margin-top: 8px; padding: 13px 10px; border-radius: 14px; border: 1.5px solid var(--accent); background: var(--accent); color: var(--onAccent); font-weight: 800; font-size: 1rem; }
+  #ex .wnav .wnext { margin-top: 0; }
+  #ex .wnext.ghost { background: transparent; color: var(--accent); border-color: var(--line); }
+  #ex .wfoot { margin-top: 16px; }
   .marks { display: flex; gap: 6px; margin-top: 8px; }
   .marks button { flex: 1; padding: 9px 4px; border-radius: 9px; border: 1px solid var(--line); background: transparent; color: var(--text); font-size: 0.875rem; }
   .marks button.on { background: #2a2550; border-color: #6b5bd6; }
@@ -2949,7 +2973,8 @@ function paperCard(p) {
     tags, LEARNING ? det : null,
     el("div", {class: "actions"}, el("a", {href: safeUrl, target: "_blank", rel: "noopener"}, p.link.label + " ↗"), btn),
     el("div", {class: "linkline"}, el("span", {}, checkNote), brokenBtn, window.PsyLearn ? el("button", {onclick: () => window.PsyLearn.newCard(p)}, "+ Flashcard") : null,
-      !isGeneral() && HAS_CITES ? el("button", {class: "citeb", onclick: () => citeBox(p, cbox)}, "Cite") : null), cbox, otherEl, LEARNING ? exBtn : null);
+      !isGeneral() && HAS_CITES ? el("button", {class: "citeb", onclick: () => citeBox(p, cbox)}, "Cite") : null), cbox, otherEl, LEARNING ? exBtn : null,
+    !isGeneral() ? el("button", {class: "ex-btn walkb", onclick: () => openWalk(p)}, progress.walks && progress.walks[p.id] ? "Continue the walk-through" : "Walk me through this paper") : null);
   card.dataset.pid = p.id;
   return card;
 }
@@ -2983,6 +3008,87 @@ function citeBox(p, box) {
     box.append(cit, el("div", {class: "crow"}, copy, saveB),
       el("div", {class: "cnote"}, "APA style, built by code from the paper's Crossref record. The title keeps the journal's capitals; APA wants sentence case, so check it before you hand it in."));
   });
+}
+// Student paper walk-through (Isaac 2026-12-20): one part of the paper at a time, a guiding question or two for each,
+// then the reader's own notes. Never graded. No AI runs here and nothing describes what the paper found: the
+// questions are the same fixed prompts for every paper (two sets: studies, and reviews / guidelines). The only paper
+// text shown is the paper's own abstract, quoted, and only where the build ships abstracts (the public tester site
+// does not); code splits a labelled abstract (Background: / Methods: / Results: / Conclusions:) into its parts.
+const WALK_STEPS = [
+  {k: "before", name: "Before you read", sub: "Guess first. It makes the paper stick.",
+    qs: [["guess", "From the title alone, what do you expect it found?"]]},
+  {k: "abstract", name: "Abstract", sub: "The whole paper in one paragraph.", part: "background", open: true,
+    qs: [["ask", "What question is this paper asking?"]]},
+  {k: "methods", name: "Methods", sub: "What did they actually do?", part: "methods", open: true,
+    qs: [["who", "Who or what was studied, and what was it compared with?"], ["measure", "How was the main outcome measured?"]],
+    rqs: [["pick", "How did the authors find and choose what to include?"], ["cover", "How many studies or people does it cover?"]]},
+  {k: "results", name: "Results", sub: "What did they find?", part: "results", open: true,
+    qs: [["found", "What is the main result? Note one number if there is one."]]},
+  {k: "limits", name: "Limits", sub: "Where could it be wrong?", open: true,
+    qs: [["limits", "What do the authors say limits these results?"], ["doubt", "What would make you doubt them?"]]},
+  {k: "notes", name: "Your notes", sub: "Nothing is graded. This is for you.", part: "conclusions",
+    qs: [["line", "In one line, what did this paper find?"]]}];
+const WALK_LABELS = {background: /^(background|introduction|objectives?|aims?|purpose|context|importance)$/i, methods: /^(methods?|design|materials and methods|methodology|study design|design, setting,? and participants|setting|participants|interventions?|exposures?|main outcomes? and measures?|measurements?|data sources|study selection|data extraction and synthesis)$/i,
+  results: /^(results?|findings)$/i, conclusions: /^(conclusions?|interpretation|discussion|conclusions? and relevance)$/i};
+function abstractParts(abs) {   // {background, methods, results, conclusions}, each a list of word-for-word pieces of a labelled abstract; else null
+  const re = /(^|[.?!)\]]\s+|\n\s*)([A-Z][A-Za-z, ]{2,40}):\s/g, cuts = [];
+  let m;
+  while ((m = re.exec(abs))) {
+    const key = Object.keys(WALK_LABELS).find(k => WALK_LABELS[k].test(m[2].trim()));
+    if (key) cuts.push({key, at: m.index + m[1].length, from: m.index + m[0].length});
+  }
+  if (new Set(cuts.map(c => c.key)).size < 3) return null;
+  const out = {};
+  cuts.forEach((c, i) => { const t = abs.slice(c.from, i + 1 < cuts.length ? cuts[i + 1].at : abs.length).trim(); if (t) (out[c.key] = out[c.key] || []).push(t); });   // each piece is a word-for-word slice of the abstract
+  return out;
+}
+let walkPaper = null;
+function walkState(id) { progress.walks = progress.walks || {}; return progress.walks[id] || {step: 0, a: {}, t: 0}; }
+function walkSave(id, st) { st.t = Date.now(); progress.walks[id] = st; save(); }
+function walkQs(step, p) { return p.kind !== "study" && step.rqs ? step.rqs : step.qs; }
+function openWalk(p) { walkPaper = p; exEl.classList.add("open", "walk"); renderWalk(); }
+function closeWalk() { exEl.classList.remove("open", "walk"); walkPaper = null; refreshSheet(); }
+function walkText(p, st) {   // the reader's answers as plain text for a note: only the questions they answered
+  const lines = [`${p.title} (${p.authors}, ${p.year})`];
+  for (const step of WALK_STEPS) for (const [k, q] of walkQs(step, p)) { const a = (st.a[k] || "").trim(); if (a) lines.push(`${q}\n${a}`); }
+  return lines.length > 1 ? lines.join("\n\n") : "";
+}
+async function renderWalk() {
+  const p = walkPaper; if (!p) return;
+  const st = walkState(p.id), i = Math.max(0, Math.min(WALK_STEPS.length - 1, st.step || 0)), step = WALK_STEPS[i];
+  const abs = (await loadAbstracts())[p.id] || "";
+  if (walkPaper !== p) return;
+  const parts = abs ? abstractParts(abs) : null;
+  const go = d => { st.step = i + d; walkSave(p.id, st); exEl.scrollTop = 0; renderWalk(); };
+  const back = el("button", {class: "bback", "aria-label": "Back to the list", onclick: closeWalk}); back.innerHTML = BACK_ICON;
+  exEl.textContent = "";
+  exEl.append(el("div", {class: "whead"}, back, el("div", {class: "muted"}, `Walk-through · step ${i + 1} of ${WALK_STEPS.length}`)),
+    el("div", {class: "wbar"}, ...WALK_STEPS.map((_, j) => el("i", {class: j < i ? "done" : j === i ? "on" : ""}))),
+    el("h2", {}, step.name), el("div", {class: "muted"}, step.sub),
+    el("div", {class: "wpaper"}, el("b", {}, p.title), el("span", {}, `${p.authors} (${p.year})${p.journal ? " · " + p.journal : ""}`)));
+  const quote = step.k === "abstract" ? (parts ? parts.background || abs : abs) : parts && step.part ? parts[step.part] : "";
+  if (quote && quote.length && i > 0) exEl.append(el("div", {class: "box"},
+    el("div", {class: "wlab"}, step.k === "notes" ? "The authors' own conclusion, quoted from the abstract" : "Quoted from the paper's abstract"), ...[].concat(quote).map(t => el("div", {class: "quote"}, t))));
+  const safeUrl = /^https:\/\//.test(p.link.url) ? p.link.url : "";
+  if (step.open && safeUrl) exEl.append(el("a", {class: "wopen", href: safeUrl, target: "_blank", rel: "noopener"}, `Open the paper and read its ${step.k === "abstract" ? "abstract" : step.k === "limits" ? "limitations (often near the end of the discussion)" : step.name.toLowerCase()} ↗`));
+  for (const [k, q] of walkQs(step, p)) {
+    const ta = el("textarea", {placeholder: "Your answer (optional)", "aria-label": q});
+    ta.value = st.a[k] || "";
+    ta.oninput = () => { st.a[k] = ta.value; walkSave(p.id, st); };
+    exEl.append(el("div", {class: "box"}, el("div", {class: "wq"}, q), ta));
+  }
+  const last = i === WALK_STEPS.length - 1;
+  if (last) {
+    const read = isRead(p.id);
+    exEl.append(
+      window.PsyLearn && window.PsyLearn.saveWalk ? el("button", {class: "wnext", onclick: () => { const t = walkText(p, walkState(p.id)); if (!t) return toast("Nothing written yet"); window.PsyLearn.saveWalk(p, t); }}, "Save my answers to my notes") : null,
+      el("button", {class: "wnext ghost", onclick: () => { if (!isRead(p.id)) toggleRead(p.id); renderWalk(); }}, read ? "✓ Marked as read" : "Mark this paper as read"));
+    if (HAS_CITES) { const cbox = el("div", {class: "citebox"}); exEl.append(el("button", {class: "wnext ghost", onclick: () => citeBox(p, cbox)}, "Cite this paper"), cbox); }
+  }
+  exEl.append(el("div", {class: "wnav"},
+    i > 0 ? el("button", {class: "wnext ghost", onclick: () => go(-1)}, "‹ " + WALK_STEPS[i - 1].name) : null,
+    last ? el("button", {class: "wnext ghost", onclick: closeWalk}, "Done") : el("button", {class: "wnext", onclick: () => go(1)}, "Next: " + WALK_STEPS[i + 1].name + " ›")),
+    el("p", {class: "muted wfoot"}, "The questions are the same for every paper. They were drafted with AI as study prompts and say nothing about what this paper found. Your answers stay on this device."));
 }
 function reportBroken(id) {
   progress.broken = progress.broken || {};
@@ -9812,6 +9918,14 @@ return exports; })();
     b.text = (b.text.trim() ? b.text.trim() + "\n\n" : "") + text; n.t = Date.now(); touch(n);
     toast("Saved to your Citations note");
   }
+  function saveWalk(p, text) {   // Student paper walk-through: the reader's answers, one note per paper (saved again = updated)
+    let n = notes.find(x => x.walk === p.id);
+    if (!n) { n = {id: uid(), title: "Walk-through: " + p.title, nb: "", walk: p.id, created: Date.now(), t: Date.now(), blocks: [{k: "text", text: ""}] }; notes.push(n); }
+    let b = n.blocks.find(x => x.k === "text"); if (!b) { b = {k: "text", text: ""}; n.blocks.unshift(b); }
+    // an untouched note is replaced by the newer answers; one the reader edited by hand keeps their text and gets the answers added
+    b.text = !b.text.trim() || b.text === n.walkText ? text : b.text.trim() + "\n\n" + text; n.walkText = text; n.t = Date.now(); touch(n);
+    toast("Saved to your notes");
+  }
   function newCard(p) {   // from a paper card in the Library: front = the paper, back = the person's own words
     const front = p ? `${p.title} (${p.authors}, ${p.year})` : "";
     openLearn("cards", {view: "edit", card: {id: null, front, back: "", deck: "", src: p ? {paper: p.id} : null}});
@@ -9973,7 +10087,7 @@ return exports; })();
   // ------------------------------------------------------------ public hooks for the Library and other sections
   window.PsyLearn = {
     open: openLearn, close: closeLearn, show, sections: SECTIONS, homeExtras: HOME_EXTRAS, el: H,
-    toolsFor, openTools: (pid, name) => openLearn("tools", {cond: pid, name}), openTool, newCard, saveCitation,
+    toolsFor, openTools: (pid, name) => openLearn("tools", {cond: pid, name}), openTool, newCard, saveCitation, saveWalk,
     onLevel: () => { if (window.__psyBarIcons) window.__psyBarIcons(); if (learn.classList.contains("open")) show(cur, sub); },
     exportAll, _notes: () => notes, _buildExport: buildExport};
 
