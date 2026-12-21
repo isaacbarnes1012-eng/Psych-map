@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "519ced13de98";
+  const BUILD = "f307b7f7b60f";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -8301,7 +8301,7 @@ start();
       if (!sp) { if (b.children.length) continue; sp = document.createElement("span"); sp.className = "cap"; sp.textContent = b.textContent; b.textContent = ""; b.appendChild(sp); }
       if (!b.offsetHeight) continue;
       sp.style.top = "0px";
-      const pr = document.createElement("i"); pr.style.cssText = "display:inline-block;width:0;height:1cap;vertical-align:baseline"; sp.appendChild(pr);   // 1cap = the font's own capital height, where the browser knows that unit
+      const pr = document.createElement("i"); pr.style.cssText = "all:unset;display:inline-block;width:0;height:1cap;vertical-align:baseline"; sp.appendChild(pr);   // all:unset = the probe takes the words' own font and nothing else: the menu rows style `i` with their own text size, which threw the measurement off once the reader's text size was not the standard one (Isaac's iPhone, 2026-12-21: words about 1 px low)   // 1cap = the font's own capital height, where the browser knows that unit
       const pb = pr.getBoundingClientRect(), base = pb.bottom; let cap = pb.height; pr.remove();
       if (!cap) { const cs = getComputedStyle(sp); capCtx.font = cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; cap = capCtx.measureText("H").actualBoundingBoxAscent; }
       const r = b.getBoundingClientRect();
