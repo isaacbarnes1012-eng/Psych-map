@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "8317c335cc77";
+  const BUILD = "91d21a3b2bb5";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -3900,9 +3900,9 @@ start();
   /* each list is ONE chip tall and scrolls sideways (Isaac 2026-12-20; replaces the two-row list). The row runs out to the
      box's edges, so a chip cut off at the edge shows there is more; the box is the same height as the button box above. */
   .lscroll { display: flex; flex-direction: column; min-width: 0; }
-  #lab #labDrop .lrow.lcirc { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior: contain; touch-action: pan-x; margin: 0 -10px; padding: 0 10px; scroll-padding: 0 10px; }
-  #lab #labDrop .lrow.lcirc .lchip { padding: 6px 10px; font-size: min(0.75rem, 3vw); white-space: nowrap; }
-  #lab.listCirc .lbox.lcircBox, #lab.listNet .lbox.lcircBox, #lab.listChem .lbox.lcircBox { display: flex; }
+  #lab #labDrop .lrow.lcirc, #lab #labDrop .lrow.lstr { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior: contain; touch-action: pan-x; margin: 0 -10px; padding: 0 10px; scroll-padding: 0 10px; }
+  #lab #labDrop .lrow.lcirc .lchip, #lab #labDrop .lrow.lstr .lchip { padding: 6px 10px; font-size: min(0.75rem, 3vw); white-space: nowrap; }
+  #lab.listCirc .lbox.lcircBox, #lab.listNet .lbox.lcircBox, #lab.listChem .lbox.lcircBox, #lab.listStr .lbox.lstrBox { display: flex; }
   #labDrop .lrow { flex-wrap: wrap; overflow: visible; gap: 6px; }
   /* the view buttons fill their row like the other rows (Isaac 2026-12-20; they sat at the left) */
   #labDrop #labLayers, #labDrop #labSys, #labDrop #labViews { flex-wrap: nowrap; }
@@ -3944,6 +3944,7 @@ start();
   .lchip { pointer-events: auto; border: 1px solid var(--line); background: var(--panel); color: var(--muted);
     border-radius: 999px; font-size: 0.75rem; padding: 6px 10px; }
   .lchip.on { color: #fff; border-color: currentColor; }
+  #lab span.cap { position: relative; pointer-events: none; }   /* a pill's words, nudged by capFix so the capitals sit in the exact middle */
   /* small grey arrows on the screen edges: tap instead of swiping (Isaac) */
   .sideArrow { position: fixed; top: 50%; transform: translateY(-50%); z-index: 24; border: 0; background: transparent;
     color: var(--muted); opacity: .45; font-size: 1.875rem; line-height: 1; padding: 14px 4px; }
@@ -4053,6 +4054,9 @@ start();
   #labLayers .lchip.on, #labSys .lchip.on, #labViews .lchip.on { color: #ffe9a8; background: rgba(255,233,168,.1); }   /* the chosen view is gold like the layer buttons, not white (Isaac 2026-12-19) */
   #lab .lcirc { display: none; } #lab.listCirc #labCircA, #lab.listChem #labCircC, #lab.listNet #labCircB { display: flex; }   /* Circuits, Networks and Chemicals are separate buttons, each with its own short list (Isaac 2026-12-19; Chemicals split off 2026-12-20) */
   .lcirc i { width: 58px !important; }
+  /* Structures has the same one-row pick list (Isaac 2026-12-20): the lobes, the deep structures or the body links, whichever button was tapped last */
+  #lab .lstr { display: none; } #lab.listS-cortex #labStrA, #lab.listS-deep #labStrB, #lab.listS-body #labStrC, #lab.listS-cn #labStrD { display: flex; }
+  #lab #labDrop .lrow.lstr .lchip.on { color: #ffe9a8; background: rgba(255,233,168,.1); }
   #labCirc { display: none !important; gap: 6px; flex-wrap: wrap; justify-content: center; padding: 0 10px; pointer-events: auto; }
   #labCap { text-align: center; color: var(--muted); font-size: 0.75rem; padding: 0 16px; min-height: 16px; }
   /* the name tab hugs the left edge and points left: the library is "behind" the lab, to the left */
@@ -4086,7 +4090,7 @@ start();
   <div id="labTop">
     <div id="labDrop">
     <div class="lpanel" data-p="views"><div class="lbox"><div class="lrow" id="labViews"></div><label id="labDepth"><span>Depth</span><input id="labSlider" type="range" min="0" max="100" value="50" aria-label="Slice depth"><output id="labDepthV">50%</output><button id="labMid" class="lreset" type="button" aria-label="Back to the middle" title="Back to the middle"><svg viewBox="0.4 0.45 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labOpac"><span>Slice</span><input id="labOpacity" type="range" min="10" max="100" value="50" aria-label="Slice opacity"><output id="labOpacV">50%</output><button id="labOpacR" class="lreset" type="button" aria-label="Back to 50%" title="Back to 50%"><svg viewBox="0.4 0.45 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label><label id="labBop" class="lopac"><span>Brain</span><input id="labBrainOp" type="range" min="10" max="100" value="50" aria-label="Brain opacity"><output id="labBrainOpV">50%</output><button id="labBrainOpR" class="lreset" type="button" aria-label="Back to 50%" title="Back to 50%"><svg viewBox="0.4 0.45 16 16" aria-hidden="true"><path class="arc" d="M5.15 11.85A4.6 4.6 0 1 0 6.2 4.56"/><path class="head" d="M3.9 6.3 6.9 6.6 4.7 3.4z"/></svg></button></label></div></div>
-    <div class="lpanel" data-p="structs"><div class="lbox"><div class="lrow" id="labLayers"></div></div></div>
+    <div class="lpanel" data-p="structs"><div class="lbox"><div class="lrow" id="labLayers"></div></div><div class="lbox lcircBox lstrBox"><div class="lscroll"><div class="lrow lstr" id="labStrA" aria-label="Lobes and areas"></div><div class="lrow lstr" id="labStrB" aria-label="Deep structures"></div><div class="lrow lstr" id="labStrC" aria-label="Body links"></div><div class="lrow lstr" id="labStrD" aria-label="Cranial nerves"></div></div></div></div>
     <div class="lpanel" data-p="systems"><div class="lbox"><div class="lrow" id="labSys"></div></div><div class="lbox lcircBox"><div class="lscroll" id="labCircScroll"><div class="lrow lcirc" id="labCircA"></div><div class="lrow lcirc" id="labCircB"></div><div class="lrow lcirc" id="labCircC" aria-label="Chemical systems"></div></div></div></div>
     </div>
     <div id="labFoot"><button id="labLock" type="button" aria-pressed="false" aria-label="Lock the brain in place" title="Lock the brain in place"><svg viewBox="-0.571 -0.371 17.143 17.143" aria-hidden="true"><rect x="3.6" y="7.2" width="8.8" height="6.2" rx="1.4"/><path class="shut" d="M5.6 7.2V5.4a2.4 2.4 0 0 1 4.8 0v1.8"/><path class="open" d="M5.6 7.2V5.4a2.4 2.4 0 0 1 4.6-1"/></svg></button><div id="labHint"></div><button id="labClear" type="button">Clear all</button></div></div>
@@ -4154,13 +4158,49 @@ start();
     R("raphe", "Raphe nuclei (serotonin)", [[0, -31, -24]], 4, null),
     R("lc", "Locus coeruleus (noradrenaline)", both(6, -38, -24), 3, null),
     R("bf", "Basal forebrain (acetylcholine)", both(14, 0, -8), 4, null),
-    R("adr", "Adrenals (body)", [[0, -40, -112]], 6, "N-CORT", {body: true, from: "pit"}),   // body link: floats below the brain, tied to `from` by one thin line
-    R("eye", "Eyes (body)", both(32, 64, -43), 11.5, "T10427", {body: true, from: "thal", tieAt: both(23, 41, -38)}),   // body link (atlas 1.4.9): one thin line per eye, from the end of its optic nerve stub
-    R("sc", "Spinal cord (body)", [[0, -42, -80]], 6, null, {body: true}),   // one piece with the brainstem, so no tie line
+    // Body links sit at life size in their real places below the head (atlas 1.4.11, Isaac 2026-12-20); each floating organ is tied to `from` by one thin line
+    R("adr", "Adrenals (body)", [[-40, -38, -468], [40, -38, -474]], 22, "N-CORT", {body: true, from: "pit", far: true}),
+    R("eye", "Eyes (body)", both(32, 58, -38), 12, "T10427", {body: true}),   // in the eye sockets; the drawn optic nerve runs back to the middle, so no tie line
+    R("sc", "Spinal cord (body)", [[0, -34, -110]], 10, null, {body: true, far: true}),   // one piece with the brainstem, so no tie line
     // vagus link (atlas 1.4.10): the vagal nuclei in the medulla, and the heart and stomach floating below the brain
     R("dvc", "Vagal nuclei (medulla)", both(3, -45, -55), 3, null),
-    R("heart", "Heart (body)", [[-3.8, 6.6, -111]], 10, null, {body: true, from: "dvc", tieAt: [[1.3, 9.0, -96]]}),
-    R("gut", "Stomach and gut (body)", [[-1.0, 48.0, -111]], 9, null, {body: true, from: "dvc", tieAt: [[0.9, 50.3, -98]]}),
+    R("heart", "Heart (body)", [[-12, 22, -335]], 45, null, {body: true, from: "dvc", far: true, tieAt: [[11, 15.1, -261.4]]}),
+    R("gut", "Stomach and gut (body)", [[-42, 18, -432]], 40, null, {body: true, from: "dvc", far: true, tieAt: [[-25.5, 18, -366]]}),
+    // Cranial nerves (atlas 1.4.12, Isaac 2026-12-20): their own layer and button in Structures; shapes come from deep.json
+    R("bs", "Brainstem", [[0, -28, -36]], 12, null),   // solid brainstem (from the brain surface), shown with the nerves so the roots are seen leaving it
+    R("cn1", "Olfactory nerve (I)", both(11, 49, -26.3), 4, null),
+    R("cn2", "Optic nerve (II)", both(13, 18, -25), 4, null),
+    R("cn3", "Oculomotor nerve (III)", both(9, -3, -21.5), 3, null),
+    R("cn4", "Trochlear nerve (IV)", both(17, -25, -18), 3, null),
+    R("cn5", "Trigeminal nerve (V)", both(25.5, -6, -34.8), 5, null),
+    R("cn6", "Abducens nerve (VI)", both(6.5, -9, -38.5), 3, null),
+    R("cn7", "Facial nerve (VII)", both(24, -26.5, -43), 3, null),
+    R("cn8", "Vestibulocochlear nerve (VIII)", both(24, -34, -45.5), 3, null),
+    R("cn9", "Glossopharyngeal nerve (IX)", both(20, -32, -58.5), 3, null),
+    R("cn10", "Vagus nerve (X)", both(21, -36.5, -65), 3, null),
+    R("cn11", "Accessory nerve (XI)", both(20, -41, -66), 3, null),
+    R("cn12", "Hypoglossal nerve (XII)", both(11, -23, -64), 3, null),
+    // Where the cranial nerves go (Isaac 2026-12-20: a picked nerve works exactly like a circuit). These stops show only
+    // while a nerve's pathway is on (`cnt`: no layer of their own). Rough textbook spots in the head and neck, NOT from a scan.
+    // Stops below sit at centres measured from the BodyParts3D body model (CC BY 4.0, see NOTICE.txt) moved into this brain's space;
+    // t_par, t_ear and t_abd are not in that model and stay textbook estimates; t_nose, t_v1-3 use nearby bones as stand-ins.
+    R("t_nose", "Nasal cavity", both(4, 48.5, -45), 4, null, {cnt: true}),
+    R("t_eom", "Eye muscles", both(26, 48, -44.5), 4, null, {cnt: true}),
+    R("t_so", "Superior oblique muscle", both(23.8, 50.8, -31.8), 4, null, {cnt: true}),
+    R("t_lr", "Lateral rectus muscle", both(37.2, 44.5, -38.4), 4, null, {cnt: true}),
+    R("t_v1", "Ophthalmic division (V1)", both(18.9, 80.3, 6.8), 4, null, {cnt: true}),
+    R("t_v2", "Maxillary division (V2)", both(19.8, 56, -78.6), 4, null, {cnt: true}),
+    R("t_v3", "Mandibular division (V3)", both(33.9, 25.4, -106.9), 4, null, {cnt: true}),
+    R("t_par", "Parotid gland", both(58, 8, -66), 5, null, {cnt: true}),
+    R("t_tonf", "Tongue, front two-thirds", [[0, 43, -113.5]], 5, null, {cnt: true}),
+    R("t_lac", "Lacrimal gland", both(42.5, 59.7, -33.5), 4, null, {cnt: true}),
+    R("t_ear", "Inner ear", both(38, -32, -44), 4, null, {cnt: true}),
+    R("t_tonb", "Tongue, back third", [[0, 12.2, -119.3]], 5, null, {cnt: true}),
+    R("t_thr", "Throat", [[0, -7.5, -117.5]], 5, null, {cnt: true}),
+    R("t_lar", "Recurrent laryngeal nerve", [[0, -5, -160.8]], 5, null, {cnt: true}),
+    R("t_abd", "Toward the chest and abdomen", both(18, -8, -165), 5, null, {cnt: true}),
+    R("t_scm", "Sternocleidomastoid and trapezius", both(54, -33, -90.3), 5, null, {cnt: true}),
+    R("t_tonm", "Tongue muscles", [[0, 31.6, -115.4]], 5, null, {cnt: true}),
   ];
   const byId = Object.fromEntries(REGIONS.map(r => [r.id, r]));
 
@@ -4214,6 +4254,22 @@ start();
      edges: [["lc", "pfc"], ["lc", "hip"], ["lc", "amy"], ["lc", "acc"], ["pfc", "lc"], ["lc", "sc"], ["sc", "adr"]]},
     {id: "ach", sys: true, name: "Acetylcholine", color: "#d99bff", link: null, cap: "Basal forebrain sends acetylcholine to the cortex, hippocampus and amygdala",
      edges: [["bf", "pfc"], ["bf", "hip"], ["bf", "amy"]]},
+    // Cranial nerves (atlas 1.4.12, Isaac 2026-12-20): each nerve is a pathway from its root to the places it serves and
+    // looks and works exactly like a circuit (glow, pulses, steps on the card). `cn: true` keeps them out of Systems:
+    // their chips sit in the Structures list under the Cranial nerves button. An arrow runs the way the quoted step says
+    // (toward the brain for smell, sight, hearing and taste; out to a muscle or gland). Every step is quoted (functions.json).
+    {id: "n1", cn: "cn1", name: "Olfactory (I)", color: "#ffd166", link: null, cap: "Cranial nerve I", edges: [["t_nose", "cn1"]]},
+    {id: "n2", cn: "cn2", name: "Optic (II)", color: "#b37cff", link: null, cap: "Cranial nerve II", edges: [["eye", "cn2"]]},
+    {id: "n3", cn: "cn3", name: "Oculomotor (III)", color: "#4f9dff", link: null, cap: "Cranial nerve III", edges: [["cn3", "t_eom"]]},
+    {id: "n4", cn: "cn4", name: "Trochlear (IV)", color: "#7ee081", link: null, cap: "Cranial nerve IV", edges: [["cn4", "t_so"]]},
+    {id: "n5", cn: "cn5", name: "Trigeminal (V)", color: "#2fd4c4", link: null, cap: "Cranial nerve V", edges: [["cn5", "t_v1"], ["cn5", "t_v2"], ["cn5", "t_v3"]]},
+    {id: "n6", cn: "cn6", name: "Abducens (VI)", color: "#ff9f40", link: null, cap: "Cranial nerve VI", edges: [["cn6", "t_lr"]]},
+    {id: "n7", cn: "cn7", name: "Facial (VII)", color: "#ff7eb6", link: null, cap: "Cranial nerve VII", edges: [["cn7", "t_par"], ["t_tonf", "cn7"], ["cn7", "t_lac"]]},
+    {id: "n8", cn: "cn8", name: "Vestibulocochlear (VIII)", color: "#ffb347", link: null, cap: "Cranial nerve VIII", edges: [["t_ear", "cn8"]]},
+    {id: "n9", cn: "cn9", name: "Glossopharyngeal (IX)", color: "#9ad0ff", link: null, cap: "Cranial nerve IX", edges: [["t_tonb", "cn9"], ["t_thr", "cn9"]]},
+    {id: "n10", cn: "cn10", name: "Vagus (X)", color: "#c8e86b", link: null, cap: "Cranial nerve X", edges: [["cn10", "t_lar"], ["cn10", "t_abd"]]},   // its reach to the heart and gut is the Vagus circuit in Systems (those organs sit far below, at life size)
+    {id: "n11", cn: "cn11", name: "Accessory (XI)", color: "#ff6b6b", link: null, cap: "Cranial nerve XI", edges: [["cn11", "t_scm"]]},
+    {id: "n12", cn: "cn12", name: "Hypoglossal (XII)", color: "#d99bff", link: null, cap: "Cranial nerve XII", edges: [["cn12", "t_tonm"]]},
   ];
 
   // ---- the cortex: a real brain shape (ICBM 2009 template, made by learn/brain.py into brain.json), drawn with
@@ -4989,6 +5045,11 @@ start();
    "title": "Breit, Kupferberg, Rogler & Hasler (2018), Vagus Nerve as Modulator of the Brain–Gut Axis in Psychiatric and Inflammatory Disorders, Frontiers in Psychiatry. CC BY 4.0",
    "url": "https://doi.org/10.3389/fpsyt.2018.00044",
    "license": "CC BY 4.0"
+  },
+  "romano": {
+   "title": "Romano, Federici & Castaldi (2019), Imaging of cranial nerves: a pictorial overview, Insights into Imaging. CC BY 4.0",
+   "url": "https://doi.org/10.1186/s13244-019-0719-5",
+   "license": "CC BY 4.0"
   }
  },
  "parts": {
@@ -5360,6 +5421,84 @@ start();
    "of": "the vagus nerve and the gut",
    "src": "breit",
    "quote": "[The vagus nerve] establishes one of the connections between the brain and the gastrointestinal tract and sends information about the state of the inner organs to the brain via afferent fibers."
+  },
+  "cn1": {
+   "cat": "senses",
+   "of": "the olfactory nerve",
+   "src": "romano",
+   "quote": "The olfactory nerve is a sensitive nerve that conveys olfactory stimuli from the nasal cavity to the brain …"
+  },
+  "cn2": {
+   "cat": "vision",
+   "of": "the optic nerve",
+   "src": "mlpoptic",
+   "quote": "The optic nerve is a bundle of more than 1 million nerve fibers that carry visual messages."
+  },
+  "cn3": {
+   "cat": "movement",
+   "of": "the oculomotor nerve",
+   "src": "romano",
+   "quote": "The oculomotor nerve has a somatic motor function of most ocular estrinsic muscles (inferior, superior, middle rectus, inferior oblique, and levator palpebrae superior muscles) and a parasympathetic function (ciliaris and sphincter pupillae muscles) …"
+  },
+  "cn4": {
+   "cat": "movement",
+   "of": "the trochlear nerve",
+   "src": "romano",
+   "quote": "The trochlear nerve innervates only the superior oblique muscle."
+  },
+  "cn5": {
+   "cat": "senses",
+   "of": "the trigeminal nerve",
+   "src": "romano",
+   "quote": "The trigeminal nerve is the largest cranial nerve, composed of sensory and motor roots …"
+  },
+  "cn6": {
+   "cat": "movement",
+   "of": "the abducens nerve",
+   "src": "romano",
+   "quote": "Finally, [the abducens nerve] enters the orbit via the superior orbital fissure to innervate the lateral rectus muscle …"
+  },
+  "cn7": {
+   "cat": "movement",
+   "of": "the facial nerve",
+   "src": "romano",
+   "quote": "The facial nerve is a mixed nerve and consists of two portions: the proper VII nerve (whit motor function) and the intermediate nerve (with sensory and parasympathetic motor fibers) …"
+  },
+  "cn8": {
+   "cat": "hearing",
+   "of": "the vestibulocochlear nerve",
+   "src": "romano",
+   "quote": "The vestibulocochlear nerve is formed by two nerves: the cochlear nerve that transmits sound and originates in the cochlear membrane, and the vestibular nerve (divided in superior and inferior) that controls balance and originates from the ciliary sensory cells in the membranous labyrinth …"
+  },
+  "cn9": {
+   "cat": "senses",
+   "of": "the glossopharyngeal nerve",
+   "src": "romano",
+   "quote": "The glossopharyngeal nerve is a mixed sensory, motor, and secretory nerve."
+  },
+  "cn10": {
+   "cat": "regulation",
+   "of": "the vagus nerve",
+   "src": "breit",
+   "quote": "[The vagus nerve] establishes one of the connections between the brain and the gastrointestinal tract and sends information about the state of the inner organs to the brain via afferent fibers."
+  },
+  "cn11": {
+   "cat": "movement",
+   "of": "the accessory nerve",
+   "src": "romano",
+   "quote": "The accessory nerve has both cranial and spinal roots …"
+  },
+  "cn12": {
+   "cat": "movement",
+   "of": "the hypoglossal nerve",
+   "src": "romano",
+   "quote": "[The hypoglossal nerve] exits the skull trough the hypoglossal canal and then runs medial to the glossopharyngeal, vagus, and accessory nerves, deeply to the digastric muscle, to innervate a large part of extrinsic and intrinsic tongue muscles …"
+  },
+  "bs": {
+   "cat": "regulation",
+   "of": "the hindbrain",
+   "src": "kyb",
+   "quote": "The hindbrain controls the body’s vital functions such as respiration and heart rate."
   }
  },
  "levels": {
@@ -5406,6 +5545,10 @@ start();
    "src": "kyb",
    "quote": "The hindbrain controls the body’s vital functions such as respiration and heart rate.",
    "of": "the hindbrain"
+  },
+  "cn": {
+   "src": "romano",
+   "quote": "The human body has 12 pairs of cranial nerves that control motor and sensory functions of the head and neck."
   }
  },
  "circuits": {
@@ -5872,6 +6015,150 @@ start();
     "src": "breit",
     "quote": "[The vagus nerve's] activation leads to the release of acetylcholine (ACh) at the synaptic junction with secreting cells, intrinsic nervous fibers, and smooth muscles …"
    }
+  },
+  "n1": {
+   "src": "romano",
+   "quote": "The olfactory nerve is a sensitive nerve that conveys olfactory stimuli from the nasal cavity to the brain …",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "The olfactory nerve is a sensitive nerve that conveys olfactory stimuli from the nasal cavity to the brain …"
+    }
+   ]
+  },
+  "n2": {
+   "src": "mlpoptic",
+   "quote": "The optic nerve is a bundle of more than 1 million nerve fibers that carry visual messages.",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "Optic nerve emerges from the posterior pole of the ocular globe."
+    }
+   ]
+  },
+  "n3": {
+   "src": "romano",
+   "quote": "The oculomotor nerve has a somatic motor function of most ocular estrinsic muscles (inferior, superior, middle rectus, inferior oblique, and levator palpebrae superior muscles) and a parasympathetic function (ciliaris and sphincter pupillae muscles) …",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "The oculomotor nerve has a somatic motor function of most ocular estrinsic muscles (inferior, superior, middle rectus, inferior oblique, and levator palpebrae superior muscles) and a parasympathetic function (ciliaris and sphincter pupillae muscles) …"
+    }
+   ]
+  },
+  "n4": {
+   "src": "romano",
+   "quote": "The trochlear nerve innervates only the superior oblique muscle.",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "The trochlear nerve innervates only the superior oblique muscle."
+    }
+   ]
+  },
+  "n5": {
+   "src": "romano",
+   "quote": "The trigeminal nerve is the largest cranial nerve, composed of sensory and motor roots …",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "The ophthalmic division exits the skull via the superior orbital fissure (with the III, IV, VI cranial nerves and the superior ophthalmic vein)."
+    },
+    {
+     "src": "romano",
+     "quote": "The maxillary division exits the skull through the foramen rotundum and crosses the pterygopalatine fossa."
+    },
+    {
+     "src": "romano",
+     "quote": "The mandibular division (V3) exits the skull via the foramen ovale and passes in the infratemporal fossa, where it divides into some branches (meningeal branch, medial and lateral pterygoid nerves, masseteric nerve, deep temporal nerve, buccal nerve, auriculotemporal nerve, lingual nerve, and inferior alveolar nerve) …"
+    }
+   ]
+  },
+  "n6": {
+   "src": "romano",
+   "quote": "Finally, [the abducens nerve] enters the orbit via the superior orbital fissure to innervate the lateral rectus muscle …",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "Finally, [the abducens nerve] enters the orbit via the superior orbital fissure to innervate the lateral rectus muscle …"
+    }
+   ]
+  },
+  "n7": {
+   "src": "romano",
+   "quote": "The facial nerve is a mixed nerve and consists of two portions: the proper VII nerve (whit motor function) and the intermediate nerve (with sensory and parasympathetic motor fibers) …",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "The nerve exits the skull base at the stylomastoid foramen and reaches the parotid gland …"
+    },
+    {
+     "src": "romano",
+     "quote": "The afferent sensory fibers that originate from receptors of the first two-thirds of the tongue arrive at the geniculate ganglion, via the chorda tympani."
+    },
+    {
+     "src": "romano",
+     "quote": "At the geniculate ganglion, the great petrosal nerve provides parasympathetic fibers for the lacrimal gland and the mucosa of mouth, nose, and pharynx …"
+    }
+   ]
+  },
+  "n8": {
+   "src": "romano",
+   "quote": "The vestibulocochlear nerve is formed by two nerves: the cochlear nerve that transmits sound and originates in the cochlear membrane, and the vestibular nerve (divided in superior and inferior) that controls balance and originates from the ciliary sensory cells in the membranous labyrinth …",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "The vestibulocochlear nerve is formed by two nerves: the cochlear nerve that transmits sound and originates in the cochlear membrane, and the vestibular nerve (divided in superior and inferior) that controls balance and originates from the ciliary sensory cells in the membranous labyrinth …"
+    }
+   ]
+  },
+  "n9": {
+   "src": "romano",
+   "quote": "The glossopharyngeal nerve is a mixed sensory, motor, and secretory nerve.",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "Its lingual branch ends in the posterior sublingual space, to innervate the posterior third of the tongue (taste and sensory)."
+    },
+    {
+     "src": "romano",
+     "quote": "Other nervous branches of the extracranial segment of IX nerve are pharyngeal (sensation from posterior oropharynx and soft palate), sinus nerve (parasympathetic supply to carotid body and sinus), stylopharyngeus (motor innervation to the stylopharyngeus muscle), and tympanic branch or Jacobson nerve (sensory information from the middle ear) …"
+    }
+   ]
+  },
+  "n10": {
+   "src": "breit",
+   "quote": "[The vagus nerve] establishes one of the connections between the brain and the gastrointestinal tract and sends information about the state of the inner organs to the brain via afferent fibers.",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "Successively, [the vagus nerve] descends vertically in the retrostyloid space together with the carotid artery, to join the upper mediastinum where it gives off the recurrent laryngeal nerve."
+    },
+    {
+     "src": "romano",
+     "quote": "Successively, the vagus nerve enters the abdominal cavity through the esophageal hiatus …"
+    }
+   ]
+  },
+  "n11": {
+   "src": "romano",
+   "quote": "The accessory nerve has both cranial and spinal roots …",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "… spinal roots descend laterally to the internal carotid artery and internal jugular vein, and achieve the sternocleidomastoid and trapezius muscle …"
+    }
+   ]
+  },
+  "n12": {
+   "src": "romano",
+   "quote": "[The hypoglossal nerve] exits the skull trough the hypoglossal canal and then runs medial to the glossopharyngeal, vagus, and accessory nerves, deeply to the digastric muscle, to innervate a large part of extrinsic and intrinsic tongue muscles …",
+   "steps": [
+    {
+     "src": "romano",
+     "quote": "[The hypoglossal nerve] exits the skull trough the hypoglossal canal and then runs medial to the glossopharyngeal, vagus, and accessory nerves, deeply to the digastric muscle, to innervate a large part of extrinsic and intrinsic tongue muscles …"
+    }
+   ]
   }
  }
 };
@@ -7220,7 +7507,7 @@ start();
         const [dn, df] = new Uint32Array(d8.buffer, 0, 2);
         const dq = new Int16Array(d8.buffer, 8, dn * 3), DF = new Uint16Array(d8.buffer, 8 + dn * 6, df * 3), dl = new Uint8Array(d8.buffer, 8 + dn * 6 + df * 6, dn);
         const DPp = new Float32Array(dn * 3), DN = new Float32Array(dn * 3);
-        for (let i = 0; i < dn * 3; i++) DPp[i] = dq[i] / 200 / 85;
+        for (let i = 0; i < dn * 3; i++) DPp[i] = dq[i] / 50 / 85;   // deep.json is in 1/50 mm (it reaches down to the lower back); brain.json in 1/200 mm
         for (let t = 0; t < df; t++) {
           const a = DF[3 * t], b = DF[3 * t + 1], c = DF[3 * t + 2];
           const ux = DPp[3 * b] - DPp[3 * a], uy = DPp[3 * b + 1] - DPp[3 * a + 1], uz = DPp[3 * b + 2] - DPp[3 * a + 2];
@@ -7406,6 +7693,7 @@ start();
     {id: "stem", name: "Brainstem", parts: "mid pons med"},
     {id: "deep", name: "Deep structures", parts: "amy hip thal str nac hyp mam vta raphe lc bf dvc", layer: "deep"},
     {id: "body", name: "Body links", parts: "pit adr eye sc heart gut", layer: "body"},   // its own layer and button in Structures (Isaac 2026-12-20; it used to ride on Deep structures)
+    {id: "cn", name: "Cranial nerves", parts: "bs cn1 cn2 cn3 cn4 cn5 cn6 cn7 cn8 cn9 cn10 cn11 cn12", layer: "cn"},   // atlas 1.4.12: own button in Structures (Isaac's pick)
   ].map(g => ({...g, parts: g.parts.split(" ")}));
   const GRP = Object.fromEntries(TREE.map(g => [g.id, g]));
   const HOME = {};   // a part's main group (first listed, except amygdala and hippocampus, which are Limbic first)
@@ -7413,8 +7701,8 @@ start();
   HOME.amy = HOME.hip = "deep";
   // layers (Isaac 2026-12-11): Lobes & areas / Deep structures / Circuits & networks, each on or off, one always on.
   // A layer that is off is not drawn at all (the cortex stays as a faint ghost), except parts lit by a chosen circuit.
-  const layer = {cortex: true, deep: false, circ: false, body: false};
-  const kindOf = k => (GYRI[k] || (byId[k] && byId[k].mesh)) ? "cortex" : GRP.body.parts.includes(k) ? "body" : "deep";
+  const layer = {cortex: true, deep: false, circ: false, body: false, cn: false};
+  const kindOf = k => (GYRI[k] || (byId[k] && byId[k].mesh)) ? "cortex" : GRP.body.parts.includes(k) ? "body" : GRP.cn.parts.includes(k) ? "cn" : byId[k] && byId[k].cnt ? "cnt" : "deep";
   const grpOn = g => layer[GRP[g].layer || "cortex"];
   const partOn = k => layer[kindOf(k)] || !!onCircuit(k) || !!litGyri()[k];
   const partsOf = g => GRP[g].parts.filter(partOn);
@@ -7614,6 +7902,7 @@ start();
     for (const r of REGIONS) if (r.anchor) { const c = onCircuit(r.id); if (c) for (const g of r.anchor) out[g] = c.color; }
     return out;
   }
+  const FARZ = 0.37; let wasFar = false; const farOn = () => curView === "whole" && REGIONS.some(r => r.far && partOn(r.id)), zMin = () => farOn() ? 0.22 : 0.6;
   function onCircuit(id) { for (const c of CIRCUITS) if (circ.has(c.id) && c.edges.some(e => e[0] === id || e[1] === id)) return c; return null; }
 
   const CF = {};   // each circuit's shown strength, 0 to 1 (fades in and out)
@@ -7624,6 +7913,9 @@ start();
       if (Math.abs(target[0] - yaw) < 0.002 && Math.abs(target[1] - pitch) < 0.002) { yaw = target[0]; pitch = target[1]; target = null; }
     }
     for (let i = 0; i < 3; i++) cam[i] += (camTo[i] - cam[i]) * 0.12;
+    // far body links (spinal cord, heart, stomach, adrenals) reach to the lower back: while any of them shows, the picture
+    // zooms out to fit the body and the zoom-out limit loosens; when the last one goes, it zooms back to the brain (Isaac 2026-12-20)
+    { const f = farOn(); if (f !== wasFar) { wasFar = f; if (f) { camTo = M(0, -20, -215); Zto = FARZ; } else if (!zoomed) { camTo = [0, 0, 0]; Zto = 1; } } }
     Z += (Zto - Z) * 0.12;
     ctx.clearRect(0, 0, W, H);
     const lt = light(), items = [];
@@ -7651,7 +7943,7 @@ start();
     // thin circuit-style line. A circuit that already draws that link (stress axis) replaces the line while it is on.
     for (const r of REGIONS) {
       if (!r.body || !r.from || !partOn(r.id) || onCircuit(r.id) || !r.c.some(keepR)) continue;
-      const F = byId[r.from].c, E = r.tieAt || r.c, pairs = E.length > 1 && F.length === E.length ? E.map((c, i) => [F[i], c]) : [[F[0], [0, 1, 2].map(d => r.c.reduce((t, c) => t + c[d], 0) / r.c.length)]];   // a paired organ (eyes) gets one line per side
+      const F = byId[r.from].c, E = r.tieAt || r.c, pairs = E.length > 1 ? E.map((c, i) => [F[Math.min(i, F.length - 1)], c]) : [[F[0], [0, 1, 2].map(d => r.c.reduce((t, c) => t + c[d], 0) / r.c.length)]];   // a paired organ (eyes) gets one line per side
       for (const [pa, pb] of pairs) {
       const A = proj(pa), B = proj(pb), M = proj([(pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2 + 0.06, (pa[2] + pb[2]) / 2]);
       const on = sel === r.id || (selGrp && GRP[selGrp].parts.includes(r.id)), col = on ? "#ffe9a8" : "#b9b4e6", dimmed = zoomed && !GRP[zoomed].parts.includes(r.id) ? 0.3 : 1;
@@ -7715,7 +8007,7 @@ start();
     // after about half a second, in a layout fixed at that moment. While anything moves, the other names stay hidden,
     // so nothing slides around under your finger.
     const now = performance.now(), r3 = v => Math.round(v * 400);   // changes smaller than this don't count as moving
-    const sig = [r3(yaw), r3(pitch), r3(Z), r3(cam[0]), r3(cam[1]), r3(cam[2]), cut ? cut.map(r3).join() : "", zoomed, cond, [...circ].join(), W, H, layer.cortex, layer.deep, layer.circ, layer.body].join("|");
+    const sig = [r3(yaw), r3(pitch), r3(Z), r3(cam[0]), r3(cam[1]), r3(cam[2]), cut ? cut.map(r3).join() : "", zoomed, cond, [...circ].join(), W, H, layer.cortex, layer.deep, layer.circ, layer.body, layer.cn].join("|");
     if (sig !== LBL.sig) { LBL.sig = sig; LBL.moved = now; LBL.fixed = null; }
     const pinK = selG || (sel && byId[sel] ? sel : null) || (!zoomed && selGrp ? "grp:" + selGrp : null);
     const pinBox = [];
@@ -7827,12 +8119,12 @@ start();
     if (!pinch || touches.size < 2) return;
     if (locked) { if (!pinch.nudged) { pinch.nudged = true; nudge(); } return; }
     const t = two();
-    Z = Zto = Math.max(0.6, Math.min(1.9, pinch.Z * t.d / Math.max(20, pinch.d)));
+    Z = Zto = Math.max(zMin(), Math.min(1.9, pinch.Z * t.d / Math.max(20, pinch.d)));
     panBy(t.x - pinch.x, t.y - pinch.y); pinch.x = t.x; pinch.y = t.y;   // two-finger drag moves the view (Isaac 2026-12-12)
   });
   const lift = e => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; };
   cv.addEventListener("pointercancel", lift);
-  cv.addEventListener("wheel", e => { e.preventDefault(); if (locked) return; Z = Zto = Math.max(0.6, Math.min(1.9, Z * Math.exp(-e.deltaY * 0.0015))); }, {passive: false});
+  cv.addEventListener("wheel", e => { e.preventDefault(); if (locked) return; Z = Zto = Math.max(zMin(), Math.min(1.9, Z * Math.exp(-e.deltaY * 0.0015))); }, {passive: false});
   cv.addEventListener("pointermove", e => {
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -7947,17 +8239,38 @@ start();
   const top = document.getElementById("labTop"), hint = document.getElementById("labHint");
   for (const [k, v] of Object.entries(VIEWS)) {
     const b = document.createElement("button"); b.className = "lchip" + (k === "whole" ? " on" : ""); b.textContent = v[3]; b.dataset.v = k;
-    b.onclick = () => { curView = k; if (!zoomed) { camTo = [0, 0, 0]; Zto = 1; } target = [nearAngle(yaw, v[0]), v[1]]; cut = v[2] ? [...v[2]] : null; depthUI();
+    b.onclick = () => { curView = k; if (!zoomed) { camTo = [0, 0, 0]; Zto = 1; wasFar = false; } target = [nearAngle(yaw, v[0]), v[1]]; cut = v[2] ? [...v[2]] : null; depthUI();
       top.querySelectorAll("#labViews .lchip").forEach(x => x.classList.toggle("on", x === b)); };
     if (k === "whole" || v[2]) document.getElementById("labViews").appendChild(b);   // Views = 3D plus the slices (Isaac 2026-12-18); the other fixed views lost their buttons, dragging reaches them
   }
   // no hint line under the bar (Isaac 2026-12-19 removed "Drag to turn" and the slice hints); #labHint is only the spacer now
   // the two top buttons each drop their menu; tap again to close (only one open at a time)
   const tabs = document.querySelectorAll("#labTabs button");
+  // Words in a pill are centred by measurement, not by trusting the font (Isaac 2026-12-20: "Clear all" sat about 1 px
+  // high on his iPhone; browsers place the same font a little differently). For each pill: find where the text's
+  // baseline really is, measure the height of a capital letter, and move the words so the capitals' middle is the
+  // pill's middle. All pills in a row keep one baseline, with or without letters that hang below it.
+  const capCtx = document.createElement("canvas").getContext("2d");
+  function capFix() {
+    for (const b of lab.querySelectorAll("#labClear, #labTabs button, #labDrop .lchip")) {
+      let sp = b.querySelector(":scope > span.cap");
+      if (!sp) { if (b.children.length) continue; sp = document.createElement("span"); sp.className = "cap"; sp.textContent = b.textContent; b.textContent = ""; b.appendChild(sp); }
+      if (!b.offsetHeight) continue;
+      sp.style.top = "0px";
+      const pr = document.createElement("i"); pr.style.cssText = "display:inline-block;width:0;height:1cap;vertical-align:baseline"; sp.appendChild(pr);   // 1cap = the font's own capital height, where the browser knows that unit
+      const pb = pr.getBoundingClientRect(), base = pb.bottom; let cap = pb.height; pr.remove();
+      if (!cap) { const cs = getComputedStyle(sp); capCtx.font = cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; cap = capCtx.measureText("H").actualBoundingBoxAscent; }
+      const r = b.getBoundingClientRect();
+      if (cap > 0) sp.style.top = ((r.top + r.height / 2) - (base - cap / 2)).toFixed(2) + "px";
+    }
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(capFix, 50));
+  window.addEventListener("resize", () => setTimeout(capFix, 50));
   function openTab(p) {   // p = "views" / "structs" / "systems", or null to close
     tabs.forEach(x => { x.classList.toggle("on", x.dataset.p === p); x.setAttribute("aria-expanded", x.dataset.p === p); });
     document.getElementById("labDrop").classList.toggle("open", !!p);
     top.querySelectorAll(".lpanel").forEach(x => x.classList.toggle("open", x.dataset.p === p));
+    setTimeout(capFix, 0);
   }
   tabs.forEach(t => t.onclick = () => openTab(t.classList.contains("on") ? null : t.dataset.p));
   openTab(null);   // menus start closed (drop-down, Isaac 2026-12-18)
@@ -7986,7 +8299,7 @@ start();
   slider.oninput = () => { if (!cut) return; SL.moving = true; clearTimeout(SL.mt); SL.mt = setTimeout(() => { SL.moving = false; }, 180); const [lo, hi] = SPAN[cut[0]]; cut[1] = lo + (hi - lo) * slider.value / 100; mid.disabled = slider.value == 50; fillOf(slider); document.getElementById("labDepthV").textContent = slider.value + "%"; };
   mid.onclick = e => { e.preventDefault(); slider.value = 50; slider.oninput(); };   // small reset: cut back to the middle
   function nearAngle(from, to) { while (to - from > Math.PI) to -= 2 * Math.PI; while (from - to > Math.PI) to += 2 * Math.PI; return to; }
-  const cname = c => c.name + (c.net ? " network" : c.sys ? " system" : " circuit");
+  const cname = c => c.cn ? byId[c.cn].name : c.name + (c.net ? " network" : c.sys ? " system" : " circuit");
   const cbox = document.getElementById("labCirc"), cap = document.getElementById("labCap"), chipOf = {};
   for (const c of CIRCUITS) {
     const b = document.createElement("button"); b.className = "lchip"; b.textContent = c.name;
@@ -7995,12 +8308,12 @@ start();
       b.classList.toggle("on", circ.has(c.id)); b.style.color = circ.has(c.id) ? c.color : "";
       const last = CIRCUITS.filter(x => circ.has(x.id)).pop();
       cap.textContent = last ? last.cap : "";
-      if (circ.has(c.id) && !layer.circ) setLayer("circ", true);
+      if (circ.has(c.id) && !c.cn && !layer.circ) setLayer("circ", true);
       if (circ.has(c.id)) { card(cname(c), c.link); cardFor = {c: c.id}; }
       else if (cardName === cname(c)) { if (last) { card(cname(last), last.link); cardFor = {c: last.id}; } else card(); }   // switched off: its tab goes too
       syncMenu(); retint(); syncLayerBtns();
     };
-    document.getElementById(c.net ? "labCircB" : c.sys ? "labCircC" : "labCircA").appendChild(b); chipOf[c.id] = b;
+    document.getElementById(c.cn ? "labStrD" : c.net ? "labCircB" : c.sys ? "labCircC" : "labCircA").appendChild(b); chipOf[c.id] = b;
   }
   // the three layer buttons
   // Layer buttons. "Circuits" and "Networks" are two buttons over the one circuits layer (Isaac 2026-12-19): each shows its
@@ -8009,16 +8322,36 @@ start();
   // Three top tabs (Isaac 2026-12-20): Views, Structures (the lobes and the deep structures) and Systems (circuits,
   // networks and chemical systems, each with its own short list; chemicals got their own button the same day). This
   // leaves each menu room to grow.
-  const LAYERS = [["cortex", "Lobes & areas"], ["deep", "Deep structures"], ["body", "Body links"], ["circ", "Circuits", "circ"], ["circ", "Networks", "net"], ["circ", "Chemicals", "chem", "Chemical systems"]];
+  const LAYERS = [["cortex", "Lobes & areas"], ["deep", "Deep structures"], ["body", "Body links"], ["cn", "Cranial nerves"], ["circ", "Circuits", "circ"], ["circ", "Networks", "net"], ["circ", "Chemicals", "chem", "Chemical systems"]];
   const KINDS = ["circ", "net", "chem"];
-  const lbox = document.getElementById("labLayers"), sysBox = document.getElementById("labSys"), layerBtns = () => [...lbox.querySelectorAll("button"), ...sysBox.querySelectorAll("button")], ckind = c => c.net ? "net" : c.sys ? "chem" : "circ", anyOf = k => CIRCUITS.some(c => circ.has(c.id) && ckind(c) === k);
+  const lbox = document.getElementById("labLayers"), sysBox = document.getElementById("labSys"), layerBtns = () => [...lbox.querySelectorAll("button"), ...sysBox.querySelectorAll("button")], ckind = c => c.cn ? "cn" : c.net ? "net" : c.sys ? "chem" : "circ", anyOf = k => CIRCUITS.some(c => circ.has(c.id) && ckind(c) === k);
+  // pick lists in Structures: lobes (each selects the whole lobe), deep structures and body links (each selects the part)
+  let slist = null, cnTurned = false; const strChips = [];
+  for (const [lid, box, items] of [["cortex", "labStrA", TREE.filter(g => !g.layer).map(g => ["g", g.id, g.name.replace(" lobe", "")])],
+                                   ["deep", "labStrB", GRP.deep.parts.map(k => ["p", k, short(byId[k].name).replace(/ \(.*\)$/, "")])],
+                                   ["body", "labStrC", GRP.body.parts.map(k => ["p", k, short(byId[k].name)])]]) {   // (the Cranial nerves list, #labStrD, holds the nerve pathways' own chips, like a Systems list)
+    for (const [kind, id, name] of items) {
+      const b = document.createElement("button"); b.className = "lchip"; b.textContent = name; b.type = "button";
+      const isOn = () => kind === "g" ? selGrp === id : sel === id;
+      b.onclick = () => { if (isOn()) { clearSel(); return; } if (zoomed && (kind === "g" || !GRP[zoomed].parts.includes(id))) zoomTo(null); kind === "g" ? selectGroup(id) : choosePart(id); };
+      document.getElementById(box).appendChild(b); strChips.push([b, isOn]);
+    }
+  }
+  const syncStr = () => { for (const [b, isOn] of strChips) b.classList.toggle("on", isOn()); };
   function syncLayerBtns() {
+    setTimeout(capFix, 0);
+    if (slist && !layer[slist]) slist = null;
+    lab.classList.toggle("listStr", !!slist); for (const k of ["cortex", "deep", "body", "cn"]) lab.classList.toggle("listS-" + k, slist === k);
     layerBtns().forEach(b => b.classList.toggle("on", b.dataset.c ? clist === b.dataset.c || anyOf(b.dataset.c) : layer[b.dataset.l]));
     lab.classList.toggle("listCirc", clist === "circ"); lab.classList.toggle("listNet", clist === "net"); lab.classList.toggle("listChem", clist === "chem");
   }
   for (const [id, name, kind, full] of LAYERS) {
     const b = document.createElement("button"); b.className = "lchip" + (layer[id] && !kind ? " on" : ""); b.textContent = name; b.dataset.l = id; if (kind) b.dataset.c = kind; if (full) { b.setAttribute("aria-label", full); b.title = full; }
-    b.onclick = !kind ? () => setLayer(id, !layer[id]) : () => {
+    b.onclick = !kind ? () => {   // Structures buttons work like the Systems ones: a tap switches the layer on and shows its list, a tap on another lit button shows that one's list, a tap on the button whose list is showing switches it off
+      if (!layer[id]) { slist = id; setLayer(id, true); return; }
+      if (slist !== id) { slist = id; syncLayerBtns(); return; }
+      slist = null; setLayer(id, false); syncLayerBtns();   // the last layer left stays on (setLayer refuses); its list still closes
+    } : () => {
       if (clist !== kind) { clist = kind; if (!layer.circ) setLayer("circ", true); else syncLayerBtns(); return; }
       const other = KINDS.find(k => k !== kind && anyOf(k));   // another list that still has something switched on
       if (!other && Object.values(layer).filter(Boolean).length > 1) { setLayer("circ", false); return; }   // nothing left on the layer: switch it off
@@ -8029,10 +8362,18 @@ start();
   }
   function setLayer(id, on) {
     if (!on && Object.values(layer).filter(Boolean).length === 1) return;   // one button always stays on
-    layer[id] = on;
+    const was = layer[id]; layer[id] = on;
+    // Cranial nerves (Isaac 2026-12-20): switching them on turns the brain to the view from below, where they fan out from the
+    // brainstem; it stays free to move. Switching them off turns it back, but only if it was left at that view.
+    if (id === "cn" && was !== on && curView === "whole" && !cond) {
+      const inf = VIEWS.inferior, atInf = Math.abs(pitch - inf[1]) < 0.03 && Math.abs(nearAngle(inf[0], yaw) - inf[0]) < 0.03;
+      if (on) { target = [nearAngle(yaw, inf[0]), inf[1]]; cnTurned = true; }
+      else if (cnTurned && (atInf || (target && target[1] === inf[1]))) target = [nearAngle(yaw, VIEWS.whole[0]), VIEWS.whole[1]];
+      if (!on) cnTurned = false;
+    }
     if (id === "circ" && !on) clist = null;
     lab.classList.toggle("circOn", layer.circ);
-    if (id === "circ" && !on) { for (const c of CIRCUITS) if (circ.has(c.id)) chipOf[c.id].click(); }
+    if ((id === "circ" || id === "cn") && !on) { for (const c of CIRCUITS) if (circ.has(c.id) && !c.cn === (id === "circ")) chipOf[c.id].click(); }
     if (zoomed && !grpOn(zoomed)) zoomTo(null);
     if (selGrp && !grpOn(selGrp)) clearSel();
     if ((selG && !partOn(selG)) || (sel && !partOn(sel))) clearSel();
@@ -8055,7 +8396,7 @@ start();
     rows.push({h});
   }
   head("Circuits");
-  for (const c of CIRCUITS.filter(c => !c.net)) row("c", c.id, c.name, "", c.color, "circuit " + c.cap);
+  for (const c of CIRCUITS.filter(c => !c.net && !c.cn)) row("c", c.id, c.name, "", c.color, "circuit " + c.cap);
   head("Networks");
   for (const c of CIRCUITS.filter(c => c.net)) row("c", c.id, c.name, "", c.color, "network " + c.cap);
   for (const g of TREE) {
@@ -8209,7 +8550,7 @@ start();
     for (const c of CIRCUITS) if (circ.has(c.id)) chipOf[c.id].click();
     if (cond) clearCondition();
     clearSel(); if (zoomed) zoomTo(null);
-    setLayer("cortex", true); setLayer("deep", false); setLayer("body", false); setLayer("circ", false); clist = null; syncLayerBtns();
+    setLayer("cortex", true); setLayer("deep", false); setLayer("body", false); setLayer("cn", false); setLayer("circ", false); clist = null; slist = null; syncLayerBtns();
     { const e = document.getElementById("labSlider"); e.value = 50; fillOf(e); document.getElementById("labDepthV").textContent = "50%"; }
     const b = [...top.querySelectorAll(".lchip")].find(x => x.dataset.v === "whole"); if (b) b.click();
     target = [nearAngle(yaw, VIEWS.whole[0]), VIEWS.whole[1]]; camTo = [0, 0, 0]; Zto = 1;
@@ -8219,10 +8560,10 @@ start();
   document.getElementById("labClear").onclick = clearAll;
   // the button shows whenever anything differs from that starting state, also a turned, moved or zoomed brain
   const turned = () => { const a = nearAngle(VIEWS.whole[0], yaw) - VIEWS.whole[0]; return Math.abs(a) > 0.03 || Math.abs(pitch - VIEWS.whole[1]) > 0.03 || Math.abs(Z - 1) > 0.02 || Math.hypot(cam[0], cam[1], cam[2]) > 0.01; };
-  const clearUI = () => document.getElementById("labClear").classList.toggle("show", !!(sel || selG || selGrp || cond || circ.size || zoomed || curView !== "whole" || layer.deep || layer.body || layer.circ || !layer.cortex || locked || turned()));
+  const clearUI = () => { const e = document.getElementById("labClear"), on = !!(sel || selG || selGrp || cond || circ.size || zoomed || curView !== "whole" || layer.deep || layer.body || layer.cn || layer.circ || !layer.cortex || locked || turned()); if (on !== e.classList.contains("show")) { e.classList.toggle("show", on); if (on) capFix(); } };
   setInterval(() => { if (lab.classList.contains("open")) clearUI(); }, 300);
   function syncMenu() {
-    clearUI();
+    clearUI(); syncStr();
     setTimeout(ctxUI, 0);
     for (const {b} of rows) if (b) {
       const [k, id] = b.dataset.k.split(":");
@@ -9404,7 +9745,7 @@ return exports; })();
   // Ready-made decks (Student, Isaac 2026-12-19): one per brain system, built by learn/build.py ready_decks() from the
   // atlas cards. The answer is the card's quote, word for word, with its source. Adding a deck copies its cards into the
   // person's own cards, so the same self-rated boxes run them. They can be removed, never edited.
-  const READY = [{"id": "lobes", "name": "Lobes and big parts", "color": null, "cards": [{"id": "rd:lv-frontal", "name": "Frontal lobe", "of": "", "quote": "When you plan a schedule, imagine the future, or use reasoned arguments, these two lobes do much of the work.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-parietal", "name": "Parietal lobe", "of": "", "quote": "The parietal lobes also support reading and arithmetic.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-temporal", "name": "Temporal lobe", "of": "", "quote": "At the top of each temporal lobe is an area responsible for receiving information from the ears.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-occipital", "name": "Occipital lobe", "of": "", "quote": "Damage to the occipital lobes can cause blindness.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-cing", "name": "Cingulate and insula", "of": "the cingulate cortex", "quote": "In addition, because the anterior cingulate cortex connects rewards to actions, it is involved in emotion; and because the posterior cingulate cortex has outputs to the hippocampal system, it is involved in memory.", "source": "Rolls (2019), The cingulate cortex and limbic systems for emotion, action, and memory, Brain Structure and Function. CC BY 4.0", "url": "https://doi.org/10.1007/s00429-019-01945-2", "licence": "CC BY 4.0"}, {"id": "rd:lv-deep", "name": "Deep structures", "of": "the inner brain", "quote": "Deep within the brain, hidden from view, lie structures that are the gatekeepers between the spinal cord and the cerebral hemispheres.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-body", "name": "Body links", "of": "the hypothalamus, which links the brain to the body", "quote": "The hypothalamus, about the size of a pearl, directs a multitude of important functions.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-cereb", "name": "Cerebellum", "of": "", "quote": "The cerebellum coordinates movement and is involved in learned movements.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-stem", "name": "Brainstem", "of": "the hindbrain", "quote": "The hindbrain controls the body’s vital functions such as respiration and heart rate.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}]}, {"id": "thinking", "name": "Thinking and planning", "color": "#ffe066", "cards": [{"id": "rd:superiorfrontal", "name": "Superior frontal gyrus", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:rostralmiddlefrontal", "name": "Middle frontal gyrus (front)", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:frontalpole", "name": "Frontal pole", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:parsorbitalis", "name": "Pars orbitalis", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:lateralorbitofrontal", "name": "Lateral orbitofrontal cortex", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:medialorbitofrontal", "name": "Medial orbitofrontal cortex", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:bf", "name": "Basal forebrain (acetylcholine)", "of": "the basal forebrain", "quote": "The basal forebrain (BF) contains major projections to the cerebral cortex, and plays a well-documented role in arousal, attention, decision-making, and in modulating cortical activity.", "source": "Raver & Lin (2015), Basal forebrain motivational salience signal enhances cortical processing and decision speed, Frontiers in Behavioral Neuroscience. CC BY 4.0", "url": "https://doi.org/10.3389/fnbeh.2015.00277", "licence": "CC BY 4.0"}]}, {"id": "movement", "name": "Movement", "color": "#4f9dff", "cards": [{"id": "rd:caudalmiddlefrontal", "name": "Middle frontal gyrus (back)", "of": "the premotor cortex", "quote": "The ventral premotor cortex (PMv) is involved in grasping and object manipulation, while the dorsal premotor cortex (PMd) has been suggested to play a role in reaching and action selection.", "source": "Reader & Holmes (2018), The left ventral premotor cortex is involved in hand shaping for intransitive gestures: evidence from a two-person imitation experiment, Royal Society Open Science. CC BY 4.0", "url": "https://doi.org/10.1098/rsos.181356", "licence": "CC BY 4.0"}, {"id": "rd:precentral", "name": "Precentral gyrus (movement)", "of": "the motor cortex", "quote": "In the back portion of each frontal lobe is a motor cortex, which helps plan, control, and execute voluntary movement, like moving your arm or kicking a ball.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:paracentral", "name": "Paracentral lobule", "of": "the motor cortex", "quote": "In the back portion of each frontal lobe is a motor cortex, which helps plan, control, and execute voluntary movement, like moving your arm or kicking a ball.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}]}, {"id": "language", "name": "Language", "color": "#ff7eb6", "cards": [{"id": "rd:parsopercularis", "name": "Broca's area (opercular part)", "of": "Broca's area", "quote": "Broca’s area, on the left frontal lobe, allows thoughts to be transformed into words.", "source": "NINDS, Know Your Brain booklet (PDF, Nov 2023; public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/sites/default/files/2025-05/know-your-brain-brian-basics.pdf", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:parstriangularis", "name": "Broca's area (triangular part)", "of": "Broca's area", "quote": "Broca’s area, on the left frontal lobe, allows thoughts to be transformed into words.", "source": "NINDS, Know Your Brain booklet (PDF, Nov 2023; public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/sites/default/files/2025-05/know-your-brain-brian-basics.pdf", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:superiortemporal", "name": "Superior temporal gyrus", "of": "the posterior superior temporal gyrus", "quote": "… the posterior superior temporal gyrus (pSTG), a brain area known to be important for speech perception.", "source": "Metzger et al. (2020), Responses to Visual Speech in Human Posterior Superior Temporal Gyrus Examined with iEEG Deconvolution, Journal of Neuroscience. CC BY 4.0", "url": "https://doi.org/10.1523/JNEUROSCI.0279-20.2020", "licence": "CC BY 4.0"}, {"id": "rd:middletemporal", "name": "Middle temporal gyrus", "of": "the posterior middle temporal gyrus", "quote": "A meta-analysis of 925 peaks over 126 contrasts illuminated a left-focused network consisting of inferior frontal gyrus, posterior middle temporal gyrus, posterior inferior temporal gyrus and dorsomedial prefrontal cortex.", "source": "Jackson (2021), The neural correlates of semantic control revisited, NeuroImage. CC BY 4.0", "url": "https://doi.org/10.1016/j.neuroimage.2020.117444", "licence": "CC BY 4.0"}]}, {"id": "senses", "name": "Body senses", "color": "#2fd4c4", "cards": [{"id": "rd:postcentral", "name": "Postcentral gyrus (touch)", "of": "the somatosensory areas", "quote": "These areas receive information about temperature, taste, touch, and movement from the rest of the body.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:supramarginal", "name": "Supramarginal gyrus", "of": "the parietal lobe", "quote": "The parietal lobes also support reading and arithmetic.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:superiorparietal", "name": "Superior parietal lobule", "of": "the parietal lobe", "quote": "The parietal lobes also support reading and arithmetic.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:inferiorparietal", "name": "Angular gyrus (inferior parietal)", "of": "the parietal lobe", "quote": "The parietal lobes also support reading and arithmetic.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:precuneus", "name": "Precuneus", "of": "the parietal lobe", "quote": "The parietal lobes also support reading and arithmetic.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}]}, {"id": "vision", "name": "Vision", "color": "#b37cff", "cards": [{"id": "rd:inferiortemporal", "name": "Inferior temporal gyrus", "of": "the inferior temporal cortex", "quote": "Numerous studies examining the responses of individual neurons in the inferior temporal (IT) cortex have revealed their characteristics such as two-dimensional or three-dimensional shape tuning, objects, or category selectivity.", "source": "Yamane (2024), Adaptation of the inferior temporal neurons and efficient visual processing, Frontiers in Behavioral Neuroscience. CC BY", "url": "https://doi.org/10.3389/fnbeh.2024.1398874", "licence": "CC BY"}, {"id": "rd:fusiform", "name": "Fusiform gyrus (faces)", "of": "the fusiform face area", "quote": "The right fusiform face area (FFA) is important for face recognition, whereas the left visual word fusiform area (VWFA) is critical for word processing.", "source": "Takamiya et al. (2020), Different hemispheric specialization for face/word recognition: A high-density ERP study with hemifield visual stimulation, Brain and Behavior. CC BY 4.0", "url": "https://doi.org/10.1002/brb3.1649", "licence": "CC BY 4.0"}, {"id": "rd:pericalcarine", "name": "Primary visual cortex", "of": "the occipital lobe", "quote": "Damage to the occipital lobes can cause blindness.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:cuneus", "name": "Cuneus", "of": "the occipital lobe", "quote": "Damage to the occipital lobes can cause blindness.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lingual", "name": "Lingual gyrus", "of": "the occipital lobe", "quote": "Damage to the occipital lobes can cause blindness.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lateraloccipital", "name": "Lateral occipital cortex", "of": "the occipital lobe", "quote": "Damage to the occipital lobes can cause blindness.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:eye", "name": "Eyes (body)", "of": "the optic nerve", "quote": "The optic nerve is a bundle of more than 1 million nerve fibers that carry visual messages.", "source": "MedlinePlus, Optic Nerve Disorders (courtesy of MedlinePlus from the National Library of Medicine)", "url": "https://medlineplus.gov/opticnervedisorders.html", "licence": "public domain health topic summary; credit MedlinePlus"}]}, {"id": "emotion", "name": "Emotion and reward", "color": "#ff6b6b", "cards": [{"id": "rd:temporalpole", "name": "Temporal pole", "of": "the temporal pole", "quote": "The temporal pole is associated with the processing of personally relevant social information.", "source": "Sevinc & Spreng (2014), Contextual and Perceptual Brain Processes Underlying Moral Cognition: A Quantitative Meta-Analysis of Moral Reasoning and Moral Emotions, PLoS ONE. CC BY 4.0", "url": "https://doi.org/10.1371/journal.pone.0087427", "licence": "CC BY 4.0"}, {"id": "rd:rostralanteriorcingulate", "name": "Anterior cingulate (front)", "of": "the anterior cingulate cortex", "quote": "The anterior cingulate cortex receives information from the orbitofrontal cortex about reward and non-reward outcomes.", "source": "Rolls (2019), The cingulate cortex and limbic systems for emotion, action, and memory, Brain Structure and Function. CC BY 4.0", "url": "https://doi.org/10.1007/s00429-019-01945-2", "licence": "CC BY 4.0"}, {"id": "rd:caudalanteriorcingulate", "name": "Anterior cingulate (back)", "of": "the cingulate cortex", "quote": "In addition, because the anterior cingulate cortex connects rewards to actions, it is involved in emotion; and because the posterior cingulate cortex has outputs to the hippocampal system, it is involved in memory.", "source": "Rolls (2019), The cingulate cortex and limbic systems for emotion, action, and memory, Brain Structure and Function. CC BY 4.0", "url": "https://doi.org/10.1007/s00429-019-01945-2", "licence": "CC BY 4.0"}, {"id": "rd:posteriorcingulate", "name": "Posterior cingulate", "of": "the posterior cingulate cortex", "quote": "The posterior cingulate cortex receives spatial and action-related information from parietal cortical areas.", "source": "Rolls (2019), The cingulate cortex and limbic systems for emotion, action, and memory, Brain Structure and Function. CC BY 4.0", "url": "https://doi.org/10.1007/s00429-019-01945-2", "licence": "CC BY 4.0"}, {"id": "rd:isthmuscingulate", "name": "Isthmus of the cingulate", "of": "the cingulate cortex", "quote": "In addition, because the anterior cingulate cortex connects rewards to actions, it is involved in emotion; and because the posterior cingulate cortex has outputs to the hippocampal system, it is involved in memory.", "source": "Rolls (2019), The cingulate cortex and limbic systems for emotion, action, and memory, Brain Structure and Function. CC BY 4.0", "url": "https://doi.org/10.1007/s00429-019-01945-2", "licence": "CC BY 4.0"}, {"id": "rd:amy", "name": "Amygdala", "of": "the amygdala", "quote": "The amygdala, an almond-shaped structure involved in processing emotions, becomes increasingly active during REM sleep.", "source": "NINDS, Brain Basics: Understanding Sleep (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:vta", "name": "VTA (dopamine)", "of": "the ventral tegmental area", "quote": "The ventral tegmental area (VTA) is well known for regulating reward consumption, learning, memory, and addiction behaviors through mediating dopamine (DA) release in downstream regions.", "source": "Cai & Tong (2022), Anatomy and Function of Ventral Tegmental Area Glutamate Neurons, Frontiers in Neural Circuits. CC BY 4.0", "url": "https://doi.org/10.3389/fncir.2022.867053", "licence": "CC BY 4.0"}, {"id": "rd:nac", "name": "Nucleus accumbens", "of": "the nucleus accumbens", "quote": "The nucleus accumbens (NAc), a central component of the brain’s reward circuitry, has been implicated in a wide range of behaviors and emotional states.", "source": "Xu, Lin, Yu & Zhou (2024), The nucleus accumbens in reward and aversion processing: insights and implications, Frontiers in Behavioral Neuroscience. CC BY", "url": "https://doi.org/10.3389/fnbeh.2024.1420028", "licence": "CC BY"}, {"id": "rd:insula", "name": "Insula", "of": "the insula", "quote": "The insular cortex serves a wide variety of functions in humans, ranging from sensory and affective processing to high-level cognition.", "source": "Di Stefano et al. (2021), Clinical presentation of strokes confined to the insula: a systematic review of literature, Neurological Sciences. CC BY 4.0", "url": "https://doi.org/10.1007/s10072-021-05109-1", "licence": "CC BY 4.0"}, {"id": "rd:raphe", "name": "Raphe nuclei (serotonin)", "of": "the raphe nuclei", "quote": "Serotoninergic somata are located along the midline of the brainstem in cell body groups designated raphe nuclei.", "source": "Bombardi (2014), Neuronal localization of the 5-HT2 receptor family in the amygdaloid complex, Frontiers in Pharmacology. CC BY 3.0", "url": "https://doi.org/10.3389/fphar.2014.00068", "licence": "CC BY 3.0"}]}, {"id": "memory", "name": "Memory", "color": "#7ee081", "cards": [{"id": "rd:parahippocampal", "name": "Parahippocampal gyrus", "of": "the parahippocampal cortex", "quote": "The parahippocampal cortex and hippocampus are brain structures known to be involved in memory.", "source": "Bohbot et al. (2015), Role of the parahippocampal cortex in memory for the configuration but not the identity of objects, Frontiers in Human Neuroscience. CC BY", "url": "https://doi.org/10.3389/fnhum.2015.00431", "licence": "CC BY"}, {"id": "rd:entorhinal", "name": "Entorhinal cortex", "of": "the entorhinal cortex", "quote": "In this view, distinct subfields of the entorhinal cortex (EC) relay object-related and spatial information from the perirhinal and parahippocampal cortices (PRC, PHC) to the hippocampus (HC).", "source": "Schultz, Sommer & Peters (2015), The Role of the Human Entorhinal Cortex in a Representational Account of Memory, Frontiers in Human Neuroscience. CC BY 4.0", "url": "https://doi.org/10.3389/fnhum.2015.00628", "licence": "CC BY 4.0"}, {"id": "rd:hip", "name": "Hippocampus", "of": "the hippocampus", "quote": "The hippocampus is a brain region important for memory.", "source": "Nalluru et al. (2026), The hippocampus as a generative model, Philosophical Transactions of the Royal Society B. CC BY 4.0", "url": "https://doi.org/10.1098/rstb.2025.0247", "licence": "CC BY 4.0"}, {"id": "rd:mam", "name": "Mammillary bodies", "of": "the mammillary bodies and their circuit", "quote": "These connections link hippocampal and parahippocampal regions with the mammillary bodies, the anterior thalamic nuclei, and the cingulate gyrus, all structures now strongly implicated in memory functions.", "source": "Bubb, Kinnavane & Aggleton (2017), Hippocampal-diencephalic-cingulate networks for memory and emotion, Brain and Neuroscience Advances. CC BY 4.0", "url": "https://doi.org/10.1177/2398212817723443", "licence": "CC BY 4.0"}]}, {"id": "relay", "name": "Relay and control", "color": "#a8b4ff", "cards": [{"id": "rd:thal", "name": "Thalamus", "of": "the thalamus", "quote": "The thalamus sends and receives information from the senses to the cerebral cortex.", "source": "NINDS, Brain Basics: Understanding Sleep (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:str", "name": "Striatum", "of": "the basal ganglia", "quote": "[The basal ganglia] are responsible for initiating and integrating movements.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:mid", "name": "Midbrain", "of": "the midbrain", "quote": "Midbrain dopaminergic neurons located in the substantia nigra and the ventral tegmental area are the main source of dopamine in the brain.", "source": "Islam, Meli & Blaess (2021), The Development of the Mesoprefrontal Dopaminergic System in Health and Disease, Frontiers in Neural Circuits. CC BY", "url": "https://doi.org/10.3389/fncir.2021.746582", "licence": "CC BY"}, {"id": "rd:pons", "name": "Pons", "of": "the brainstem", "quote": "The brainstem (especially the pons and medulla) also plays a special role in REM sleep.", "source": "NINDS, Brain Basics: Understanding Sleep (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:sc", "name": "Spinal cord (body)", "of": "the spinal cord", "quote": "Your spinal cord is a bundle of nerves that runs down the middle of your back. It carries signals back and forth between your body and your brain.", "source": "MedlinePlus, Spinal Cord Diseases (courtesy of MedlinePlus from the National Library of Medicine)", "url": "https://medlineplus.gov/spinalcorddiseases.html", "licence": "public domain health topic summary; credit MedlinePlus"}]}, {"id": "regulation", "name": "Body regulation", "color": "#ff9f40", "cards": [{"id": "rd:hyp", "name": "Hypothalamus", "of": "the hypothalamus", "quote": "The hypothalamus, about the size of a pearl, directs a multitude of important functions.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:bst", "name": "Brainstem", "of": "the hindbrain", "quote": "The hindbrain controls the body’s vital functions such as respiration and heart rate.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:pit", "name": "Pituitary", "of": "the pituitary gland", "quote": "The pituitary is the \"master control gland\" - it makes hormones that affect growth and the functions of other glands in the body.", "source": "MedlinePlus, Pituitary Disorders (courtesy of MedlinePlus from the National Library of Medicine)", "url": "https://medlineplus.gov/pituitarydisorders.html", "licence": "public domain health topic summary; credit MedlinePlus"}, {"id": "rd:adr", "name": "Adrenals (body)", "of": "the adrenal glands", "quote": "The adrenal glands make the hormones cortisol, aldosterone, adrenaline, and noradrenaline.", "source": "MedlinePlus, Adrenal Gland Disorders (summary by NICHD; courtesy of MedlinePlus)", "url": "https://medlineplus.gov/adrenalglanddisorders.html", "licence": "public domain health topic summary; credit MedlinePlus"}, {"id": "rd:med", "name": "Medulla", "of": "the hindbrain", "quote": "The hindbrain controls the body’s vital functions such as respiration and heart rate.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lc", "name": "Locus coeruleus (noradrenaline)", "of": "the locus coeruleus", "quote": "The main source of norepinephrine (NE) in the central nervous system is the Locus Coeruleus (LC), a small but complex cluster of cells in the pons.", "source": "Castejón España, Yasoda-Mohan & Vanneste (2024), The locus coeruleus in chronic pain, International Journal of Molecular Sciences. CC BY 4.0", "url": "https://doi.org/10.3390/ijms25168636", "licence": "CC BY 4.0"}, {"id": "rd:dvc", "name": "Vagal nuclei (medulla)", "of": "the nucleus tractus solitarii (NTS), one of the vagal nuclei", "quote": "The sensory afferent cell bodies are located in nodose ganglia and send information to the nucleus tractus solitarii (NTS) …", "source": "Breit, Kupferberg, Rogler & Hasler (2018), Vagus Nerve as Modulator of the Brain–Gut Axis in Psychiatric and Inflammatory Disorders, Frontiers in Psychiatry. CC BY 4.0", "url": "https://doi.org/10.3389/fpsyt.2018.00044", "licence": "CC BY 4.0"}, {"id": "rd:heart", "name": "Heart (body)", "of": "the vagus nerve's supply to the heart", "quote": "In the thorax, [the vagus nerve] provides the main parasympathetic supply to the heart and stimulates a reduction in the heart rate.", "source": "Breit, Kupferberg, Rogler & Hasler (2018), Vagus Nerve as Modulator of the Brain–Gut Axis in Psychiatric and Inflammatory Disorders, Frontiers in Psychiatry. CC BY 4.0", "url": "https://doi.org/10.3389/fpsyt.2018.00044", "licence": "CC BY 4.0"}, {"id": "rd:gut", "name": "Stomach and gut (body)", "of": "the vagus nerve and the gut", "quote": "[The vagus nerve] establishes one of the connections between the brain and the gastrointestinal tract and sends information about the state of the inner organs to the brain via afferent fibers.", "source": "Breit, Kupferberg, Rogler & Hasler (2018), Vagus Nerve as Modulator of the Brain–Gut Axis in Psychiatric and Inflammatory Disorders, Frontiers in Psychiatry. CC BY 4.0", "url": "https://doi.org/10.3389/fpsyt.2018.00044", "licence": "CC BY 4.0"}]}, {"id": "coordination", "name": "Coordination", "color": "#9ad0ff", "cards": [{"id": "rd:cbl", "name": "Cerebellum", "of": "the cerebellum", "quote": "The cerebellum coordinates movement and is involved in learned movements.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:verm", "name": "Vermis", "of": "the cerebellum", "quote": "The cerebellum, a major feature of the hindbrain, lies posterior to the pons and medulla and inferior to the posterior part of the cerebrum. It lies beneath the tentorium cerebelli in the posterior cranial fossa and consists of two lateral hemispheres connected by the vermis.", "source": "Błaszczyk et al. (2024), The Arterial Anatomy of the Cerebellum: A Comprehensive Review, Brain Sciences. CC BY 4.0", "url": "https://doi.org/10.3390/brainsci14080763", "licence": "CC BY 4.0"}, {"id": "rd:floc", "name": "Flocculonodular lobe", "of": "the cerebellum", "quote": "The cerebellum coordinates movement and is involved in learned movements.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:cblh", "name": "Cerebellar hemisphere", "of": "the cerebellum", "quote": "The cerebellum, a major feature of the hindbrain, lies posterior to the pons and medulla and inferior to the posterior part of the cerebrum. It lies beneath the tentorium cerebelli in the posterior cranial fossa and consists of two lateral hemispheres connected by the vermis.", "source": "Błaszczyk et al. (2024), The Arterial Anatomy of the Cerebellum: A Comprehensive Review, Brain Sciences. CC BY 4.0", "url": "https://doi.org/10.3390/brainsci14080763", "licence": "CC BY 4.0"}]}, {"id": "other", "name": "Other areas", "color": null, "cards": [{"id": "rd:transversetemporal", "name": "Heschl's gyrus (hearing)", "of": "the hearing area of the temporal lobe", "quote": "At the top of each temporal lobe is an area responsible for receiving information from the ears.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:bankssts", "name": "Superior temporal sulcus", "of": "the superior temporal sulcus", "quote": "… the superior temporal sulcus (STS) and medial prefrontal cortex (MPFC), implicated in higher-level social functions.", "source": "Kosakowski et al. (2024), Cortical Face-Selective Responses Emerge Early in Human Infancy, eNeuro. CC BY 4.0", "url": "https://doi.org/10.1523/ENEURO.0117-24.2024", "licence": "CC BY 4.0"}]}];
+  const READY = [{"id": "lobes", "name": "Lobes and big parts", "color": null, "cards": [{"id": "rd:lv-frontal", "name": "Frontal lobe", "of": "", "quote": "When you plan a schedule, imagine the future, or use reasoned arguments, these two lobes do much of the work.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-parietal", "name": "Parietal lobe", "of": "", "quote": "The parietal lobes also support reading and arithmetic.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-temporal", "name": "Temporal lobe", "of": "", "quote": "At the top of each temporal lobe is an area responsible for receiving information from the ears.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-occipital", "name": "Occipital lobe", "of": "", "quote": "Damage to the occipital lobes can cause blindness.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-cing", "name": "Cingulate and insula", "of": "the cingulate cortex", "quote": "In addition, because the anterior cingulate cortex connects rewards to actions, it is involved in emotion; and because the posterior cingulate cortex has outputs to the hippocampal system, it is involved in memory.", "source": "Rolls (2019), The cingulate cortex and limbic systems for emotion, action, and memory, Brain Structure and Function. CC BY 4.0", "url": "https://doi.org/10.1007/s00429-019-01945-2", "licence": "CC BY 4.0"}, {"id": "rd:lv-deep", "name": "Deep structures", "of": "the inner brain", "quote": "Deep within the brain, hidden from view, lie structures that are the gatekeepers between the spinal cord and the cerebral hemispheres.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-body", "name": "Body links", "of": "the hypothalamus, which links the brain to the body", "quote": "The hypothalamus, about the size of a pearl, directs a multitude of important functions.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-cereb", "name": "Cerebellum", "of": "", "quote": "The cerebellum coordinates movement and is involved in learned movements.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-stem", "name": "Brainstem", "of": "the hindbrain", "quote": "The hindbrain controls the body’s vital functions such as respiration and heart rate.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lv-cn", "name": "Cranial nerves", "of": "", "quote": "The human body has 12 pairs of cranial nerves that control motor and sensory functions of the head and neck.", "source": "Romano, Federici & Castaldi (2019), Imaging of cranial nerves: a pictorial overview, Insights into Imaging. CC BY 4.0", "url": "https://doi.org/10.1186/s13244-019-0719-5", "licence": "CC BY 4.0"}]}, {"id": "thinking", "name": "Thinking and planning", "color": "#ffe066", "cards": [{"id": "rd:superiorfrontal", "name": "Superior frontal gyrus", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:rostralmiddlefrontal", "name": "Middle frontal gyrus (front)", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:frontalpole", "name": "Frontal pole", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:parsorbitalis", "name": "Pars orbitalis", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:lateralorbitofrontal", "name": "Lateral orbitofrontal cortex", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:medialorbitofrontal", "name": "Medial orbitofrontal cortex", "of": "the prefrontal cortex", "quote": "The prefrontal cortex powers the ability to think, plan, solve problems, make decisions, and exert self-control over impulses.", "source": "NIDA, Drugs, Brains, and Behavior: The Science of Addiction, Drugs and the Brain (federal work; source: NIDA)", "url": "https://nida.nih.gov/publications/drugs-brains-behavior-science-addiction/drugs-brain", "licence": "US federal work; NIDA permits reproduction with citation"}, {"id": "rd:bf", "name": "Basal forebrain (acetylcholine)", "of": "the basal forebrain", "quote": "The basal forebrain (BF) contains major projections to the cerebral cortex, and plays a well-documented role in arousal, attention, decision-making, and in modulating cortical activity.", "source": "Raver & Lin (2015), Basal forebrain motivational salience signal enhances cortical processing and decision speed, Frontiers in Behavioral Neuroscience. CC BY 4.0", "url": "https://doi.org/10.3389/fnbeh.2015.00277", "licence": "CC BY 4.0"}]}, {"id": "movement", "name": "Movement", "color": "#4f9dff", "cards": [{"id": "rd:caudalmiddlefrontal", "name": "Middle frontal gyrus (back)", "of": "the premotor cortex", "quote": "The ventral premotor cortex (PMv) is involved in grasping and object manipulation, while the dorsal premotor cortex (PMd) has been suggested to play a role in reaching and action selection.", "source": "Reader & Holmes (2018), The left ventral premotor cortex is involved in hand shaping for intransitive gestures: evidence from a two-person imitation experiment, Royal Society Open Science. CC BY 4.0", "url": "https://doi.org/10.1098/rsos.181356", "licence": "CC BY 4.0"}, {"id": "rd:precentral", "name": "Precentral gyrus (movement)", "of": "the motor cortex", "quote": "In the back portion of each frontal lobe is a motor cortex, which helps plan, control, and execute voluntary movement, like moving your arm or kicking a ball.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:paracentral", "name": "Paracentral lobule", "of": "the motor cortex", "quote": "In the back portion of each frontal lobe is a motor cortex, which helps plan, control, and execute voluntary movement, like moving your arm or kicking a ball.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:cn3", "name": "Oculomotor nerve (III)", "of": "the oculomotor nerve", "quote": "The oculomotor nerve has a somatic motor function of most ocular estrinsic muscles (inferior, superior, middle rectus, inferior oblique, and levator palpebrae superior muscles) and a parasympathetic function (ciliaris and sphincter pupillae muscles) …", "source": "Romano, Federici & Castaldi (2019), Imaging of cranial nerves: a pictorial overview, Insights into Imaging. CC BY 4.0", "url": "https://doi.org/10.1186/s13244-019-0719-5", "licence": "CC BY 4.0"}, {"id": "rd:cn4", "name": "Trochlear nerve (IV)", "of": "the trochlear nerve", "quote": "The trochlear nerve innervates only the superior oblique muscle.", "source": "Romano, Federici & Castaldi (2019), Imaging of cranial nerves: a pictorial overview, Insights into Imaging. CC BY 4.0", "url": "https://doi.org/10.1186/s13244-019-0719-5", "licence": "CC BY 4.0"}, {"id": "rd:cn6", "name": "Abducens nerve (VI)", "of": "the abducens nerve", "quote": "Finally, [the abducens nerve] enters the orbit via the superior orbital fissure to innervate the lateral rectus muscle …", "source": "Romano, Federici & Castaldi (2019), Imaging of cranial nerves: a pictorial overview, Insights into Imaging. CC BY 4.0", "url": "https://doi.org/10.1186/s13244-019-0719-5", "licence": "CC BY 4.0"}, {"id": "rd:cn7", "name": "Facial nerve (VII)", "of": "the facial nerve", "quote": "The facial nerve is a mixed nerve and consists of two portions: the proper VII nerve (whit motor function) and the intermediate nerve (with sensory and parasympathetic motor fibers) …", "source": "Romano, Federici & Castaldi (2019), Imaging of cranial nerves: a pictorial overview, Insights into Imaging. CC BY 4.0", "url": "https://doi.org/10.1186/s13244-019-0719-5", "licence": "CC BY 4.0"}, {"id": "rd:cn11", "name": "Accessory nerve (XI)", "of": "the accessory nerve", "quote": "The accessory nerve has both cranial and spinal roots …", "source": "Romano, Federici & Castaldi (2019), Imaging of cranial nerves: a pictorial overview, Insights into Imaging. CC BY 4.0", "url": "https://doi.org/10.1186/s13244-019-0719-5", "licence": "CC BY 4.0"}, {"id": "rd:cn12", "name": "Hypoglossal nerve (XII)", "of": "the hypoglossal nerve", "quote": "[The hypoglossal nerve] exits the skull trough the hypoglossal canal and then runs medial to the glossopharyngeal, vagus, and accessory nerves, deeply to the digastric muscle, to innervate a large part of extrinsic and intrinsic tongue muscles …", "source": "Romano, Federici & Castaldi (2019), Imaging of cranial nerves: a pictorial overview, Insights into Imaging. CC BY 4.0", "url": "https://doi.org/10.1186/s13244-019-0719-5", "licence": "CC BY 4.0"}]}, {"id": "language", "name": "Language", "color": "#ff7eb6", "cards": [{"id": "rd:parsopercularis", "name": "Broca's area (opercular part)", "of": "Broca's area", "quote": "Broca’s area, on the left frontal lobe, allows thoughts to be transformed into words.", "source": "NINDS, Know Your Brain booklet (PDF, Nov 2023; public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/sites/default/files/2025-05/know-your-brain-brian-basics.pdf", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:parstriangularis", "name": "Broca's area (triangular part)", "of": "Broca's area", "quote": "Broca’s area, on the left frontal lobe, allows thoughts to be transformed into words.", "source": "NINDS, Know Your Brain booklet (PDF, Nov 2023; public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/sites/default/files/2025-05/know-your-brain-brian-basics.pdf", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:superiortemporal", "name": "Superior temporal gyrus", "of": "the posterior superior temporal gyrus", "quote": "… the posterior superior temporal gyrus (pSTG), a brain area known to be important for speech perception.", "source": "Metzger et al. (2020), Responses to Visual Speech in Human Posterior Superior Temporal Gyrus Examined with iEEG Deconvolution, Journal of Neuroscience. CC BY 4.0", "url": "https://doi.org/10.1523/JNEUROSCI.0279-20.2020", "licence": "CC BY 4.0"}, {"id": "rd:middletemporal", "name": "Middle temporal gyrus", "of": "the posterior middle temporal gyrus", "quote": "A meta-analysis of 925 peaks over 126 contrasts illuminated a left-focused network consisting of inferior frontal gyrus, posterior middle temporal gyrus, posterior inferior temporal gyrus and dorsomedial prefrontal cortex.", "source": "Jackson (2021), The neural correlates of semantic control revisited, NeuroImage. CC BY 4.0", "url": "https://doi.org/10.1016/j.neuroimage.2020.117444", "licence": "CC BY 4.0"}]}, {"id": "senses", "name": "Body senses", "color": "#2fd4c4", "cards": [{"id": "rd:postcentral", "name": "Postcentral gyrus (touch)", "of": "the somatosensory areas", "quote": "These areas receive information about temperature, taste, touch, and movement from the rest of the body.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:supramarginal", "name": "Supramarginal gyrus", "of": "the parietal lobe", "quote": "The parietal lobes also support reading and arithmetic.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:superiorparietal", "name": "Superior parietal lobule", "of": "the parietal lobe", "quote": "The parietal lobes also support reading and arithmetic.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:inferiorparietal", "name": "Angular gyrus (inferior parietal)", "of": "the parietal lobe", "quote": "The parietal lobes also support reading and arithmetic.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:precuneus", "name": "Precuneus", "of": "the parietal lobe", "quote": "The parietal lobes also support reading and arithmetic.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:cn1", "name": "Olfactory nerve (I)", "of": "the olfactory nerve", "quote": "The olfactory nerve is a sensitive nerve that conveys olfactory stimuli from the nasal cavity to the brain …", "source": "Romano, Federici & Castaldi (2019), Imaging of cranial nerves: a pictorial overview, Insights into Imaging. CC BY 4.0", "url": "https://doi.org/10.1186/s13244-019-0719-5", "licence": "CC BY 4.0"}, {"id": "rd:cn5", "name": "Trigeminal nerve (V)", "of": "the trigeminal nerve", "quote": "The trigeminal nerve is the largest cranial nerve, composed of sensory and motor roots …", "source": "Romano, Federici & Castaldi (2019), Imaging of cranial nerves: a pictorial overview, Insights into Imaging. CC BY 4.0", "url": "https://doi.org/10.1186/s13244-019-0719-5", "licence": "CC BY 4.0"}, {"id": "rd:cn9", "name": "Glossopharyngeal nerve (IX)", "of": "the glossopharyngeal nerve", "quote": "The glossopharyngeal nerve is a mixed sensory, motor, and secretory nerve.", "source": "Romano, Federici & Castaldi (2019), Imaging of cranial nerves: a pictorial overview, Insights into Imaging. CC BY 4.0", "url": "https://doi.org/10.1186/s13244-019-0719-5", "licence": "CC BY 4.0"}]}, {"id": "vision", "name": "Vision", "color": "#b37cff", "cards": [{"id": "rd:inferiortemporal", "name": "Inferior temporal gyrus", "of": "the inferior temporal cortex", "quote": "Numerous studies examining the responses of individual neurons in the inferior temporal (IT) cortex have revealed their characteristics such as two-dimensional or three-dimensional shape tuning, objects, or category selectivity.", "source": "Yamane (2024), Adaptation of the inferior temporal neurons and efficient visual processing, Frontiers in Behavioral Neuroscience. CC BY", "url": "https://doi.org/10.3389/fnbeh.2024.1398874", "licence": "CC BY"}, {"id": "rd:fusiform", "name": "Fusiform gyrus (faces)", "of": "the fusiform face area", "quote": "The right fusiform face area (FFA) is important for face recognition, whereas the left visual word fusiform area (VWFA) is critical for word processing.", "source": "Takamiya et al. (2020), Different hemispheric specialization for face/word recognition: A high-density ERP study with hemifield visual stimulation, Brain and Behavior. CC BY 4.0", "url": "https://doi.org/10.1002/brb3.1649", "licence": "CC BY 4.0"}, {"id": "rd:pericalcarine", "name": "Primary visual cortex", "of": "the occipital lobe", "quote": "Damage to the occipital lobes can cause blindness.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:cuneus", "name": "Cuneus", "of": "the occipital lobe", "quote": "Damage to the occipital lobes can cause blindness.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lingual", "name": "Lingual gyrus", "of": "the occipital lobe", "quote": "Damage to the occipital lobes can cause blindness.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lateraloccipital", "name": "Lateral occipital cortex", "of": "the occipital lobe", "quote": "Damage to the occipital lobes can cause blindness.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:eye", "name": "Eyes (body)", "of": "the optic nerve", "quote": "The optic nerve is a bundle of more than 1 million nerve fibers that carry visual messages.", "source": "MedlinePlus, Optic Nerve Disorders (courtesy of MedlinePlus from the National Library of Medicine)", "url": "https://medlineplus.gov/opticnervedisorders.html", "licence": "public domain health topic summary; credit MedlinePlus"}, {"id": "rd:cn2", "name": "Optic nerve (II)", "of": "the optic nerve", "quote": "The optic nerve is a bundle of more than 1 million nerve fibers that carry visual messages.", "source": "MedlinePlus, Optic Nerve Disorders (courtesy of MedlinePlus from the National Library of Medicine)", "url": "https://medlineplus.gov/opticnervedisorders.html", "licence": "public domain health topic summary; credit MedlinePlus"}]}, {"id": "emotion", "name": "Emotion and reward", "color": "#ff6b6b", "cards": [{"id": "rd:temporalpole", "name": "Temporal pole", "of": "the temporal pole", "quote": "The temporal pole is associated with the processing of personally relevant social information.", "source": "Sevinc & Spreng (2014), Contextual and Perceptual Brain Processes Underlying Moral Cognition: A Quantitative Meta-Analysis of Moral Reasoning and Moral Emotions, PLoS ONE. CC BY 4.0", "url": "https://doi.org/10.1371/journal.pone.0087427", "licence": "CC BY 4.0"}, {"id": "rd:rostralanteriorcingulate", "name": "Anterior cingulate (front)", "of": "the anterior cingulate cortex", "quote": "The anterior cingulate cortex receives information from the orbitofrontal cortex about reward and non-reward outcomes.", "source": "Rolls (2019), The cingulate cortex and limbic systems for emotion, action, and memory, Brain Structure and Function. CC BY 4.0", "url": "https://doi.org/10.1007/s00429-019-01945-2", "licence": "CC BY 4.0"}, {"id": "rd:caudalanteriorcingulate", "name": "Anterior cingulate (back)", "of": "the cingulate cortex", "quote": "In addition, because the anterior cingulate cortex connects rewards to actions, it is involved in emotion; and because the posterior cingulate cortex has outputs to the hippocampal system, it is involved in memory.", "source": "Rolls (2019), The cingulate cortex and limbic systems for emotion, action, and memory, Brain Structure and Function. CC BY 4.0", "url": "https://doi.org/10.1007/s00429-019-01945-2", "licence": "CC BY 4.0"}, {"id": "rd:posteriorcingulate", "name": "Posterior cingulate", "of": "the posterior cingulate cortex", "quote": "The posterior cingulate cortex receives spatial and action-related information from parietal cortical areas.", "source": "Rolls (2019), The cingulate cortex and limbic systems for emotion, action, and memory, Brain Structure and Function. CC BY 4.0", "url": "https://doi.org/10.1007/s00429-019-01945-2", "licence": "CC BY 4.0"}, {"id": "rd:isthmuscingulate", "name": "Isthmus of the cingulate", "of": "the cingulate cortex", "quote": "In addition, because the anterior cingulate cortex connects rewards to actions, it is involved in emotion; and because the posterior cingulate cortex has outputs to the hippocampal system, it is involved in memory.", "source": "Rolls (2019), The cingulate cortex and limbic systems for emotion, action, and memory, Brain Structure and Function. CC BY 4.0", "url": "https://doi.org/10.1007/s00429-019-01945-2", "licence": "CC BY 4.0"}, {"id": "rd:amy", "name": "Amygdala", "of": "the amygdala", "quote": "The amygdala, an almond-shaped structure involved in processing emotions, becomes increasingly active during REM sleep.", "source": "NINDS, Brain Basics: Understanding Sleep (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:vta", "name": "VTA (dopamine)", "of": "the ventral tegmental area", "quote": "The ventral tegmental area (VTA) is well known for regulating reward consumption, learning, memory, and addiction behaviors through mediating dopamine (DA) release in downstream regions.", "source": "Cai & Tong (2022), Anatomy and Function of Ventral Tegmental Area Glutamate Neurons, Frontiers in Neural Circuits. CC BY 4.0", "url": "https://doi.org/10.3389/fncir.2022.867053", "licence": "CC BY 4.0"}, {"id": "rd:nac", "name": "Nucleus accumbens", "of": "the nucleus accumbens", "quote": "The nucleus accumbens (NAc), a central component of the brain’s reward circuitry, has been implicated in a wide range of behaviors and emotional states.", "source": "Xu, Lin, Yu & Zhou (2024), The nucleus accumbens in reward and aversion processing: insights and implications, Frontiers in Behavioral Neuroscience. CC BY", "url": "https://doi.org/10.3389/fnbeh.2024.1420028", "licence": "CC BY"}, {"id": "rd:insula", "name": "Insula", "of": "the insula", "quote": "The insular cortex serves a wide variety of functions in humans, ranging from sensory and affective processing to high-level cognition.", "source": "Di Stefano et al. (2021), Clinical presentation of strokes confined to the insula: a systematic review of literature, Neurological Sciences. CC BY 4.0", "url": "https://doi.org/10.1007/s10072-021-05109-1", "licence": "CC BY 4.0"}, {"id": "rd:raphe", "name": "Raphe nuclei (serotonin)", "of": "the raphe nuclei", "quote": "Serotoninergic somata are located along the midline of the brainstem in cell body groups designated raphe nuclei.", "source": "Bombardi (2014), Neuronal localization of the 5-HT2 receptor family in the amygdaloid complex, Frontiers in Pharmacology. CC BY 3.0", "url": "https://doi.org/10.3389/fphar.2014.00068", "licence": "CC BY 3.0"}]}, {"id": "memory", "name": "Memory", "color": "#7ee081", "cards": [{"id": "rd:parahippocampal", "name": "Parahippocampal gyrus", "of": "the parahippocampal cortex", "quote": "The parahippocampal cortex and hippocampus are brain structures known to be involved in memory.", "source": "Bohbot et al. (2015), Role of the parahippocampal cortex in memory for the configuration but not the identity of objects, Frontiers in Human Neuroscience. CC BY", "url": "https://doi.org/10.3389/fnhum.2015.00431", "licence": "CC BY"}, {"id": "rd:entorhinal", "name": "Entorhinal cortex", "of": "the entorhinal cortex", "quote": "In this view, distinct subfields of the entorhinal cortex (EC) relay object-related and spatial information from the perirhinal and parahippocampal cortices (PRC, PHC) to the hippocampus (HC).", "source": "Schultz, Sommer & Peters (2015), The Role of the Human Entorhinal Cortex in a Representational Account of Memory, Frontiers in Human Neuroscience. CC BY 4.0", "url": "https://doi.org/10.3389/fnhum.2015.00628", "licence": "CC BY 4.0"}, {"id": "rd:hip", "name": "Hippocampus", "of": "the hippocampus", "quote": "The hippocampus is a brain region important for memory.", "source": "Nalluru et al. (2026), The hippocampus as a generative model, Philosophical Transactions of the Royal Society B. CC BY 4.0", "url": "https://doi.org/10.1098/rstb.2025.0247", "licence": "CC BY 4.0"}, {"id": "rd:mam", "name": "Mammillary bodies", "of": "the mammillary bodies and their circuit", "quote": "These connections link hippocampal and parahippocampal regions with the mammillary bodies, the anterior thalamic nuclei, and the cingulate gyrus, all structures now strongly implicated in memory functions.", "source": "Bubb, Kinnavane & Aggleton (2017), Hippocampal-diencephalic-cingulate networks for memory and emotion, Brain and Neuroscience Advances. CC BY 4.0", "url": "https://doi.org/10.1177/2398212817723443", "licence": "CC BY 4.0"}]}, {"id": "relay", "name": "Relay and control", "color": "#a8b4ff", "cards": [{"id": "rd:thal", "name": "Thalamus", "of": "the thalamus", "quote": "The thalamus sends and receives information from the senses to the cerebral cortex.", "source": "NINDS, Brain Basics: Understanding Sleep (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:str", "name": "Striatum", "of": "the basal ganglia", "quote": "[The basal ganglia] are responsible for initiating and integrating movements.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:mid", "name": "Midbrain", "of": "the midbrain", "quote": "Midbrain dopaminergic neurons located in the substantia nigra and the ventral tegmental area are the main source of dopamine in the brain.", "source": "Islam, Meli & Blaess (2021), The Development of the Mesoprefrontal Dopaminergic System in Health and Disease, Frontiers in Neural Circuits. CC BY", "url": "https://doi.org/10.3389/fncir.2021.746582", "licence": "CC BY"}, {"id": "rd:pons", "name": "Pons", "of": "the brainstem", "quote": "The brainstem (especially the pons and medulla) also plays a special role in REM sleep.", "source": "NINDS, Brain Basics: Understanding Sleep (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-understanding-sleep", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:sc", "name": "Spinal cord (body)", "of": "the spinal cord", "quote": "Your spinal cord is a bundle of nerves that runs down the middle of your back. It carries signals back and forth between your body and your brain.", "source": "MedlinePlus, Spinal Cord Diseases (courtesy of MedlinePlus from the National Library of Medicine)", "url": "https://medlineplus.gov/spinalcorddiseases.html", "licence": "public domain health topic summary; credit MedlinePlus"}]}, {"id": "regulation", "name": "Body regulation", "color": "#ff9f40", "cards": [{"id": "rd:hyp", "name": "Hypothalamus", "of": "the hypothalamus", "quote": "The hypothalamus, about the size of a pearl, directs a multitude of important functions.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:bst", "name": "Brainstem", "of": "the hindbrain", "quote": "The hindbrain controls the body’s vital functions such as respiration and heart rate.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:pit", "name": "Pituitary", "of": "the pituitary gland", "quote": "The pituitary is the \"master control gland\" - it makes hormones that affect growth and the functions of other glands in the body.", "source": "MedlinePlus, Pituitary Disorders (courtesy of MedlinePlus from the National Library of Medicine)", "url": "https://medlineplus.gov/pituitarydisorders.html", "licence": "public domain health topic summary; credit MedlinePlus"}, {"id": "rd:adr", "name": "Adrenals (body)", "of": "the adrenal glands", "quote": "The adrenal glands make the hormones cortisol, aldosterone, adrenaline, and noradrenaline.", "source": "MedlinePlus, Adrenal Gland Disorders (summary by NICHD; courtesy of MedlinePlus)", "url": "https://medlineplus.gov/adrenalglanddisorders.html", "licence": "public domain health topic summary; credit MedlinePlus"}, {"id": "rd:med", "name": "Medulla", "of": "the hindbrain", "quote": "The hindbrain controls the body’s vital functions such as respiration and heart rate.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:lc", "name": "Locus coeruleus (noradrenaline)", "of": "the locus coeruleus", "quote": "The main source of norepinephrine (NE) in the central nervous system is the Locus Coeruleus (LC), a small but complex cluster of cells in the pons.", "source": "Castejón España, Yasoda-Mohan & Vanneste (2024), The locus coeruleus in chronic pain, International Journal of Molecular Sciences. CC BY 4.0", "url": "https://doi.org/10.3390/ijms25168636", "licence": "CC BY 4.0"}, {"id": "rd:dvc", "name": "Vagal nuclei (medulla)", "of": "the nucleus tractus solitarii (NTS), one of the vagal nuclei", "quote": "The sensory afferent cell bodies are located in nodose ganglia and send information to the nucleus tractus solitarii (NTS) …", "source": "Breit, Kupferberg, Rogler & Hasler (2018), Vagus Nerve as Modulator of the Brain–Gut Axis in Psychiatric and Inflammatory Disorders, Frontiers in Psychiatry. CC BY 4.0", "url": "https://doi.org/10.3389/fpsyt.2018.00044", "licence": "CC BY 4.0"}, {"id": "rd:heart", "name": "Heart (body)", "of": "the vagus nerve's supply to the heart", "quote": "In the thorax, [the vagus nerve] provides the main parasympathetic supply to the heart and stimulates a reduction in the heart rate.", "source": "Breit, Kupferberg, Rogler & Hasler (2018), Vagus Nerve as Modulator of the Brain–Gut Axis in Psychiatric and Inflammatory Disorders, Frontiers in Psychiatry. CC BY 4.0", "url": "https://doi.org/10.3389/fpsyt.2018.00044", "licence": "CC BY 4.0"}, {"id": "rd:gut", "name": "Stomach and gut (body)", "of": "the vagus nerve and the gut", "quote": "[The vagus nerve] establishes one of the connections between the brain and the gastrointestinal tract and sends information about the state of the inner organs to the brain via afferent fibers.", "source": "Breit, Kupferberg, Rogler & Hasler (2018), Vagus Nerve as Modulator of the Brain–Gut Axis in Psychiatric and Inflammatory Disorders, Frontiers in Psychiatry. CC BY 4.0", "url": "https://doi.org/10.3389/fpsyt.2018.00044", "licence": "CC BY 4.0"}, {"id": "rd:cn10", "name": "Vagus nerve (X)", "of": "the vagus nerve", "quote": "[The vagus nerve] establishes one of the connections between the brain and the gastrointestinal tract and sends information about the state of the inner organs to the brain via afferent fibers.", "source": "Breit, Kupferberg, Rogler & Hasler (2018), Vagus Nerve as Modulator of the Brain–Gut Axis in Psychiatric and Inflammatory Disorders, Frontiers in Psychiatry. CC BY 4.0", "url": "https://doi.org/10.3389/fpsyt.2018.00044", "licence": "CC BY 4.0"}, {"id": "rd:bs", "name": "Brainstem", "of": "the hindbrain", "quote": "The hindbrain controls the body’s vital functions such as respiration and heart rate.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}]}, {"id": "coordination", "name": "Coordination", "color": "#9ad0ff", "cards": [{"id": "rd:cbl", "name": "Cerebellum", "of": "the cerebellum", "quote": "The cerebellum coordinates movement and is involved in learned movements.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:verm", "name": "Vermis", "of": "the cerebellum", "quote": "The cerebellum, a major feature of the hindbrain, lies posterior to the pons and medulla and inferior to the posterior part of the cerebrum. It lies beneath the tentorium cerebelli in the posterior cranial fossa and consists of two lateral hemispheres connected by the vermis.", "source": "Błaszczyk et al. (2024), The Arterial Anatomy of the Cerebellum: A Comprehensive Review, Brain Sciences. CC BY 4.0", "url": "https://doi.org/10.3390/brainsci14080763", "licence": "CC BY 4.0"}, {"id": "rd:floc", "name": "Flocculonodular lobe", "of": "the cerebellum", "quote": "The cerebellum coordinates movement and is involved in learned movements.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:cblh", "name": "Cerebellar hemisphere", "of": "the cerebellum", "quote": "The cerebellum, a major feature of the hindbrain, lies posterior to the pons and medulla and inferior to the posterior part of the cerebrum. It lies beneath the tentorium cerebelli in the posterior cranial fossa and consists of two lateral hemispheres connected by the vermis.", "source": "Błaszczyk et al. (2024), The Arterial Anatomy of the Cerebellum: A Comprehensive Review, Brain Sciences. CC BY 4.0", "url": "https://doi.org/10.3390/brainsci14080763", "licence": "CC BY 4.0"}]}, {"id": "other", "name": "Other areas", "color": null, "cards": [{"id": "rd:transversetemporal", "name": "Heschl's gyrus (hearing)", "of": "the hearing area of the temporal lobe", "quote": "At the top of each temporal lobe is an area responsible for receiving information from the ears.", "source": "NINDS, Brain Basics: Know Your Brain (public domain; courtesy of NINDS)", "url": "https://www.ninds.nih.gov/health-information/public-education/brain-basics/brain-basics-know-your-brain", "licence": "public domain (NINDS-prepared)"}, {"id": "rd:cn8", "name": "Vestibulocochlear nerve (VIII)", "of": "the vestibulocochlear nerve", "quote": "The vestibulocochlear nerve is formed by two nerves: the cochlear nerve that transmits sound and originates in the cochlear membrane, and the vestibular nerve (divided in superior and inferior) that controls balance and originates from the ciliary sensory cells in the membranous labyrinth …", "source": "Romano, Federici & Castaldi (2019), Imaging of cranial nerves: a pictorial overview, Insights into Imaging. CC BY 4.0", "url": "https://doi.org/10.1186/s13244-019-0719-5", "licence": "CC BY 4.0"}, {"id": "rd:bankssts", "name": "Superior temporal sulcus", "of": "the superior temporal sulcus", "quote": "… the superior temporal sulcus (STS) and medial prefrontal cortex (MPFC), implicated in higher-level social functions.", "source": "Kosakowski et al. (2024), Cortical Face-Selective Responses Emerge Early in Human Infancy, eNeuro. CC BY 4.0", "url": "https://doi.org/10.1523/ENEURO.0117-24.2024", "licence": "CC BY 4.0"}]}];
   const readyName = d => "Brain: " + d.name;
   const isReady = c => !!(c.src && c.src.ready);
   function addReady(d) {
