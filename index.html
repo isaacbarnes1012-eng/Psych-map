@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "666e100a2131";
+  const BUILD = "484d43ce08ad";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -4098,7 +4098,7 @@ start();
   <div id="labCtx" aria-live="polite"></div>
   <button id="labBack" class="sideArrow" aria-label="Back to the research library">‹</button>
   <div id="labScrim"></div>
-  <div id="labMenu" aria-label="Regions and circuits"><div class="lmh"><input id="labSearch" type="search" placeholder="Search regions and circuits" autocomplete="off"><button id="labMenuX" aria-label="Close">×</button></div><div id="labList"></div><p id="labCredit">Brain shape from the ICBM 2009 template. Copyright (C) 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. Gyrus borders and Brodmann numbers are approximate.</p></div>
+  <div id="labMenu" aria-label="Regions and circuits"><div class="lmh"><input id="labSearch" type="search" placeholder="Search regions and circuits" autocomplete="off"><button id="labMenuX" aria-label="Close">×</button></div><div id="labList"></div><p id="labCredit">Brain shape from the ICBM 2009 template. Copyright (C) 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. Body-link organs: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International (adapted: placed on the brain, simplified). Gyrus borders and Brodmann numbers are approximate.</p></div>
   <div id="labBottom"><div id="labCap"></div><div id="labCirc"></div></div>
 </div>
 <button id="toLab" class="sideArrow" aria-label="Open the Lab">›</button>
@@ -4158,14 +4158,14 @@ start();
     R("raphe", "Raphe nuclei (serotonin)", [[0, -31, -24]], 4, null),
     R("lc", "Locus coeruleus (noradrenaline)", both(6, -38, -24), 3, null),
     R("bf", "Basal forebrain (acetylcholine)", both(14, 0, -8), 4, null),
-    // Body links sit at life size in their real places below the head (atlas 1.4.11, Isaac 2026-12-20); each floating organ is tied to `from` by one thin line
-    R("adr", "Adrenals (body)", [[-40, -38, -468], [40, -38, -474]], 22, "N-CORT", {body: true, from: "pit", far: true}),
-    R("eye", "Eyes (body)", both(32, 58, -38), 12, "T10427", {body: true}),   // in the eye sockets; the drawn optic nerve runs back to the middle, so no tie line
-    R("sc", "Spinal cord (body)", [[0, -34, -110]], 10, null, {body: true, far: true}),   // one piece with the brainstem, so no tie line
+    // Body links sit at life size in their real places below the head (atlas 1.4.11, Isaac 2026-12-20); since 1.5.0 the organs are BodyParts3D models placed on the brain by scripts/organs.py; each floating organ is tied to `from` by one thin line
+    R("adr", "Adrenals (body)", [[-55, -76, -492], [41.5, -61, -515]], 22, "N-CORT", {body: true, from: "pit", far: true}),
+    R("eye", "Eyes (body)", both(31, 56, -45), 14, "T10427", {body: true}),   // in the eye sockets; the drawn optic nerve runs back to the middle, so no tie line
+    R("sc", "Spinal cord (body)", [[-1, -45, -120]], 10, null, {body: true, far: true}),   // one piece with the brainstem, so no tie line
     // vagus link (atlas 1.4.10): the vagal nuclei in the medulla, and the heart and stomach floating below the brain
     R("dvc", "Vagal nuclei (medulla)", both(3, -45, -55), 3, null),
-    R("heart", "Heart (body)", [[-12, 22, -335]], 45, null, {body: true, from: "dvc", far: true, tieAt: [[11, 15.1, -261.4]]}),
-    R("gut", "Stomach and gut (body)", [[-42, 18, -432]], 40, null, {body: true, from: "dvc", far: true, tieAt: [[-25.5, 18, -366]]}),
+    R("heart", "Heart (body)", [[-18, -13, -335]], 55, null, {body: true, from: "dvc", far: true, tieAt: [[-24, -28, -253]]}),
+    R("gut", "Stomach and gut (body)", [[-50, -1, -492]], 55, null, {body: true, from: "dvc", far: true, tieAt: [[1.7, -61, -378]]}),   // the line meets the cut top of the oesophagus, which the vagus nerve follows down
     // Cranial nerves (atlas 1.4.12, Isaac 2026-12-20): their own layer and button in Structures; shapes come from deep.json
     R("bs", "Brainstem", [[0, -28, -36]], 12, null),   // solid brainstem (from the brain surface), shown with the nerves so the roots are seen leaving it
     R("cn1", "Olfactory nerve (I)", both(11, 49, -26.3), 4, null),
@@ -7912,7 +7912,7 @@ start();
     for (const r of REGIONS) if (r.anchor) { const c = onCircuit(r.id); if (c) for (const g of r.anchor) out[g] = c.color; }
     return out;
   }
-  const FARZ = 0.37; let wasFar = false; const farOn = () => curView === "whole" && REGIONS.some(r => r.far && partOn(r.id)), zMin = () => farOn() ? 0.22 : 0.6;
+  const FARZ = 0.34; let wasFar = false; const farOn = () => curView === "whole" && REGIONS.some(r => r.far && partOn(r.id)), zMin = () => farOn() ? 0.22 : 0.6;
   function onCircuit(id) { for (const c of CIRCUITS) if (circ.has(c.id) && c.edges.some(e => e[0] === id || e[1] === id)) return c; return null; }
 
   const CF = {};   // each circuit's shown strength, 0 to 1 (fades in and out)
@@ -7925,7 +7925,7 @@ start();
     for (let i = 0; i < 3; i++) cam[i] += (camTo[i] - cam[i]) * 0.12;
     // far body links (spinal cord, heart, stomach, adrenals) reach to the lower back: while any of them shows, the picture
     // zooms out to fit the body and the zoom-out limit loosens; when the last one goes, it zooms back to the brain (Isaac 2026-12-20)
-    { const f = farOn(); if (f !== wasFar) { wasFar = f; if (f) { camTo = M(0, -20, -215); Zto = FARZ; } else if (!zoomed) { camTo = [0, 0, 0]; Zto = 1; } } }
+    { const f = farOn(); if (f !== wasFar) { wasFar = f; if (f) { camTo = M(0, -20, -240); Zto = FARZ; } else if (!zoomed) { camTo = [0, 0, 0]; Zto = 1; } } }
     Z += (Zto - Z) * 0.12;
     ctx.clearRect(0, 0, W, H);
     const lt = light(), items = [];
