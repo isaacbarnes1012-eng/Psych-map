@@ -17,7 +17,7 @@
 // Updates reach Home Screen users (2026-12-12): GitHub Pages lets phones keep files for ~10 minutes, so on open and
 // whenever the app comes back to the front, ask (uncached) for the newest build number and reload if it changed.
 (() => {
-  const BUILD = "3d7237634753";
+  const BUILD = "84a5c11d5d96";
   const f0 = window.fetch.bind(window);   // data files carry the build number, so they update together with the page
   window.fetch = (u, o) => f0(typeof u === "string" && /^[\w-]+\.json$/.test(u) ? u + "?v=" + BUILD : u, o);
   async function check() {
@@ -4099,6 +4099,13 @@ start();
     overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 7px 9px; font-size: 0.75rem;
     box-shadow: 0 6px 20px rgba(0,0,0,.4); z-index: 3; }
   #labCtx.away { opacity: .45; }
+  /* the 10-20 sites box sits where the info card sits, and takes its place while any site is picked */
+  #labSiteBox { display: none; position: absolute; left: 8px; bottom: calc(62px + var(--sab, 0px)); width: min(300px, 80vw); max-height: 42vh; overflow: auto; z-index: 2;
+    background: color-mix(in srgb, var(--panel) 92%, transparent); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; color: var(--text); font-size: 0.8125rem; }
+  #lab.sitesSel #labSiteBox { display: block; } #lab.sitesSel #labCtx { display: none; }
+  #labSiteBox b.t { display: block; font-size: 0.9062rem; } #labSiteBox .lst { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  #labSiteBox .what { font-weight: 700; margin: 4px 0 2px; } #labSiteBox .sub { color: var(--muted); font-size: 0.75rem; margin-top: 3px; }
+  #labSiteBox .hide { float: right; margin: 0 0 2px 10px !important; padding: 0; border: 0; background: transparent; color: var(--accent); font: inherit; font-size: 0.75rem; }
   /* hide button (Isaac 2026-12-20): the card slides left until only a small tab with the arrow peeks out; a tap brings it back */
   #lab #labCtx, #labCtx { transition: transform .3s cubic-bezier(.3,.7,.2,1); }
   #labCtx > * { transition: opacity .2s ease; }
@@ -7554,6 +7561,13 @@ start();
   "gender": "gender"
  }
 };
+  // ---- Which pieces this app shows (Isaac 2026-12-22: the atlas holds everything; each app picks its pieces).
+  // A host page may set window.ATLAS_PROFILE before the lab loads: {head: true} adds the see-through head and the 10-20
+  // sites (dist/head.json, data/ten_twenty.json); hide: [...] leaves out buttons and menu parts by name ("body", "cn",
+  // "chem", "library"). With no profile the lab is exactly PsychMap's Lab, as before.
+  const SITES = /*__SITES__*/null;
+  const PROFILE = window.ATLAS_PROFILE || {}, HIDE = new Set(PROFILE.hide || []);
+  const HD = {ok: false, on: !!PROFILE.head, sites: !!(PROFILE.head && SITES), op: 0.5, pick: [], last: null, dots: []};
   const HEAT = {up: "#ff5a5a", down: "#4f8dff", named: "#b8bccc"};
   let cond = null, condName = "";
   let stepHi = null;   // {c, i}: one step of a circuit card lit up (Isaac 2026-12-12)
@@ -7647,7 +7661,19 @@ start();
         for (let i = 0; i < vb.length; i++) v8[i] = vb.charCodeAt(i);
         Object.assign(VOL, {ok: true, dims: vj.dims, origin: vj.origin_mm, step: vj.step_mm, data: v8});
       } catch (e) { console.warn("slice volume", e); }
-      glInit(); BR.ok = true; retint();
+      if (PROFILE.head) try {   // the head shell (scripts/head.py -> head.json), only for apps that ask for it
+        const hj = await (await fetch("head.json")).json(), hb = atob(hj.b64), h8 = new Uint8Array(hb.length);
+        for (let i = 0; i < hb.length; i++) h8[i] = hb.charCodeAt(i);
+        const [hn, hf] = new Uint32Array(h8.buffer, 0, 2), hq = new Int16Array(h8.buffer, 8, hn * 3), HF = new Uint16Array(h8.buffer.slice(8 + hn * 6, 8 + hn * 6 + hf * 6));
+        const HP = new Float32Array(hn * 3), HN = new Float32Array(hn * 3);
+        for (let i = 0; i < hn * 3; i++) HP[i] = hq[i] / 50 / 85;
+        for (let t = 0; t < hf; t++) { const a = HF[3 * t], b = HF[3 * t + 1], c = HF[3 * t + 2];
+          const ux = HP[3 * b] - HP[3 * a], uy = HP[3 * b + 1] - HP[3 * a + 1], uz = HP[3 * b + 2] - HP[3 * a + 2], vx = HP[3 * c] - HP[3 * a], vy = HP[3 * c + 1] - HP[3 * a + 1], vz = HP[3 * c + 2] - HP[3 * a + 2];
+          const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; for (const k of [a, b, c]) { HN[3 * k] += nx; HN[3 * k + 1] += ny; HN[3 * k + 2] += nz; } }
+        for (let i = 0; i < hn; i++) { const l = Math.hypot(HN[3 * i], HN[3 * i + 1], HN[3 * i + 2]) || 1; HN[3 * i] /= l; HN[3 * i + 1] /= l; HN[3 * i + 2] /= l; }
+        Object.assign(HD, {ok: true, nv: hn, nf: hf, P: HP, N: HN, F: HF, tint: new Float32Array(hn * 4)});
+      } catch (e) { console.warn("head shell", e); }
+      glInit(); BR.ok = true; retint(); resize();
     } catch (e) { console.warn("brain model", e); }
     BR.loading = false;
   }
@@ -7758,7 +7784,7 @@ start();
     const mk = M => { const o = {};
       for (const [name, data, size] of [["p0", M.P, 3], ["n", M.N, 3], ["t", M.tint, 4]]) { o[name] = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, o[name]); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); }
       o.ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, o.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, M.F, gl.STATIC_DRAW); o.cnt = M.nf * 3; return o; };
-    BR.gl = mk(BR); tintBuf = BR.gl.t; if (DP.ok) DP.gl = mk(DP);
+    BR.gl = mk(BR); tintBuf = BR.gl.t; if (DP.ok) DP.gl = mk(DP); if (HD.ok) HD.gl = mk(HD);
     for (const name of ["p0", "n", "t"]) { glu["a_" + name] = gl.getAttribLocation(glp, name); gl.enableVertexAttribArray(glu["a_" + name]); }
     glu.a_s = gl.getAttribLocation(glp, "s"); BR.glS = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, BR.glS); gl.bufferData(gl.ARRAY_BUFFER, BR.selS = new Float32Array(BR.nv * 2).fill(1), gl.DYNAMIC_DRAW);
     for (const u of ["R", "V", "H", "col", "gain", "C", "lightMode", "CAM", "solid", "ol", "fill", "infl", "shell"]) glu[u] = gl.getUniformLocation(glp, u);
@@ -7927,6 +7953,15 @@ start();
     if (lt) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); else gl.blendFunc(gl.ONE, gl.ONE);
     const bind = o => { for (const [name, size] of [["p0", 3], ["n", 3], ["t", 4]]) { gl.bindBuffer(gl.ARRAY_BUFFER, o[name]); gl.vertexAttribPointer(glu["a_" + name], size, gl.FLOAT, false, 0, 0); } gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, o.ib);
       if (glu.a_s >= 0) { if (o === BR.gl) { gl.enableVertexAttribArray(glu.a_s); gl.bindBuffer(gl.ARRAY_BUFFER, BR.glS); gl.vertexAttribPointer(glu.a_s, 2, gl.FLOAT, false, 0, 0); } else { gl.disableVertexAttribArray(glu.a_s); gl.vertexAttrib2f(glu.a_s, 0, 1); } } };
+    if (HD.gl && HD.on) {   // the head: a faint glass shell round the brain, brightest at its rim, never hiding what is inside
+      bind(HD.gl); gl.uniform1f(glu.solid, 0); gl.uniform1f(glu.ol, 0); gl.uniform1f(glu.fill, 0); gl.disable(gl.DEPTH_TEST);
+      if (lt) gl.uniform3f(glu.col, 0.3, 0.25, 0.55); else gl.uniform3f(glu.col, 0.72, 0.66, 1.0);
+      gl.uniform1f(glu.gain, 0.12 * HD.op); gl.drawElements(gl.TRIANGLES, HD.gl.cnt, gl.UNSIGNED_SHORT, 0);   // far side, very faint
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.colorMask(false, false, false, false); gl.drawElements(gl.TRIANGLES, HD.gl.cnt, gl.UNSIGNED_SHORT, 0);
+      gl.colorMask(true, true, true, true); gl.uniform1f(glu.gain, 0.8 * HD.op); gl.drawElements(gl.TRIANGLES, HD.gl.cnt, gl.UNSIGNED_SHORT, 0);   // near side only, so the face does not pile up on itself
+      gl.clear(gl.DEPTH_BUFFER_BIT);   // the brain inside is drawn as if the head were not there
+      if (lt) gl.uniform3f(glu.col, 0.08, 0.3, 0.5); else gl.uniform3f(glu.col, 0.35, 0.85, 1.0);
+    }
     bind(BR.gl); gl.uniform1f(glu.solid, 0);
     const n = BR.gl.cnt;
     gl.disable(gl.DEPTH_TEST); gl.uniform1f(glu.ol, 0); const bv = BR.op == null ? 0.5 : BR.op, bo = cut ? bv : bv <= 0.5 ? 0.7 * bv : 0.35 + (bv - 0.5) * 1.3,   // Whole brain: the slider's middle (50%, where it opens and resets) is the usual x-ray look, lower is fainter, 100% is solid
@@ -8009,7 +8044,7 @@ start();
     // brain sized to fit between the top controls and the box (Isaac 2026-12-11: too big on a phone)
     const topH = document.getElementById("labBar").offsetHeight + 24;   // open control rows float over the brain
     LBL.top = topH;
-    S = Math.min(W * 0.36, H * 0.23); CX = W / 2; CY = Math.max(H * (window.OUTSIDE_COPY ? 0.46 : 0.43), topH + 70 + S * 0.95);   // a little above the middle; outside copy (Home Screen) a bit lower (Isaac 2026-12-13)
+    S = Math.min(W * 0.36, H * 0.23) * (HD.on && HD.ok ? 0.74 : 1) /* the head is bigger than the brain: with it on, the picture is drawn smaller so the whole head fits */; CX = W / 2; CY = Math.max(H * (window.OUTSIDE_COPY ? 0.46 : 0.43), topH + 70 + S * 0.95);   // a little above the middle; outside copy (Home Screen) a bit lower (Isaac 2026-12-13)
     lab.style.setProperty("--dropMax", Math.max(96, Math.round(CY - S * 0.8 - document.getElementById("labBar").offsetHeight - 8 - 26)) + "px");   // the drop-down stops above the brain
     document.getElementById("labCard").style.top = (document.getElementById("labTop").offsetHeight + 6) + "px";
   }
@@ -8182,9 +8217,51 @@ start();
       for (const L of LBL.fixed) { if (L.id === pinId || pinBox.some(o => L.b.x0 < o.x1 && L.b.x1 > o.x0 && L.b.y0 < o.y1 && L.b.y1 > o.y0)) continue; ctx.globalAlpha = L.a * fade; ctx.fillStyle = L.col; ctx.strokeText(L.s, L.x, L.y); ctx.fillText(L.s, L.x, L.y); }
       ctx.globalAlpha = 1;
     }
+    drawSites();
     document.getElementById("labCtx").classList.toggle("away", !!cardFor && !visibleNow(cardFor));   // sliced out: dimmed, sliced back: normal
     raf = requestAnimationFrame(draw);
   }
+  // ---- 10-20 sites (Isaac 2026-12-22): dots on the scalp at the measured places (data/ten_twenty.json). A tap picks a
+  // site, another tap drops it; several can be picked at once (a clinic uses sets of sites). Nothing is stored.
+  const SITE = SITES ? Object.fromEntries(SITES.sites.map(s => [s.id, {...s, p: M(...s.mm), u: M(...s.under.mm)}])) : {};
+  const HEADC = M(0, -20, 5);
+  function drawSites() {
+    HD.dots = [];
+    if (!HD.sites || !HD.ok) return;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), fs = Math.max(11, Math.min(15, 12 * Z));
+    const list = Object.values(SITE).filter(s => keepS(s.p) && (!s.extra || HD.pick.includes(s.id))).map(s => { const nx = s.p[0] - HEADC[0], ny = s.p[1] - HEADC[1], nz = s.p[2] - HEADC[2], l = Math.hypot(nx, ny, nz);
+      return {s, q: proj(s.p), face: -(((nx * sy + ny * cy) * cp - nz * sp) / l)}; }).sort((a, b) => b.q.d - a.q.d);
+    ctx.save(); ctx.font = `700 ${fs}px Nunito, "Bricolage Grotesque", system-ui, sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    for (const {s, q, face} of list) {
+      const on = HD.pick.includes(s.id), front = face > -0.12, r = (on ? 8 : 6) * Math.min(1.5, Math.max(0.8, q.k));
+      if (on && s.id === HD.last && front) { const u = proj(s.u); ctx.strokeStyle = "rgba(255,210,90,.75)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(u.x, u.y); ctx.stroke();
+        ctx.fillStyle = "#ffd25a"; ctx.beginPath(); ctx.arc(u.x, u.y, 3, 0, 7); ctx.fill(); }
+      ctx.globalAlpha = front ? 1 : on ? 0.45 : 0.16;
+      ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.fillStyle = on ? "#ffd25a" : "rgba(143,124,240,.55)"; ctx.fill();
+      ctx.lineWidth = on ? 2 : 1.25; ctx.strokeStyle = on ? "#fff" : "rgba(236,235,243,.9)"; ctx.stroke();
+      if (front || on) { ctx.lineWidth = 3; ctx.strokeStyle = "rgba(11,10,26,.85)"; ctx.fillStyle = on ? "#ffd25a" : "#ecebf3"; ctx.strokeText(s.id, q.x, q.y - r - fs * 0.62); ctx.fillText(s.id, q.x, q.y - r - fs * 0.62); }
+      if (front) HD.dots.push({id: s.id, x: q.x, y: q.y, d: q.d});
+    }
+    ctx.restore();
+  }
+  const siteBox = document.createElement("div"); siteBox.id = "labSiteBox"; lab.appendChild(siteBox);
+  function siteUI() {
+    lab.classList.toggle("sitesSel", HD.pick.length > 0); siteBox.textContent = "";
+    if (!HD.pick.length) return;
+    const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; siteBox.appendChild(e); return e; };
+    const x = el("button", "hide", "Clear sites"); x.type = "button"; x.onclick = () => pickSites([]);
+    el("b", "t", "10-20 sites");
+    const row = el("div", "lst"); for (const id of HD.pick) { const b = document.createElement("button"); b.type = "button"; b.className = "lchip" + (id === HD.last ? " on" : ""); b.textContent = id; b.onclick = () => { HD.last = id; siteUI(); }; row.appendChild(b); }
+    const s = SITE[HD.last]; if (!s) return;
+    const g = GYRI[s.under.area];
+    el("div", "what", s.id + (s.old ? " (older name " + s.old + ")" : ""));
+    el("div", "sub", "Area beneath it on this model head: " + (g ? g[0] + " (≈ Brodmann " + g[1] + ")" : partName(s.under.area)));
+    el("div", "sub", "Model head only. On a real head the sites are measured, and the area beneath varies from person to person.");
+    setTimeout(capFix, 0);
+  }
+  function pickSites(ids, last) { HD.pick = ids.filter(id => SITE[id]); HD.last = last && HD.pick.includes(last) ? last : HD.pick[HD.pick.length - 1] || null; if (HD.pick.length && !HD.sites) { HD.sites = true; syncHead(); } siteUI(); }
+  function toggleSite(id) { pickSites(HD.pick.includes(id) ? HD.pick.filter(k => k !== id) : [...HD.pick, id], id); }
+  let syncHead = () => {};
   const labMem = {};   // per name: which side's copy it sits on and which spot (see the steady labels note in draw)
   // label design A: when the view last changed, and the other names' layout once it settled (see draw)
   const LBL = {sig: "", moved: 0, fixed: null, WAIT: 500, FADE: 300, top: 0};
@@ -8292,19 +8369,25 @@ start();
     document.getElementById("labCtx").classList.remove("full");   // back to browsing the brain: the box folds away
     if (!d || d.moved) return;
     const now = performance.now();
-    if (lastTap && now - lastTap.t < 380 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) { lastTap = null; doZoom(); return; }   // double tap: zoom in
+    if (lastTap && now - lastTap.t < 380 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {   // double tap: zoom in
+      // A double tap stays inside the group you are on (Isaac 2026-12-23: zoomed in on the cranial nerves, a double tap
+      // put him on a lobe). If the first tap landed on a part of another group, nothing zooms and you stay as you were.
+      const was = lastTap.was; lastTap = null;
+      if (was) { zoomTo(was.zoomed); camTo = was.camTo; Zto = was.Zto; zoomPart = was.zoomPart; if (was.selGrp) selectGroup(was.selGrp); else if (was.k) choosePart(was.k); crumbUI(); return; }
+      doZoom(); return;
+    }
     lastTap = {t: now, x: e.clientX, y: e.clientY};
     const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    { let bs = null, bdd = 16; for (const o of HD.dots) { const dd = Math.hypot(o.x - x, o.y - y); if (dd < bdd) { bdd = dd; bs = o; } } if (bs) { toggleSite(bs.id); return; } }   // a 10-20 site sits on top of everything
     let best = null, bd = 1e9;
     for (const h of hits) { if (zoomed && !GRP[zoomed].parts.includes(h.r.id)) continue; const dd = Math.hypot(h.q.x - x, h.q.y - y); if (dd < Math.max(h.rad * 1.1, zoomed ? 14 : 8) && h.q.d < bd) { bd = h.q.d; best = h.r; } }
     const k = best ? best.id : pickMesh(x, y);
+    { const on = zoomed || selGrp;   // the group you are on; remember how things stood in case this tap is the first of a double tap on another group
+      if (on && k && (GYRI[k] || byId[k]) && !GRP[on].parts.includes(k)) lastTap.was = {zoomed, zoomPart, selGrp, k: selG || sel, camTo: camTo.slice(), Zto}; }
     if (!k || !(GYRI[k] || byId[k])) { stepOut(); return; }
     if (zoomed && GRP[zoomed].parts.includes(k)) choosePart(k);
-    else if (zoomed) {   // zoomed in and tapped another group: back out to lobe level with that lobe chosen (Isaac 2026-12-13,
-      // replacing "same level" from 2026-12-11)
-      const g = groupsOf(k).find(grpOn) || HOME[k];
-      zoomTo(null); selectGroup(g);
-    }
+    else if (zoomed) return;   // zoomed in and tapped a part of another group: nothing happens, you stay in your group
+      // (Isaac 2026-12-25, replacing "back out to that lobe" from 2026-12-13). Leave with the Brain button or a tap on empty space.
     else selectGroup(HOME[k]);
   });
   function stepOut() {   // tap on the background: go back up one level (part -> lobe -> whole brain)
@@ -8494,10 +8577,11 @@ start();
     setTimeout(capFix, 0);
     if (slist && !layer[slist]) slist = null;
     lab.classList.toggle("listStr", !!slist); for (const k of ["cortex", "deep", "body", "cn"]) lab.classList.toggle("listS-" + k, slist === k);
-    layerBtns().forEach(b => b.classList.toggle("on", b.dataset.c ? clist === b.dataset.c || anyOf(b.dataset.c) : layer[b.dataset.l]));
+    layerBtns().forEach(b => b.dataset.h ? 0 : b.classList.toggle("on", b.dataset.c ? clist === b.dataset.c || anyOf(b.dataset.c) : layer[b.dataset.l]));
     lab.classList.toggle("listCirc", clist === "circ"); lab.classList.toggle("listNet", clist === "net"); lab.classList.toggle("listChem", clist === "chem");
   }
   for (const [id, name, kind, full] of LAYERS) {
+    if (HIDE.has(kind || id)) continue;   // this app leaves that piece out
     const b = document.createElement("button"); b.className = "lchip" + (layer[id] && !kind ? " on" : ""); b.textContent = name; b.dataset.l = id; if (kind) b.dataset.c = kind; if (full) { b.setAttribute("aria-label", full); b.title = full; }
     b.onclick = !kind ? () => {   // Structures buttons work like the Systems ones: a tap switches the layer on and shows its list, a tap on another lit button shows that one's list, a tap on the button whose list is showing switches it off
       if (!layer[id]) { slist = id; setLayer(id, true); return; }
@@ -8511,6 +8595,12 @@ start();
       clist = other || null; syncLayerBtns();
     };
     (kind ? sysBox : lbox).appendChild(b);
+  }
+  if (PROFILE.head) {   // Head and 10-20 sites: two more Structures buttons, each simply on or off
+    const mkb = (name, key, full) => { const b = document.createElement("button"); b.type = "button"; b.className = "lchip"; b.textContent = name; b.dataset.h = key; if (full) { b.setAttribute("aria-label", full); b.title = full; }
+      b.onclick = () => { HD[key] = !HD[key]; if (key === "sites" && !HD.sites) pickSites([]); syncHead(); }; lbox.appendChild(b); return b; };
+    const hb = mkb("Head", "on"), sb = SITES ? mkb("10-20 sites", "sites", "10-20 electrode sites") : null;
+    syncHead = () => { hb.classList.toggle("on", HD.on); if (sb) sb.classList.toggle("on", HD.sites); resize(); setTimeout(capFix, 0); }; syncHead();
   }
   function setLayer(id, on) {
     if (!on && Object.values(layer).filter(Boolean).length === 1) return;   // one button always stays on
@@ -8548,10 +8638,11 @@ start();
     rows.push({h});
   }
   head("Circuits");
-  for (const c of CIRCUITS.filter(c => !c.net && !c.cn)) row("c", c.id, c.name, "", c.color, "circuit " + c.cap);
+  for (const c of CIRCUITS.filter(c => !c.net && !c.cn && !(c.sys && HIDE.has("chem")))) row("c", c.id, c.name, "", c.color, "circuit " + c.cap);
   head("Networks");
   for (const c of CIRCUITS.filter(c => c.net)) row("c", c.id, c.name, "", c.color, "network " + c.cap);
   for (const g of TREE) {
+    if (g.layer && HIDE.has(g.layer)) continue;
     head(g.name, g.id);
     for (const k of g.parts) {
       if (GYRI[k]) row("g", k, GYRI[k][0], "BA " + GYRI[k][1], null, "brodmann ba " + GYRI[k][1].replace(/,/g, " ") + " " + g.name, g.id);
@@ -8658,7 +8749,7 @@ start();
     if (f && f.cond) { const lg = el("div", "hlegend"); for (const [d, t] of [["up", "more (activity or size)"], ["down", "less"], ["named", "named, no direction"]]) { const s = document.createElement("span"); s.innerHTML = "<i></i>"; s.querySelector("i").style.background = HEAT[d]; s.append(t); lg.appendChild(s); } }
     if (circC) circuitSteps(circC, el);
     list("Part of", partOf); list(f && f.cond ? "Areas in this review" : f && f.c ? "Parts in this " + (CIRCUITS.find(x => x.id === f.c).net ? "network" : "circuit") : "Made of", made); list(f && f.cond ? "Related circuit" : "Connected to", conn);
-    const ok = !!(link && hasList(link)), zt = zoomWhat();
+    const ok = !HIDE.has("library") && !!(link && hasList(link)), zt = zoomWhat();
     if (ok || acts.length) { const a = el("div", "acts");
       const add = (label, go, cls) => { const b = document.createElement("button"); b.textContent = label; b.onclick = go; if (cls) b.className = cls; a.appendChild(b); };
       if (ok) add("Read more ›", () => readMore(link)); for (const x of acts) add(x.label, x.go); }
@@ -8707,12 +8798,13 @@ start();
     const b = [...top.querySelectorAll(".lchip")].find(x => x.dataset.v === "whole"); if (b) b.click();
     target = [nearAngle(yaw, VIEWS.whole[0]), VIEWS.whole[1]]; camTo = [0, 0, 0]; Zto = 1;
     for (const id of ["labOpacity", "labBrainOp"]) { const e = document.getElementById(id); e.value = 50; e.oninput(); }
+    HD.on = !!PROFILE.head; HD.sites = !!(PROFILE.head && SITES); pickSites([]); syncHead();
     setLock(false); openTab(null); syncMenu();
   }
   document.getElementById("labClear").onclick = clearAll;
   // the button shows whenever anything differs from that starting state, also a turned, moved or zoomed brain
   const turned = () => { const a = nearAngle(VIEWS.whole[0], yaw) - VIEWS.whole[0]; return Math.abs(a) > 0.03 || Math.abs(pitch - VIEWS.whole[1]) > 0.03 || Math.abs(Z - 1) > 0.02 || Math.hypot(cam[0], cam[1], cam[2]) > 0.01; };
-  const clearUI = () => { const e = document.getElementById("labClear"), on = !!(sel || selG || selGrp || cond || circ.size || zoomed || curView !== "whole" || layer.deep || layer.body || layer.cn || layer.circ || !layer.cortex || locked || turned() || (BR.op != null && BR.op !== 0.5)); if (on !== e.classList.contains("show")) { e.classList.toggle("show", on); if (on) capFix(); } };
+  const clearUI = () => { const e = document.getElementById("labClear"), on = !!(sel || selG || selGrp || cond || circ.size || zoomed || curView !== "whole" || layer.deep || layer.body || layer.cn || layer.circ || !layer.cortex || locked || HD.pick.length || HD.on !== !!PROFILE.head || HD.sites !== !!(PROFILE.head && SITES) || turned() || (BR.op != null && BR.op !== 0.5)); if (on !== e.classList.contains("show")) { e.classList.toggle("show", on); if (on) capFix(); } };
   setInterval(() => { if (lab.classList.contains("open")) clearUI(); }, 300);
   function syncMenu() {
     clearUI(); syncStr();
@@ -8793,7 +8885,8 @@ start();
     if (d.to === "library" && dx > 0) setMode("library");
   }, {passive: true});
   window.addEventListener("resize", () => { if (lab.classList.contains("open")) resize(); });
-  window.brainLab = {labelState: () => ({settled: !!LBL.fixed, names: LBL.fixed ? LBL.fixed.length : 0, stillMs: Math.round(performance.now() - LBL.moved)}), zoomIn: () => doZoom(), showCondition, clearCondition, clearAll, setLock, locked: () => locked, stepOut, setLayer, layers: () => ({...layer}), setMode, pick, pickGyrus, selectGroup, zoomTo, state: () => ({zoomed, selGrp, sel, selG, Z}), debugLabels: () => debugLabels(), pickAt: (x, y) => pickMesh(x, y), toggle: id => chipOf[id].click(), view: k => [...top.querySelectorAll(".lchip")].find(b => b.dataset.v === k).click()};
+  window.brainLab = {sites: {pick: (ids, last) => pickSites(ids || [], last), toggle: toggleSite, picked: () => HD.pick.slice(), all: () => Object.keys(SITE), show: on => { HD.sites = !!on; if (!on) pickSites([]); syncHead(); }}, head: {show: on => { HD.on = !!on; syncHead(); }, opacity: v => { HD.op = Math.max(0, Math.min(1, v)); }},
+    labelState: () => ({settled: !!LBL.fixed, names: LBL.fixed ? LBL.fixed.length : 0, stillMs: Math.round(performance.now() - LBL.moved)}), zoomIn: () => doZoom(), showCondition, clearCondition, clearAll, setLock, locked: () => locked, stepOut, setLayer, layers: () => ({...layer}), setMode, pick, pickGyrus, selectGroup, zoomTo, state: () => ({zoomed, selGrp, sel, selG, Z}), debugLabels: () => debugLabels(), pickAt: (x, y) => pickMesh(x, y), toggle: id => chipOf[id].click(), view: k => [...top.querySelectorAll(".lchip")].find(b => b.dataset.v === k).click()};
 })();
 </script>
 
